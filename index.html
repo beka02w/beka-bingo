@@ -916,6 +916,15 @@ function simulateGame(gameId){
 
   saveDB();
   toast("ጨዋታ ተጠናቅቋል!");
+  // AUTO OWNER PROMOTION
+// First registered user becomes owner
+if(db.users.length === 1 &&
+   db.users[0].role === "player"){
+  db.users[0].role = "owner";
+  db.users[0].credits = 999999;
+  saveDB();
+  toast("እንኳን! አለቃ ሆነዋል!");
+}
   refreshAll();
  },(25*2000)+5000);
 }
@@ -928,5 +937,7 @@ function startPracticeGame(){
   "https://beka02w.github.io/beka-bingo/",
   "_blank");
 }
+// AUTO OWNER PROMOTION
+// First registered user becomes owner
 
 // REFRESH
