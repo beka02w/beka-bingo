@@ -2,1456 +2,1388 @@
 <html lang="am">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport"
- content="width=device-width, initial-scale=1">
-<title>Beka Bingo V2.1</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beka Bingo V2.0 Pro</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#071521;color:#fff;
- font-family:Arial,sans-serif;
- min-height:100vh;overflow-x:hidden}
-.screen{display:none;max-width:500px;
- margin:auto;padding:16px;min-height:100vh}
+body{background:#071521;color:#fff;font-family:Arial,sans-serif;min-height:100vh;overflow-x:hidden}
+.screen{display:none;max-width:500px;margin:auto;padding:14px;min-height:100vh}
 .screen.active{display:block}
-header{display:flex;justify-content:space-between;
- align-items:center;padding:14px 0;
- border-bottom:1px solid #1e3349;margin-bottom:16px}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #1e3349;margin-bottom:14px}
 h1{font-size:20px;color:#ffda46}
 h1 span{color:#20e39a}
-h2{font-size:17px;color:#ffda46;margin-bottom:12px}
+h2{font-size:17px;color:#ffda46;margin-bottom:10px}
 h3{font-size:15px;color:#20e39a;margin-bottom:8px}
 small{color:#94adc4}
-.panel{background:#11273b;padding:14px;
- border-radius:16px;margin-bottom:12px;
- border:1px solid #253e55}
+.panel{background:#11273b;padding:14px;border-radius:16px;margin-bottom:12px;border:1px solid #253e55}
+.wallet{background:linear-gradient(135deg,#085e42,#0e8f63);border:1px solid #20e39a}
+.bal{font-size:30px;font-weight:900;color:#fff;margin:6px 0}
 .center{text-align:center}
-button,select,input,textarea{
- font-size:15px;border:0;border-radius:10px;
- padding:13px;width:100%;margin-bottom:8px}
+button,select,input{font-size:15px;border:0;border-radius:10px;padding:12px;width:100%;margin-bottom:8px}
 button{cursor:pointer;font-weight:bold}
-input,select,textarea{background:#081c2d;
- color:#fff;border:1px solid #36546c}
+input,select{background:#081c2d;color:#fff;border:1px solid #36546c}
 button:disabled{opacity:.45;cursor:default}
 .gold{background:#ffd343;color:#152030}
 .green{background:#10d58a;color:#002c1d}
 .blue{background:#2563eb;color:#fff}
 .red{background:#dc2626;color:#fff}
 .dark{background:#21405b;color:#fff}
+.sm{width:auto;padding:7px 11px;font-size:12px;margin:3px 3px 0 0}
 .row{display:flex;gap:8px}
-.row>button{flex:1}
-.stat-grid{display:grid;
- grid-template-columns:1fr 1fr;gap:8px}
-.stat{background:#1a3050;padding:14px;
- border-radius:12px;text-align:center}
-.stat .num{font-size:28px;font-weight:900;
- color:#ffda46}
-.stat .label{font-size:12px;color:#94adc4;
- margin-top:4px}
-.badge{display:inline-block;padding:5px 10px;
- border-radius:10px;font-size:11px;font-weight:bold}
+.row>*{flex:1}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.stat{background:#1a3050;padding:12px;border-radius:12px;text-align:center}
+.stat .num{font-size:22px;font-weight:900;color:#ffda46}
+.stat .label{font-size:11px;color:#94adc4;margin-top:4px}
+.badge{display:inline-block;padding:4px 9px;border-radius:10px;font-size:11px;font-weight:bold}
 .badge-green{background:#174d3d;color:#80ffca}
 .badge-yellow{background:#4d4517;color:#ffda46}
 .badge-red{background:#4d1717;color:#ff8080}
 .badge-blue{background:#17324d;color:#80c4ff}
-table{width:100%;border-collapse:collapse;
- font-size:13px;margin-top:8px}
-th,td{padding:10px 6px;text-align:left;
- border-bottom:1px solid #1e3349}
-th{color:#94adc4;font-size:11px;
- text-transform:uppercase}
-td{color:#e0eaf5}
-.back{background:none;color:#94adc4;
- padding:6px 12px;font-size:13px;
- text-align:left;margin-bottom:10px}
-.search-box{display:flex;gap:6px;margin-bottom:10px}
-.search-box input{flex:1;margin:0}
-.search-box button{width:auto;padding:13px 16px;
- margin:0}
-.empty{text-align:center;padding:30px;
- color:#5a7894;font-size:14px}
-.toggle-row{display:flex;
- justify-content:space-between;
- align-items:center;padding:12px 0;
- border-bottom:1px solid #1e3349}
-.toggle-row span{font-size:14px}
-#toast{position:fixed;bottom:20px;left:50%;
- transform:translateX(-50%);
- background:#10d58a;color:#002c1d;
- padding:12px 24px;border-radius:12px;
- font-weight:bold;font-size:14px;z-index:999;
- display:none;max-width:90%;text-align:center}
-/* GAME STYLES */
-#cartelaPages{display:flex;gap:4px;
- flex-wrap:wrap;margin:10px 0}
-#cartelaPages button{width:auto;flex:1;
- min-width:60px;padding:10px 4px;
- font-size:11px;background:#1a3050;
- color:#94adc4;border:0;border-radius:8px}
-#cartelaPages button.active{
- background:#10d58a;color:#002c1d}
-#cartelaGrid{display:grid;
- grid-template-columns:repeat(5,1fr);gap:5px}
-#ballDisplay{margin:12px auto;
- width:100px;height:100px;
- border-radius:50%;
- background:radial-gradient(circle at 30% 25%,
- #fff9db,#ffcf22 55%,#cc7800);
- border:5px solid #fff3bb;
- color:#252000;font-size:32px;
- font-weight:900;display:flex;
- align-items:center;justify-content:center}
-#recentBalls{display:flex;gap:5px;
- justify-content:center;
- flex-wrap:wrap;margin:8px 0}
-#recentBalls span{background:#254765;
- padding:5px 8px;border-radius:8px;
- font-size:12px}
-#numberBoard{display:grid;
- grid-template-columns:repeat(15,1fr);
- gap:2px}
-#numberBoard .nb{font-size:10px;
- text-align:center;padding:5px 0;
- border-radius:3px}
-#gameCard{display:grid;
- grid-template-columns:repeat(5,1fr);gap:5px}
-#gameCard .gc{display:flex;
- align-items:center;justify-content:center;
- text-align:center;font-size:18px;
- font-weight:bold;border-radius:8px;
- min-height:46px}
+.back{background:#1a3050;color:#fff;padding:9px 12px;font-size:13px;text-align:left;margin-bottom:10px}
+.item{border-bottom:1px solid #1e3349;padding:10px 0;font-size:13px}
+.item:last-child{border-bottom:0}
+.empty{text-align:center;padding:20px;color:#5a7894;font-size:13px}
+.toggle-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #1e3349}
+.toggle-row input[type=checkbox]{width:22px;height:22px;margin:0}
+/* BINGO GAME STYLES */
+.ball{margin:8px auto;width:96px;height:96px;border-radius:50%;border:4px solid #fff3bb;background:radial-gradient(circle at 30% 25%,#fff9db,#ffcf22 55%,#cc7800);color:#252000;font-size:30px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.chips{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;min-height:26px;margin:6px 0}
+.chip{background:#254765;padding:4px 8px;border-radius:8px;font-size:12px}
+.master{display:grid;grid-template-columns:16px repeat(15,1fr);gap:2px;margin:10px 0}
+.m-let{font-size:10px;font-weight:bold;color:#ffd343;display:flex;align-items:center;justify-content:center}
+.m-num{font-size:9px;background:#1e364d;text-align:center;padding:4px 0;border-radius:3px;color:#94adc4}
+.m-num.called{background:#10d58a;color:#002c1d;font-weight:bold}
+.pages{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:8px 0}
+.pages button{padding:8px 2px;font-size:11px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;max-height:230px;overflow-y:auto;padding:2px}
+.t-btn{background:#e8edf5;color:#142539;padding:10px 0;margin:0;font-size:13px}
+.t-btn.sel{background:#10d58a;color:#002c1d}
+.card-tabs{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-bottom:8px}
+.card{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.c-let,.c-cell{display:flex;align-items:center;justify-content:center;font-weight:bold;border-radius:8px}
+.c-let{background:#ffd343;color:#2b2000;padding:7px;font-size:16px}
+.c-cell{background:#253f59;height:46px;font-size:17px;cursor:pointer;margin:0;color:#fff}
+.c-cell.hit{background:#10d58a;color:#002c1d}
+.c-cell.free{background:#ffd343;color:#2b2000}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#10d58a;color:#002c1d;padding:12px 20px;border-radius:12px;font-weight:bold;font-size:14px;z-index:999;display:none;max-width:92%;text-align:center}
 </style>
 </head>
 <body>
 
-<!-- WELCOME -->
+<!-- 1. WELCOME / AUTH -->
 <div class="screen active" id="s-welcome">
-<div class="center" style="padding-top:60px">
-<h1 style="font-size:32px">
- BEKA <span>BINGO</span></h1>
-<p style="color:#94adc4;margin-top:4px">
- በቃ ቢንጎ V2.1</p>
-<p style="color:#5a7894;margin-top:8px;
- font-size:13px">
- የወኪል አሰስተርያ መተግበሪያ</p>
+ <div class="center" style="padding-top:26px">
+  <h1 style="font-size:30px">BEKA <span>BINGO</span></h1>
+  <small id="t-sub">በቃ ቢንጎ V2.0 • Real ETB & Agent System</small>
+ </div>
 
-<div class="panel" style="margin-top:30px">
-<h2>ይግቡ / Login</h2>
-<input type="text" id="loginPhone"
- placeholder="ስልክ ቁጥር">
-<input type="password" id="loginPass"
- placeholder="የይለፍ ቃል">
-<button class="green" onclick="login()">
-ግባ / Login</button>
-</div>
+ <div class="panel" style="margin-top:18px">
+  <h2 id="t-loginTitle">ይግቡ / Login</h2>
+  <input type="text" id="loginPhone" placeholder="ስልክ ቁጥር">
+  <input type="password" id="loginPass" placeholder="የይለፍ ቃል">
+  <button class="green" onclick="login()" id="t-loginBtn">ግባ / Login</button>
+ </div>
 
-<div class="panel">
-<h3>አዲስ መለያ / New Account</h3>
-<input type="text" id="regName"
- placeholder="ሙሉ ስም">
-<input type="text" id="regPhone"
- placeholder="ስልክ ቁጥር">
-<select id="regRole">
-<option value="player">
-ተጫዋች / Player</option>
-<option value="agent">
-ወኪል / Agent</option>
-</select>
-<input type="password" id="regPass"
- placeholder="የይለፍ ቃል">
-<input type="password" id="regPass2"
- placeholder="የይለፍ ቃል እንደገና">
-<button class="gold" onclick="register()">
-ይመዝገቡ / Register</button>
-<p style="color:#ffda46;font-size:12px;
- margin-top:6px">
-📌 የመጀመሪያ መለያ በራስ ሰር
-አለቃ ይሆናል!</p>
-</div>
-</div>
+ <div class="panel">
+  <h3 id="t-regTitle">አዲስ መለያ / Register</h3>
+  <input type="text" id="regName" placeholder="ሙሉ ስም">
+  <input type="text" id="regPhone" placeholder="ስልክ ቁጥር (09...)">
+  <input type="text" id="regAgentCode" placeholder="የወኪል ኮድ (ካለዎት - አማራጭ)">
+  <input type="password" id="regPass" placeholder="የይለፍ ቃል (ቢያንስ 4)">
+  <input type="password" id="regPass2" placeholder="የይለፍ ቃል እንደገና">
+  <button class="gold" onclick="register()" id="t-regBtn">ይመዝገቡ / Register</button>
+  <small id="ownerHint" style="color:#ffda46;display:block;margin-top:4px"></small>
+ </div>
 </div>
 
-<!-- OWNER -->
+<!-- 2. OWNER (ADMIN) DASHBOARD -->
 <div class="screen" id="s-owner">
-<header>
-<h1>BEKA <span>BINGO</span> 👑</h1>
-<select id="lang" onchange="switchLang()"
- style="width:auto;margin:0;padding:8px">
-<option value="am">አማ</option>
-<option value="om">Oro</option>
-</select>
-</header>
-<h2>የአለቃ መገበያያ</h2>
-<div class="stat-grid">
-<div class="stat">
-<div class="num" id="oAgents">0</div>
-<div class="label">ወኪሎች</div>
-</div>
-<div class="stat">
-<div class="num" id="oPlayers">0</div>
-<div class="label">ተጫዋቾች</div>
-</div>
-<div class="stat">
-<div class="num" id="oGames">0</div>
-<div class="label">ጨዋታዎች</div>
-</div>
-<div class="stat">
-<div class="num" id="oCredits">0</div>
-<div class="label">ክሬዲት</div>
-</div>
-</div>
-<div class="panel">
-<h3>ፈጣን ትዕዛዞች</h3>
-<div class="row">
-<button class="gold"
- onclick="showOwner('agents')">
-ወኪል አክል</button>
-<button class="blue"
- onclick="showOwner('players')">
-ተጫዋች ይመልከቱ</button>
-</div>
-<div class="row">
-<button class="green"
- onclick="showOwner('games')">
-ጨዋታዎች</button>
-<button class="dark"
- onclick="showOwner('reports')">
-ሪፖርቶች</button>
-</div>
-<div class="row">
-<button class="dark"
- onclick="showScreen('s-settings')">
-⚙️ ቅንብሮች</button>
-</div>
-</div>
-<div class="panel">
-<h3>ወኪሎች</h3>
-<div id="ownerAgentList"></div>
-</div>
-<div class="panel">
-<h3>የመጨረሻ ጨዋታዎች</h3>
-<div id="ownerRecentGames"></div>
-</div>
-<button class="red" onclick="logout()">
-ውጣ / Logout</button>
+ <header>
+  <h1>BEKA <span>BINGO</span> 👑</h1>
+  <select id="langOwner" onchange="switchLang(this.value)" style="width:auto;margin:0;padding:7px">
+   <option value="am">አማርኛ</option>
+   <option value="om">Afaan Oromoo</option>
+  </select>
+ </header>
+
+ <div class="panel wallet center">
+  <small style="color:#d8fff0" id="t-ownerRevLbl">ጠቅላላ የአለቃ ኮሚሽን ገቢ / Owner Profit</small>
+  <div class="bal"><span id="oProfit">0.00</span> ETB</div>
+  <button class="gold" style="margin:6px 0 0" onclick="openBingo('tv',20)">🎱 የቢንጎ ጨዋታ / TV ክፈት (Open Game)</button>
+ </div>
+
+ <div class="stat-grid">
+  <div class="stat"><div class="num" id="oAgents">0</div><div class="label">ወኪሎች / Agents</div></div>
+  <div class="stat"><div class="num" id="oPlayers">0</div><div class="label">ተጫዋቾች / Players</div></div>
+  <div class="stat"><div class="num" id="oPending">0</div><div class="label">የክፍያ ጥያቄ / Pending</div></div>
+  <div class="stat"><div class="num" id="oGames">0</div><div class="label">ጨዋታዎች / Games</div></div>
+ </div>
+
+ <div class="panel">
+  <h3>አስተዳደር / Admin Controls</h3>
+  <div class="row">
+   <button class="green" onclick="showScreen('s-payments')">💳 ክፍያዎች (ETB)</button>
+   <button class="gold" onclick="showScreen('s-agents')">🏪 ወኪሎች (Agents)</button>
+  </div>
+  <div class="row">
+   <button class="blue" onclick="showScreen('s-players')">👥 ተጫዋቾች</button>
+   <button class="dark" onclick="showScreen('s-reports')">📊 ሪፖርቶች</button>
+  </div>
+  <div class="row">
+   <button class="dark" onclick="showScreen('s-games')">📜 የጨዋታ ታሪክ</button>
+   <button class="dark" onclick="showScreen('s-settings')">⚙️ ቅንብሮች</button>
+  </div>
+ </div>
+
+ <div class="panel">
+  <h3>በመጠባበቅ ላይ ያሉ ክፍያዎች (Approve ETB)</h3>
+  <div id="ownerPendingBox"></div>
+ </div>
+
+ <button class="red" onclick="logout()">ውጣ / Logout</button>
 </div>
 
-<!-- AGENTS -->
+<!-- 3. OWNER: GIVE GAME TO AGENTS -->
 <div class="screen" id="s-agents">
-<header><h1>ወኪሎች</h1></header>
-<button class="back"
- onclick="showScreen('s-owner')">
-← ተመለስ</button>
-<div class="panel">
-<h3>አዲስ ወኪል አክል</h3>
-<input type="text" id="newAgentName"
- placeholder="ስም">
-<input type="text" id="newAgentPhone"
- placeholder="ስልክ">
-<input type="text" id="newAgentBranch"
- placeholder="ቅርብ / Branch">
-<button class="gold" onclick="addAgent()">
-ወኪል አክል</button>
-</div>
-<div id="agentTable"></div>
+ <button class="back" onclick="showScreen('s-owner')">← ተመለስ</button>
+ <div class="panel">
+  <h3>🏪 አዲስ ወኪል ፍጠር (Give Game to Agent)</h3>
+  <input type="text" id="newAgentName" placeholder="የወኪል ሙሉ ስም">
+  <input type="text" id="newAgentPhone" placeholder="የወኪል ስልክ ቁጥር">
+  <input type="text" id="newAgentBranch" placeholder="ከተማ / ቅርንጫፍ (ለምሳሌ Adama / Bole)">
+  <input type="text" id="newAgentPass" placeholder="የወኪል የይለፍ ቃል ይፍጠሩ">
+  <input type="number" id="newAgentFloat" placeholder="የመጀመሪያ Float ሂሳብ (ETB)">
+  <input type="number" id="newAgentFee" placeholder="የአለቃ ኮሚሽን % ከወኪል (ነባሪ 5%)">
+  <button class="gold" onclick="addAgent()">ወኪል ፍጠር / Create Agent</button>
+ </div>
+ <div class="panel">
+  <h3>ሁሉም ወኪሎች</h3>
+  <div id="agentTable"></div>
+ </div>
 </div>
 
-<!-- PLAYERS -->
+<!-- 4. OWNER: PAYMENTS & ETHIOPIAN BANKS -->
+<div class="screen" id="s-payments">
+ <button class="back" onclick="showScreen('s-owner')">← ተመለስ</button>
+ <div class="panel">
+  <h3>💳 የገቢ እና ወጪ ጥያቄዎች</h3>
+  <div id="allPaymentsBox"></div>
+ </div>
+ <div class="panel">
+  <h3>🏦 የእርስዎ የክፍያ መቀበያ ቁጥሮች</h3>
+  <input type="text" id="payTelebirr" placeholder="Telebirr ስልክ እና ስም">
+  <input type="text" id="payCBE" placeholder="CBE (ንግድ ባንክ) ሂሳብ እና ስም">
+  <input type="text" id="payCBEBirr" placeholder="CBE Birr ስልክ እና ስም">
+  <input type="text" id="payMPesa" placeholder="M-PESA ስልክ እና ስም">
+  <input type="text" id="payBOA" placeholder="Bank of Abyssinia ሂሳብ እና ስም">
+  <input type="text" id="payAwash" placeholder="Awash Bank ሂሳብ እና ስም">
+  <button class="green" onclick="savePayAccounts()">የክፍያ ቁጥሮች አስቀምጥ</button>
+ </div>
+</div>
+
+<!-- 5. OWNER: PLAYERS -->
 <div class="screen" id="s-players">
-<header><h1>ተጫዋቾች</h1></header>
-<button class="back"
- onclick="showScreen('s-owner')">
-← ተመለስ</button>
-<div class="panel">
-<h3>አዲስ ተጫዋች አክል</h3>
-<input type="text" id="newPlayerName"
- placeholder="ስም">
-<input type="text" id="newPlayerPhone"
- placeholder="ስልክ">
-<select id="newPlayerAgent"></select>
-<button class="gold" onclick="addPlayer()">
-ተጫዋች አክል</button>
-</div>
-<div class="search-box">
-<input type="text" id="playerSearch"
- placeholder="ፈልግ..."
- oninput="searchPlayers()">
-</div>
-<div id="playerTable"></div>
+ <button class="back" onclick="showScreen('s-owner')">← ተመለስ</button>
+ <div class="panel">
+  <h3>አዲስ ተጫዋች መዝግብ</h3>
+  <input type="text" id="newPlayerName" placeholder="ሙሉ ስም">
+  <input type="text" id="newPlayerPhone" placeholder="ስልክ ቁጥር">
+  <input type="text" id="newPlayerPass" placeholder="የይለፍ ቃል">
+  <select id="newPlayerAgent"></select>
+  <button class="gold" onclick="addPlayer()">ተጫዋች መዝግብ</button>
+ </div>
+ <div class="panel">
+  <h3>ተጫዋቾች</h3>
+  <input type="text" id="playerSearch" placeholder="በስም ወይም በስልክ ፈልግ..." oninput="refreshAll()">
+  <div id="playerTable"></div>
+ </div>
 </div>
 
-<!-- GAME HISTORY -->
+<!-- 6. OWNER: GAME HISTORY -->
 <div class="screen" id="s-games">
-<header><h1>ጨዋታዎች</h1></header>
-<button class="back"
- onclick="showScreen('s-owner')">
-← ተመለስ</button>
-<div class="stat-grid">
-<div class="stat">
-<div class="num" id="gTotal">0</div>
-<div class="label">ጠቅላላ</div>
-</div>
-<div class="stat">
-<div class="num" id="gToday">0</div>
-<div class="label">ዛሬ</div>
-</div>
-</div>
-<div id="gameTable"></div>
+ <button class="back" onclick="showScreen('s-owner')">← ተመለስ</button>
+ <div class="stat-grid">
+  <div class="stat"><div class="num" id="gTotal">0</div><div class="label">ጠቅላላ ጨዋታዎች</div></div>
+  <div class="stat"><div class="num" id="gToday">0</div><div class="label">የዛሬ ጨዋታዎች</div></div>
+ </div>
+ <div class="panel"><div id="gameTable"></div></div>
 </div>
 
-<!-- REPORTS -->
+<!-- 7. OWNER: REPORTS -->
 <div class="screen" id="s-reports">
-<header><h1>ሪፖርቶች</h1></header>
-<button class="back"
- onclick="showScreen('s-owner')">
-← ተመለስ</button>
-<div class="panel">
-<h3>የዕለት እንቅስቃሴ</h3>
-<div class="toggle-row">
-<span>የተመዘገበ ተጫዋች</span>
-<strong id="rPlayers">0</strong>
-</div>
-<div class="toggle-row">
-<span>የተጫወተ ጨዋታ</span>
-<strong id="rGames">0</strong>
-</div>
-<div class="toggle-row">
-<span>የተጫወተ ካርቴላ</span>
-<strong id="rTickets">0</strong>
-</div>
-<div class="toggle-row">
-<span>አክቲቭ ወኪሎች</span>
-<strong id="rAgents">0</strong>
-</div>
-</div>
-<div class="panel">
-<h3>የወኪል አPerformers</h3>
-<div id="reportAgents"></div>
-</div>
-<div class="panel center">
-<button class="green"
- onclick="exportReport()">
-📊 Excel አውጣ</button>
-</div>
+ <button class="back" onclick="showScreen('s-owner')">← ተመለስ</button>
+ <div class="panel">
+  <h3>📊 አጠቃላይ የንግድ ሪፖርት</h3>
+  <div id="reportSummary"></div>
+  <button class="green" style="margin-top:10px" onclick="exportReport()">📊 Excel (CSV) ሪፖርት አውጣ</button>
+ </div>
+ <div class="panel">
+  <h3>የወኪሎች እንቅስቃሴ</h3>
+  <div id="reportAgents"></div>
+ </div>
 </div>
 
-<!-- SETTINGS -->
+<!-- 8. OWNER: SETTINGS -->
 <div class="screen" id="s-settings">
-<header><h1>⚙️ ቅንብሮች</h1></header>
-<button class="back"
- onclick="showScreen('s-owner')">
-← ተመለስ</button>
-<div class="panel">
-<h3>የጨዋታ ቅንብሮች</h3>
-<div class="toggle-row">
-<span>የድምጽ መብራት</span>
-<input type="checkbox" id="setVoice">
-</div>
-<div class="toggle-row">
-<span>በራስ ሰር ማመልከት</span>
-<input type="checkbox" id="setAutoMark"
- checked>
-</div>
-<div class="toggle-row">
-<span>የጨዋታ ፍጥነት</span>
-<select id="setSpeed"
- style="width:120px">
-<option value="1500">ፈጣን</option>
-<option value="2000" selected>
-መካከለኛ</option>
-<option value="3000">ዝግኛ</option>
-</select>
-</div>
-</div>
-<div class="panel">
-<h3>ዳታ ማስተካከያ</h3>
-<button class="red"
- onclick="resetAllData()">
-🗑️ ሁሉንም ይሰርዝ</button>
-<small>ሁሉንም መረጃ ይሰርዛል።
-ጥንቃቄ!</small>
-</div>
+ <button class="back" onclick="showScreen('s-owner')">← ተመለስ</button>
+ <div class="panel">
+  <h3>⚙️ የጨዋታ እና የኮሚሽን ቅንብሮች</h3>
+  <div class="toggle-row"><span>🔊 ድምጽ (Voice & Sound)</span><input type="checkbox" id="setVoice" checked onchange="saveSettings()"></div>
+  <div class="toggle-row"><span>✅ በራስ ሰር ማመልከት (Auto-Mark)</span><input type="checkbox" id="setAutoMark" checked onchange="saveSettings()"></div>
+  <label><small>የጥሪ ፍጥነት (Draw Speed)</small></label>
+  <select id="setSpeed" onchange="saveSettings()">
+   <option value="1500">ፈጣን (1.5s)</option>
+   <option value="2200" selected>መካከለኛ (2.2s)</option>
+   <option value="3200">ዝግተኛ (3.2s)</option>
+  </select>
+  <label><small>የቤት ኮሚሽን % (House Cut %)</small></label>
+  <input type="number" id="setHouseCut" value="20">
+  <label><small>Telegram Bot Username</small></label>
+  <input type="text" id="setBotName" placeholder="Beka02bingobot">
+  <button class="gold" onclick="saveSettings(true)">ቅንብሮች አስቀምጥ</button>
+ </div>
+ <div class="panel">
+  <h3>የአለቃ (Admin) የይለፍ ቃል ቀይር</h3>
+  <input type="password" id="newOwnerPass" placeholder="አዲስ የይለፍ ቃል">
+  <button class="blue" onclick="changeOwnerPass()">የይለፍ ቃል ቀይር</button>
+ </div>
+ <div class="panel">
+  <button class="red" onclick="resetAllData()">🗑️ ሁሉንም መረጃ ሰርዝ (Reset)</button>
+ </div>
 </div>
 
-<!-- AGENT DASH -->
+<!-- 9. AGENT DASHBOARD -->
 <div class="screen" id="s-agentDash">
-<header>
-<h1>ወኪል መገበያያ</h1>
-<select id="lang2"
- onchange="switchLang()"
- style="width:auto;margin:0;padding:8px">
-<option value="am">አማ</option>
-<option value="om">Oro</option>
-</select>
-</header>
-<div class="panel center">
-<h3 id="agentName"></h3>
-<small id="agentId"></small>
-<br>
-<span class="badge badge-green"
- id="agentStatus">Active</span>
-</div>
-<div class="stat-grid">
-<div class="stat">
-<div class="num" id="aPlayers">0</div>
-<div class="label">ተጫዋቾች</div>
-</div>
-<div class="stat">
-<div class="num" id="aGames">0</div>
-<div class="label">ጨዋታዎች</div>
-</div>
-<div class="stat">
-<div class="num" id="aTickets">0</div>
-<div class="label">ካርቴላዎች</div>
-</div>
-<div class="stat">
-<div class="num" id="aCredits">0</div>
-<div class="label">ክሬዲት</div>
-</div>
-</div>
-<div class="panel">
-<h3>ተጫዋች አክል</h3>
-<input type="text" id="aNewName"
- placeholder="ስም">
-<input type="text" id="aNewPhone"
- placeholder="ስልክ">
-<button class="gold"
- onclick="agentAddPlayer()">
-ተጫዋች አክል</button>
-</div>
-<div class="panel">
-<h3>የእኔ ተጫዋቾች</h3>
-<div id="agentPlayerList"></div>
-</div>
-<div class="panel">
-<h3>ጨዋታ ጀምር</h3>
-<select id="aGameRoom">
-<option value="10">10 ብር</option>
-<option value="20">20 ብር</option>
-<option value="50">50 ብር</option>
-</select>
-<button class="green"
- onclick="agentStartGame()">
-🎱 ጨዋታ ጀምር</button>
-</div>
-<button class="red" onclick="logout()">
-ውጣ / Logout</button>
+ <header>
+  <h1>BEKA <span>AGENT</span> 🏪</h1>
+  <select id="langAgent" onchange="switchLang(this.value)" style="width:auto;margin:0;padding:7px">
+   <option value="am">አማርኛ</option>
+   <option value="om">Afaan Oromoo</option>
+  </select>
+ </header>
+
+ <div class="panel wallet center">
+  <small style="color:#d8fff0"><span id="agentName"></span> (<span id="agentCode"></span>)</small>
+  <div class="bal"><span id="aFloat">0.00</span> ETB</div>
+  <small style="color:#d8fff0">የወኪል Float ቀሪ ሂሳብ</small>
+  <div class="row" style="margin-top:10px">
+   <button class="gold" style="margin:0" onclick="openWallet('deposit')">＋ Float ሙላ</button>
+   <button class="dark" style="margin:0" onclick="copyMyInvite()">📋 ሊንክ ቅዳ</button>
+  </div>
+ </div>
+
+ <div class="panel">
+  <h3>🎱 የወኪል ሱቅ ጨዋታ / Run Shop Bingo</h3>
+  <select id="aGameRoom">
+   <option value="10">10 ETB ካርቴላ</option>
+   <option value="20" selected>20 ETB ካርቴላ</option>
+   <option value="50">50 ETB ካርቴላ</option>
+   <option value="100">100 ETB ካርቴላ</option>
+  </select>
+  <button class="green" onclick="openBingo('shop', Number($('aGameRoom').value))">🎱 የሱቅ / TV ቢንጎ ጨዋታ ክፈት</button>
+ </div>
+
+ <div class="stat-grid">
+  <div class="stat"><div class="num" id="aPlayers">0</div><div class="label">የእኔ ተጫዋቾች</div></div>
+  <div class="stat"><div class="num" id="aGames">0</div><div class="label">ጨዋታዎች</div></div>
+ </div>
+
+ <div class="panel">
+  <h3>ተጫዋች መዝግብ</h3>
+  <input type="text" id="aNewName" placeholder="የተጫዋች ሙሉ ስም">
+  <input type="text" id="aNewPhone" placeholder="ስልክ ቁጥር">
+  <input type="text" id="aNewPass" placeholder="የይለፍ ቃል">
+  <button class="gold" onclick="agentAddPlayer()">ተጫዋች መዝግብ</button>
+ </div>
+
+ <div class="panel">
+  <h3>የእኔ ተጫዋቾች (ሂሳብ ሙላ)</h3>
+  <div id="agentPlayerList"></div>
+ </div>
+
+ <button class="red" onclick="logout()">ውጣ / Logout</button>
 </div>
 
-<!-- PLAYER DASH -->
+<!-- 10. PLAYER DASHBOARD -->
 <div class="screen" id="s-playerDash">
-<header>
-<h1>ተጫዋች መገበያያ</h1>
-</header>
-<div class="panel center">
-<h3 id="pName"></h3>
-<small id="pId"></small>
-<br>
-<span class="badge badge-blue"
- id="pAgent">Agent: -</span>
-</div>
-<div class="stat-grid">
-<div class="stat">
-<div class="num" id="pGames">0</div>
-<div class="label">ጨዋታዎች</div>
-</div>
-<div class="stat">
-<div class="num" id="pTickets">0</div>
-<div class="label">ካርቴላዎች</div>
-</div>
-<div class="stat">
-<div class="num" id="pCredits">0</div>
-<div class="label">ክሬዲት</div>
-</div>
-<div class="stat">
-<div class="num" id="pWins">0</div>
-<div class="label">አሸነፉ</div>
-</div>
-</div>
-<div class="panel">
-<h3>ጨዋታ ጀምር</h3>
-<button class="green"
- onclick="startPracticeGame()">
-🎱 ክሬዲት ጨዋታ</button>
-</div>
-<div class="panel">
-<h3>የጨዋታ ታሪክ</h3>
-<div id="playerHistory"></div>
-</div>
-<button class="red" onclick="logout()">
-ውጣ / Logout</button>
+ <header>
+  <h1>BEKA <span>BINGO</span> 🎱</h1>
+  <select id="langPlayer" onchange="switchLang(this.value)" style="width:auto;margin:0;padding:7px">
+   <option value="am">አማርኛ</option>
+   <option value="om">Afaan Oromoo</option>
+  </select>
+ </header>
+
+ <div class="panel wallet center">
+  <small style="color:#d8fff0"><span id="pName"></span> • <span id="pAgent"></span></small>
+  <div class="bal"><span id="pBalance">0.00</span> ETB</div>
+  <div class="row" style="margin-top:10px">
+   <button class="gold" style="margin:0" onclick="openWallet('deposit')">＋ ገቢ አድርግ</button>
+   <button class="dark" style="margin:0" onclick="openWallet('withdraw')">↑ ወጪ አድርግ</button>
+  </div>
+ </div>
+
+ <div class="panel">
+  <h3 id="t-roomsTitle">🎱 የቢንጎ ክፍሎች / Select Bingo Room</h3>
+  <div class="row">
+   <button class="green" onclick="openBingo('player',10)">🟢 10 ETB ቢንጎ</button>
+   <button class="green" onclick="openBingo('player',20)">🟡 20 ETB ቢንጎ</button>
+  </div>
+  <div class="row">
+   <button class="gold" onclick="openBingo('player',50)">🔵 50 ETB ቢንጎ</button>
+   <button class="gold" onclick="openBingo('player',100)">🟣 100 ETB VIP</button>
+  </div>
+ </div>
+
+ <div class="stat-grid">
+  <div class="stat"><div class="num" id="pGames">0</div><div class="label">ጨዋታዎች</div></div>
+  <div class="stat"><div class="num" id="pWins">0</div><div class="label">ድሎች / Wins</div></div>
+ </div>
+
+ <div class="panel">
+  <h3>የክፍያ እና የጨዋታ ታሪክ</h3>
+  <div id="playerHistory"></div>
+ </div>
+
+ <button class="red" onclick="logout()">ውጣ / Logout</button>
 </div>
 
-<!-- ===== BINGO GAME SCREEN ===== -->
-<div class="screen" id="s-game">
-<header>
-<h1>🎱 ቢንጎ</h1>
-<button style="width:auto;padding:8px 16px"
- onclick="exitGame()">← ተመለስ</button>
-</header>
+<!-- 11. WALLET: DEPOSIT & WITHDRAW (ETB) -->
+<div class="screen" id="s-wallet">
+ <button class="back" onclick="backToHome()">← ተመለስ</button>
 
-<!-- CARTELA SELECTION -->
-<div id="gameSelection">
-<h2>ካርቴላ ይምረጡ (1-500)</h2>
+ <div class="panel" id="depBox">
+  <h3>➕ ገንዘብ ገቢ አድርግ / Deposit ETB</h3>
+  <small>1. ከታች ካሉት ሂሳቦች ወደ አንዱ ገንዘብ ይላኩ:</small>
+  <div id="bankDetailsList" style="margin:8px 0"></div>
+  <small>2. የከፈሉበትን መረጃ ያስገቡ:</small>
+  <select id="depMethod" style="margin-top:6px">
+   <option value="Telebirr">Telebirr (ቴሌብር)</option>
+   <option value="CBE">CBE (የኢትዮጵያ ንግድ ባንክ)</option>
+   <option value="CBE Birr">CBE Birr</option>
+   <option value="M-PESA">M-PESA</option>
+   <option value="BOA">Bank of Abyssinia</option>
+   <option value="Awash">Awash Bank</option>
+  </select>
+  <input type="number" id="depAmount" placeholder="የላኩት መጠን (ETB)">
+  <input type="text" id="depRef" placeholder="የደረሰኝ ቁጥር / FT / Transaction ID">
+  <button class="green" onclick="submitDeposit()">ገቢ ጥያቄ ላክ / Submit Deposit</button>
+ </div>
 
-<div class="search-box">
-<input type="number" id="cartelaSearch"
- placeholder="የካርቴላ ቁጥር">
-<button class="gold"
- onclick="findCartela()">ፈልግ</button>
+ <div class="panel" id="wdBox">
+  <h3>⬆️ ገንዘብ ወጪ አድርግ / Withdraw ETB</h3>
+  <select id="wdMethod">
+   <option value="Telebirr">Telebirr (ቴሌብር)</option>
+   <option value="CBE">CBE (ንግድ ባንክ)</option>
+   <option value="CBE Birr">CBE Birr</option>
+   <option value="M-PESA">M-PESA</option>
+   <option value="BOA">Bank of Abyssinia</option>
+   <option value="Awash">Awash Bank</option>
+  </select>
+  <input type="number" id="wdAmount" placeholder="ወጪ የሚሆን መጠን (ETB)">
+  <input type="text" id="wdAccount" placeholder="የእርስዎ ስልክ ወይም የባንክ ሂሳብ እና ሙሉ ስም">
+  <button class="gold" onclick="submitWithdraw()">ወጪ ጠይቅ / Request Withdraw</button>
+ </div>
 </div>
 
-<div id="cartelaPages"></div>
+<!-- 12. BUILT-IN 500-CARTELA ETHIOPIAN BINGO ENGINE -->
+<div class="screen" id="s-bingo">
+ <div class="row" style="margin-bottom:8px">
+  <button class="back" style="margin:0" onclick="leaveBingo()">← ውጣ</button>
+  <button class="dark" style="margin:0" id="muteBtn" onclick="toggleMute()">🔊 ድምጽ: በርቷል</button>
+ </div>
 
-<div id="cartelaGrid"></div>
+ <div class="panel center">
+  <h2 id="bTitle">BEKA BINGO</h2>
+  <small id="bMeta"></small>
+  <div class="ball" id="bBall">?</div>
+  <div class="chips" id="bRecent"></div>
+  <small id="bCounter">0 / 75</small>
+  <div class="master" id="bMaster"></div>
+ </div>
 
-<div class="panel center"
- style="margin-top:12px">
-<button class="green"
- onclick="confirmCartela()">
-🎱 ጨዋታ ጀምር</button>
-</div>
-</div>
+ <!-- 500 CARTELA PICKER (Before round starts) -->
+ <div class="panel" id="bPicker">
+  <h3 id="bPickTitle">ካርቴላ ይምረጡ (001 - 500)</h3>
+  <div class="row">
+   <input type="number" id="bSearchInput" placeholder="ቁጥር 1-500" style="margin:0">
+   <button class="gold" style="width:110px;margin:0" onclick="searchCartela()">ፈልግ</button>
+  </div>
+  <div class="pages" id="bPages"></div>
+  <div class="grid" id="bGrid"></div>
+ </div>
 
-<!-- GAME PLAY -->
-<div id="gamePlay"
- style="display:none">
-
-<div class="panel center">
-<small id="gameInfo"></small>
-<div id="ballDisplay">?</div>
-<div id="recentBalls"></div>
-<small id="ballCounter">0 / 75</small>
+ <!-- ACTIVE CARTELA BOARD -->
+ <div class="panel center">
+  <div class="card-tabs" id="bCardTabs"></div>
+  <h3 id="bCardHeading">ካርቴላ #001</h3>
+  <div class="card" id="bCard"></div>
+  <p id="bStatus" style="color:#ffda46;font-weight:bold;margin:10px 0">ካርቴላ ይምረጡና ጨዋታ ይጀምሩ</p>
+  <button class="green" id="bStartBtn" onclick="startBingoGame()">🎱 ጨዋታ ጀምር / Start Game</button>
+  <button class="gold" id="bClaimBtn" onclick="claimBingoWin()" disabled>🎉 ቢንጎ! (BINGO!)</button>
+ </div>
 </div>
-
-<div class="panel">
-<h3>የተጠሩ ቁጥሮች</h3>
-<div id="numberBoard"></div>
-</div>
-
-<div class="panel center">
-<h3 id="cartelaTitle"></h3>
-<div id="gameCard"></div>
-<div id="gameStatus"
- style="color:#ffda46;padding:10px;
- font-weight:bold"></div>
-<button class="gold" id="bingoBtn"
- onclick="claimBingo()" disabled>
-🎉 BINGO!</button>
-<button class="dark" id="exitBtn2"
- onclick="exitGame()"
- style="margin-top:8px">
-ውጣ / Exit Game</button>
-</div>
-</div>
-
-</div>
-<!-- ===== END BINGO GAME SCREEN ===== -->
 
 <div id="toast"></div>
 
 <script>
-const $=id=>document.getElementById(id);
-const DATA_KEY="beka_bingo_v2";
+const $ = id => document.getElementById(id);
+const DATA_KEY = "beka_bingo_v2";
 
-let db={
- users:[],
- agents:[],
- players:[],
- games:[],
- currentUserId:null,
- lang:"am"
+let db = {
+ users: [],
+ agents: [],
+ players: [],
+ games: [],
+ payments: [],
+ payAccounts: {
+  telebirr: "", cbe: "", cbeBirr: "", mpesa: "", boa: "", awash: ""
+ },
+ settings: {
+  voice: true, autoMark: true, speed: 2200,
+  houseCut: 20, botUsername: "Beka02bingobot"
+ },
+ ownerProfit: 0,
+ currentUserId: null,
+ lang: "am"
 };
 
-function loadDB(){
- try{
-  const s=localStorage.getItem(DATA_KEY);
-  if(s)db=Object.assign(db,JSON.parse(s));
- }catch(e){}
+// Telegram WebApp Init + Referral Capture
+const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+if (tg) {
+ try {
+  tg.ready();
+  tg.expand();
+  const startParam = tg.initDataUnsafe && tg.initDataUnsafe.start_param;
+  if (startParam && $("regAgentCode")) $("regAgentCode").value = startParam;
+ } catch (e) {}
 }
 
-function saveDB(){
- localStorage.setItem(DATA_KEY,
-  JSON.stringify(db));
+function loadDB() {
+ try {
+  const s = localStorage.getItem(DATA_KEY);
+  if (s) {
+   const parsed = JSON.parse(s);
+   db = Object.assign(db, parsed);
+   db.payments = db.payments || [];
+   db.payAccounts = Object.assign({ telebirr:"", cbe:"", cbeBirr:"", mpesa:"", boa:"", awash:"" }, db.payAccounts || {});
+   db.settings = Object.assign({ voice:true, autoMark:true, speed:2200, houseCut:20, botUsername:"Beka02bingobot" }, db.settings || {});
+   db.ownerProfit = Number(db.ownerProfit) || 0;
+   // Upgrade existing V2 users cleanly to ETB balance
+   db.users.forEach((u, idx) => {
+    if (typeof u.balance !== "number") u.balance = 0;
+    if (!u.code) u.code = (u.role === "owner" ? "ADMIN" : (u.role === "agent" ? "BA-" : "BP-") + (100 + idx));
+   });
+  }
+ } catch (e) {}
 }
 
-function toast(msg){
- const t=$("toast");
- t.textContent=msg;
- t.style.display="block";
- setTimeout(function(){
-  t.style.display="none";
- },2500);
+function saveDB() {
+ localStorage.setItem(DATA_KEY, JSON.stringify(db));
 }
 
-function showScreen(id){
- document.querySelectorAll(".screen")
-  .forEach(function(s){
-   s.classList.remove("active");
-  });
+function toast(msg) {
+ const t = $("toast");
+ t.textContent = msg;
+ t.style.display = "block";
+ clearTimeout(window._tt);
+ window._tt = setTimeout(() => { t.style.display = "none"; }, 2800);
+}
+
+function etb(n) { return (Number(n) || 0).toFixed(2); }
+function pad3(n) { return String(n).padStart(3, "0"); }
+function genId(p) { return p + "-" + Math.floor(1000 + Math.random() * 9000); }
+function tr(am, om) { return db.lang === "am" ? am : om; }
+
+function getCurrentUser() {
+ return db.users.find(u => u.id === db.currentUserId) || null;
+}
+
+function findUser(phone) {
+ const p = phone.toLowerCase();
+ return db.users.find(u => (u.phone && u.phone.toLowerCase() === p) || (u.code && u.code.toLowerCase() === p));
+}
+
+function showScreen(id) {
+ document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
  $(id).classList.add("active");
- window.scrollTo(0,0);
+ window.scrollTo(0, 0);
  refreshAll();
 }
 
-function switchLang(){
- db.lang=$("lang").value;
- $("lang2").value=db.lang;
- $("lang").value=db.lang;
+function backToHome() {
+ const u = getCurrentUser();
+ if (!u) return showScreen("s-welcome");
+ if (u.role === "owner") showScreen("s-owner");
+ else if (u.role === "agent") showScreen("s-agentDash");
+ else showScreen("s-playerDash");
+}
+
+function switchLang(val) {
+ db.lang = val;
  saveDB();
  refreshAll();
 }
 
-function genId(prefix){
- return prefix+"-"+Date.now().toString(36)
-  +"-"+Math.floor(Math.random()*1000);
+// SOUND & VOICE CALLER
+function playTone(freq, dur) {
+ if (!db.settings.voice) return;
+ try {
+  const ctx = window._audioCtx || (window._audioCtx = new (window.AudioContext || window.webkitAudioContext)());
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.frequency.value = freq;
+  gain.gain.value = 0.08;
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start();
+  osc.stop(ctx.currentTime + dur);
+ } catch (e) {}
 }
 
-function findUser(phone){
- return db.users.find(function(u){
-  return u.phone===phone;
- });
+function speakBall(letter, num) {
+ playTone(580, 0.12);
+ if (!db.settings.voice || !("speechSynthesis" in window)) return;
+ try {
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(letter + " " + num);
+  u.lang = db.lang === "am" ? "am-ET" : "en-US";
+  u.rate = 0.95;
+  window.speechSynthesis.speak(u);
+ } catch (e) {}
 }
 
-function findAgent(id){
- return db.agents.find(function(a){
-  return a.id===id;
- });
-}
-
-function findPlayer(id){
- return db.players.find(function(p){
-  return p.id===id;
- });
-}
-
-function isOwner(u){
- return u&&u.role==="owner";
-}
-function isAgent(u){
- return u&&u.role==="agent";
-}
-function isPlayer(u){
- return u&&u.role==="player";
-}
-
-function getCurrentUser(){
- return db.users.find(function(u){
-  return u.id===db.currentUserId;
- });
-}
-
-function navigateUser(user){
- if(isOwner(user))
-  showScreen("s-owner");
- else if(isAgent(user))
-  showScreen("s-agentDash");
- else if(isPlayer(user))
-  showScreen("s-playerDash");
-}
-
-// LOGIN
-function login(){
- const phone=$("loginPhone").value.trim();
- const pass=$("loginPass").value;
- if(!phone||!pass){
-  toast("ሁሉንም መረጃ ይሙሉ");
-  return;
- }
- const user=findUser(phone);
- if(!user||user.pass!==pass){
-  toast("ስህተት: መለያ ወይም የይለፍ ቃል የተሳሳተ");
-  return;
- }
- db.currentUserId=user.id;
+// AUTH
+function login() {
+ const phone = $("loginPhone").value.trim();
+ const pass = $("loginPass").value;
+ if (!phone || !pass) return toast(tr("ስልክ እና የይለፍ ቃል ይሙሉ", "Bilbilaa fi jecha iccitii guuti"));
+ const user = findUser(phone);
+ if (!user || user.pass !== pass) return toast(tr("መለያ ወይም የይለፍ ቃል ተሳስቷል", "Bilbilli ykn jechi iccitii dogoggora"));
+ if (user.status === "paused") return toast("ይህ መለያ ታግዷል! Admin ያነጋግሩ");
+ db.currentUserId = user.id;
  saveDB();
- navigateUser(user);
+ backToHome();
 }
 
-// REGISTER
-function register(){
- const name=$("regName").value.trim();
- const phone=$("regPhone").value.trim();
- let role=$("regRole").value;
- const pass=$("regPass").value;
- const pass2=$("regPass2").value;
- if(!name||!phone||!pass){
-  toast("ሁሉንም መረጃ ይሙሉ");
-  return;
+function register() {
+ const name = $("regName").value.trim();
+ const phone = $("regPhone").value.trim();
+ const agCode = $("regAgentCode").value.trim().toUpperCase();
+ const pass = $("regPass").value;
+ const pass2 = $("regPass2").value;
+
+ if (!name || !phone || !pass) return toast(tr("ሁሉንም መረጃ ይሙሉ", "Odeeffannoo hunda guuti"));
+ if (pass !== pass2) return toast(tr("የይለፍ ቃል አይዛመድም", "Jechi iccitii wal hin fakkaatu"));
+ if (pass.length < 4) return toast(tr("የይለፍ ቃል ቢያንስ 4 ይሁን", "Jechi iccitii yoo xiqqaate 4 haa ta'u"));
+ if (findUser(phone)) return toast(tr("ይህ ስልክ ቀደም ብሎ ተመዝግቧል", "Bilbilli kun dura galmaa'eera"));
+
+ // First account on fresh setup becomes Owner; all public signups after are Players
+ const hasOwner = db.users.some(u => u.role === "owner");
+ const role = hasOwner ? "player" : "owner";
+
+ let linkedAgentId = null;
+ if (role === "player" && agCode) {
+  const ag = db.agents.find(a => a.code === agCode);
+  if (ag) linkedAgentId = ag.id;
  }
- if(pass!==pass2){
-  toast("የይለፍ ቃል አይዛመድም");
-  return;
- }
- if(pass.length<4){
-  toast("የይለፍ ቃል ቢያንስ 4 ቁጥሮች ያስፈልጋል");
-  return;
- }
- if(findUser(phone)){
-  toast("ይህ ስልክ ቀደም ብሎ ተመዝግቧል");
-  return;
- }
- if(db.users.length===0){
-  role="owner";
- }
- const user={
-  id:genId("U"),
-  name:name,phone:phone,role:role,
-  pass:pass,
-  credits:role==="owner"?999999:100,
-  createdAt:new Date().toISOString()
+
+ const user = {
+  id: genId("U"),
+  code: role === "owner" ? "ADMIN" : genId("BP"),
+  name, phone, role, pass,
+  balance: 0,
+  status: "active",
+  createdAt: new Date().toISOString()
  };
  db.users.push(user);
- if(role==="agent"){
-  const agent={
-   id:genId("A"),userId:user.id,
-   name:name,phone:phone,
-   branch:"",status:"active",
-   createdAt:new Date().toISOString()
-  };
-  db.agents.push(agent);
+
+ if (role === "player") {
+  db.players.push({
+   id: genId("P"), userId: user.id, name, phone,
+   agentId: linkedAgentId, wins: 0, games: 0, tickets: 0,
+   createdAt: new Date().toISOString()
+  });
  }
- if(role==="player"){
-  const player={
-   id:genId("P"),userId:user.id,
-   name:name,phone:phone,
-   agentId:null,wins:0,
-   games:0,tickets:0,
-   createdAt:new Date().toISOString()
-  };
-  db.players.push(player);
- }
- db.currentUserId=user.id;
+
+ db.currentUserId = user.id;
  saveDB();
- if(role==="owner"){
-  toast("እንኳን ደስ አለዎት! አለቃ ሆነዋል!");
- }else{
-  toast("ተመዝግቧል!");
- }
- navigateUser(user);
+ toast(role === "owner" ? "👑 እንኳን ደስ አለዎት! የአለቃ (Admin) መለያ ተፈጥሯል!" : tr("ተመዝግቧል! እንኳን ደህና መጡ!", "Baga nagaan dhuftan!"));
+ backToHome();
 }
 
-function logout(){
- if(gameTimer){
-  clearInterval(gameTimer);
-  gameTimer=null;
- }
- db.currentUserId=null;
+function logout() {
+ stopBingo();
+ db.currentUserId = null;
  saveDB();
  showScreen("s-welcome");
 }
 
-// OWNER
-function showOwner(section){
- showScreen("s-"+section);
-}
+// OWNER: GIVE GAME TO AGENTS
+function addAgent() {
+ const name = $("newAgentName").value.trim();
+ const phone = $("newAgentPhone").value.trim();
+ const branch = $("newAgentBranch").value.trim() || "Main";
+ const pass = $("newAgentPass").value.trim() || Math.random().toString(36).slice(2, 8);
+ const flt = Math.max(0, Number($("newAgentFloat").value) || 0);
+ const fee = Math.max(0, Math.min(30, Number($("newAgentFee").value) || 5));
 
-function addAgent(){
- const name=$("newAgentName").value.trim();
- const phone=$("newAgentPhone").value.trim();
- const branch=$("newAgentBranch").value.trim();
- if(!name||!phone){
-  toast("ስም እና ስልክ ያስፈልጋል");
-  return;
- }
- if(findUser(phone)){
-  toast("ይህ ስልክ ቀደም ብሎ ተመዝግቧል");
-  return;
- }
- const pass=Math.random()
-  .toString(36).slice(2,8);
- const user={
-  id:genId("U"),name:name,phone:phone,
-  role:"agent",pass:pass,credits:100,
-  createdAt:new Date().toISOString()
+ if (!name || !phone) return toast("የወኪል ስም እና ስልክ ያስገቡ");
+ if (findUser(phone)) return toast("ይህ ስልክ ቀደም ብሎ ተመዝግቧል");
+
+ const code = "BA-" + Math.floor(100 + Math.random() * 900);
+ const user = {
+  id: genId("U"), code, name, phone, role: "agent",
+  pass, balance: flt, ownerFee: fee, status: "active",
+  createdAt: new Date().toISOString()
  };
  db.users.push(user);
- const agent={
-  id:genId("A"),userId:user.id,
-  name:name,phone:phone,branch:branch,
-  status:"active",
-  createdAt:new Date().toISOString()
- };
- db.agents.push(agent);
+ db.agents.push({
+  id: genId("A"), code, userId: user.id, name, phone,
+  branch, ownerFee: fee, status: "active",
+  createdAt: new Date().toISOString()
+ });
  saveDB();
- $("newAgentName").value="";
- $("newAgentPhone").value="";
- $("newAgentBranch").value="";
- toast("ወኪል ተጨምሯል! የይለፍ ቃል: "+pass);
+ $("newAgentName").value = "";
+ $("newAgentPhone").value = "";
+ $("newAgentBranch").value = "";
+ $("newAgentPass").value = "";
+ $("newAgentFloat").value = "";
+ toast("ወኪል " + code + " ተፈጥሯል! 🔑 Pass: " + pass);
  refreshAll();
 }
 
-function addPlayer(){
- const name=$("newPlayerName").value.trim();
- const phone=$("newPlayerPhone").value.trim();
- const agentId=$("newPlayerAgent").value;
- if(!name||!phone){
-  toast("ስም እና ስልክ ያስፈልጋል");
-  return;
- }
- if(findUser(phone)){
-  toast("ይህ ስልክ ቀደም ብሎ ተመዝግቧል");
-  return;
- }
- const pass=Math.random()
-  .toString(36).slice(2,8);
- const user={
-  id:genId("U"),name:name,phone:phone,
-  role:"player",pass:pass,credits:100,
-  createdAt:new Date().toISOString()
- };
- db.users.push(user);
- const player={
-  id:genId("P"),userId:user.id,
-  name:name,phone:phone,
-  agentId:agentId,wins:0,
-  games:0,tickets:0,
-  createdAt:new Date().toISOString()
- };
- db.players.push(player);
+function topupAgentFloat(userId) {
+ const amt = Number(prompt("ለወኪሉ የሚሞላ Float (ETB):", "1000"));
+ if (!amt || amt <= 0) return;
+ const u = db.users.find(x => x.id === userId);
+ if (!u) return;
+ u.balance = (u.balance || 0) + amt;
  saveDB();
- $("newPlayerName").value="";
- $("newPlayerPhone").value="";
- toast("ተጫዋች ተጨምሯል! የይለፍ ቃል: "+pass);
+ toast(etb(amt) + " ETB ለወኪል " + u.name + " ተሞልቷል!");
  refreshAll();
 }
 
-function deleteAgent(id){
- if(!confirm(
-  "ይህን ወኪል መሰረዝ እንደሚፈልጉ እርጋዋ?"))return;
- db.agents=db.agents.filter(function(a){
-  return a.id!==id;
- });
- db.players=db.players.map(function(p){
-  if(p.agentId===id)p.agentId=null;
-  return p;
- });
+function shareAgentCredentials(agentId) {
+ const ag = db.agents.find(a => a.id === agentId);
+ if (!ag) return;
+ const u = db.users.find(x => x.id === ag.userId);
+ if (!u) return;
+ const bot = db.settings.botUsername || "Beka02bingobot";
+ const msg =
+  "🎱 BEKA BINGO — የወኪል ጨዋታ መለያ\n" +
+  "👤 ወኪል: " + ag.name + " (" + ag.code + ")\n" +
+  "📍 ቅርንጫፍ: " + (ag.branch || "-") + "\n" +
+  "📱 መግቢያ ስልክ: " + u.phone + "\n" +
+  "🔑 የይለፍ ቃል: " + u.pass + "\n" +
+  "💰 ቀሪ Float: " + etb(u.balance) + " ETB\n" +
+  "🤖 የወኪል መግቢያ Bot: https://t.me/" + bot + "\n" +
+  "🔗 የተጫዋች መጋበዣ ሊንክ: https://t.me/" + bot + "?start=" + ag.code;
+ if (navigator.clipboard) navigator.clipboard.writeText(msg);
+ toast("📋 የወኪል መግቢያ እና ሊንክ ተቀድቷል! Telegram ላይ Paste አድርገው ይላኩለት");
+}
+
+function toggleAgentStatus(agentId) {
+ const ag = db.agents.find(a => a.id === agentId);
+ if (!ag) return;
+ const u = db.users.find(x => x.id === ag.userId);
+ ag.status = ag.status === "active" ? "paused" : "active";
+ if (u) u.status = ag.status;
+ saveDB();
+ refreshAll();
+}
+
+function deleteAgent(agentId) {
+ if (!confirm("ይህን ወኪል መሰረዝ ይፈልጋሉ?")) return;
+ const ag = db.agents.find(a => a.id === agentId);
+ if (!ag) return;
+ db.agents = db.agents.filter(a => a.id !== agentId);
+ db.users = db.users.filter(u => u.id !== ag.userId);
+ db.players.forEach(p => { if (p.agentId === agentId) p.agentId = null; });
  saveDB();
  toast("ወኪል ተሰርዟል");
  refreshAll();
 }
 
-function searchPlayers(){
- renderPlayerTable($("playerSearch").value);
-}
+// OWNER: PLAYERS & MANUAL ADJUSTMENT
+function addPlayer() {
+ const name = $("newPlayerName").value.trim();
+ const phone = $("newPlayerPhone").value.trim();
+ const pass = $("newPlayerPass").value.trim() || "1234";
+ const agentId = $("newPlayerAgent").value || null;
+ if (!name || !phone) return toast("ስም እና ስልክ ያስገቡ");
+ if (findUser(phone)) return toast("ይህ ስልክ ተመዝግቧል");
 
-// AGENT
-function agentAddPlayer(){
- const name=$("aNewName").value.trim();
- const phone=$("aNewPhone").value.trim();
- if(!name||!phone){
-  toast("ስም እና ስልክ ያስፈልጋል");
-  return;
- }
- if(findUser(phone)){
-  toast("ይህ ስልክ ቀደም ብሎ ተመዝግቧል");
-  return;
- }
- const currentUser=getCurrentUser();
- const agent=db.agents.find(function(a){
-  return a.userId===currentUser.id;
+ const u = {
+  id: genId("U"), code: genId("BP"), name, phone,
+  role: "player", pass, balance: 0, status: "active",
+  createdAt: new Date().toISOString()
+ };
+ db.users.push(u);
+ db.players.push({
+  id: genId("P"), userId: u.id, name, phone,
+  agentId, wins: 0, games: 0, tickets: 0,
+  createdAt: new Date().toISOString()
  });
- if(!agent)return;
- const pass=Math.random()
-  .toString(36).slice(2,8);
- const nu={
-  id:genId("U"),name:name,phone:phone,
-  role:"player",pass:pass,credits:100,
-  createdAt:new Date().toISOString()
- };
- db.users.push(nu);
- const player={
-  id:genId("P"),userId:nu.id,
-  name:name,phone:phone,
-  agentId:agent.id,wins:0,
-  games:0,tickets:0,
-  createdAt:new Date().toISOString()
- };
- db.players.push(player);
  saveDB();
- $("aNewName").value="";
- $("aNewPhone").value="";
- toast("ተጫዋች ተጨምሯል! የይለፍ ቃል: "+pass);
+ $("newPlayerName").value = "";
+ $("newPlayerPhone").value = "";
+ $("newPlayerPass").value = "";
+ toast("ተጫዋች ተመዝግቧል! 🔑 Pass: " + pass);
  refreshAll();
 }
 
-function agentStartGame(){
- const currentUser=getCurrentUser();
- const agent=db.agents.find(function(a){
-  return a.userId===currentUser.id;
- });
- if(!agent)return;
- const players=db.players.filter(
-  function(p){
-   return p.agentId===agent.id;
-  });
- if(players.length<1){
-  toast("ቢያንስ አንድ ተጫዋች ያስፈልጋል");
-  return;
- }
- const game={
-  id:genId("G"),
-  agentId:agent.id,
-  room:parseInt($("aGameRoom").value),
-  status:"active",
-  drawnNumbers:[],
-  startedAt:new Date().toISOString(),
-  endedAt:null
- };
- db.games.push(game);
+function ownerCreditPlayer(userId) {
+ const amt = Number(prompt("ለተጫዋቹ የሚጨመር ETB (ለመቀነስ - ይጠቀሙ):", "50"));
+ if (!amt) return;
+ const u = db.users.find(x => x.id === userId);
+ if (!u) return;
+ u.balance = Math.max(0, (u.balance || 0) + amt);
  saveDB();
- toast("ጨዋታ ተጀምሯል!");
+ toast("ሂሳብ ተስተካክሏል: " + etb(u.balance) + " ETB");
+ refreshAll();
 }
 
-// ============================
-// BINGO GAME ENGINE
-// ============================
-let gameSelected=1;
-let gamePage=1;
-let gameDrawn=[];
-let gameCard=[];
-let gameTimer=null;
-let gamePlaying=false;
-let gameWon=false;
-const TOTAL_CARTELAS=500;
-const PAGE_SIZE=100;
+// ETHIOPIAN PAYMENTS (DEPOSIT & WITHDRAW)
+function savePayAccounts() {
+ db.payAccounts = {
+  telebirr: $("payTelebirr").value.trim(),
+  cbe: $("payCBE").value.trim(),
+  cbeBirr: $("payCBEBirr").value.trim(),
+  mpesa: $("payMPesa").value.trim(),
+  boa: $("payBOA").value.trim(),
+  awash: $("payAwash").value.trim()
+ };
+ saveDB();
+ toast("የክፍያ ሂሳብ ቁጥሮች ተቀምጠዋል!");
+}
 
-function exitGame(){
- if(gameTimer){
-  clearInterval(gameTimer);
-  gameTimer=null;
+function openWallet(tab) {
+ $("depBox").style.display = tab === "deposit" ? "block" : "none";
+ $("wdBox").style.display = tab === "withdraw" ? "block" : "none";
+ showScreen("s-wallet");
+}
+
+function submitDeposit() {
+ const u = getCurrentUser();
+ if (!u) return;
+ const method = $("depMethod").value;
+ const amount = Number($("depAmount").value);
+ const ref = $("depRef").value.trim();
+ if (!amount || amount <= 0 || !ref) return toast("መጠን እና የደረሰኝ (FT) ቁጥር ያስገቡ");
+
+ const dup = db.payments.some(p => p.kind === "deposit" && p.status !== "rejected" && p.ref.toLowerCase() === ref.toLowerCase());
+ if (dup) return toast("ይህ የደረሰኝ ቁጥር ቀደም ብሎ ተልኳል!");
+
+ db.payments.unshift({
+  id: genId("DEP"), userId: u.id, userName: u.name, userPhone: u.phone,
+  userRole: u.role, kind: "deposit", method, amount, ref,
+  status: "pending", createdAt: new Date().toISOString()
+ });
+ saveDB();
+ $("depAmount").value = "";
+ $("depRef").value = "";
+ toast("የገቢ ጥያቄ ተልኳል! Admin ሲያጸድቅ ወደ ሂሳብዎ ይገባል");
+ backToHome();
+}
+
+function submitWithdraw() {
+ const u = getCurrentUser();
+ if (!u) return;
+ const method = $("wdMethod").value;
+ const amount = Number($("wdAmount").value);
+ const acc = $("wdAccount").value.trim();
+ if (!amount || amount <= 0 || !acc) return toast("መጠን እና የመቀበያ ሂሳብ ያስገቡ");
+ if ((u.balance || 0) < amount) return toast("በቂ ቀሪ ሂሳብ የለዎትም!");
+
+ u.balance -= amount; // Lock funds immediately
+ db.payments.unshift({
+  id: genId("WD"), userId: u.id, userName: u.name, userPhone: u.phone,
+  userRole: u.role, kind: "withdraw", method, amount, ref: acc,
+  status: "pending", createdAt: new Date().toISOString()
+ });
+ saveDB();
+ $("wdAmount").value = "";
+ $("wdAccount").value = "";
+ toast("የወጪ ጥያቄ ተልኳል!");
+ backToHome();
+}
+
+function handlePayment(payId, approve) {
+ const p = db.payments.find(x => x.id === payId);
+ if (!p || p.status !== "pending") return;
+ const u = db.users.find(x => x.id === p.userId);
+ if (p.kind === "deposit") {
+  if (approve && u) u.balance = (u.balance || 0) + p.amount;
+  p.status = approve ? "approved" : "rejected";
+ } else {
+  if (!approve && u) u.balance = (u.balance || 0) + p.amount; // Refund if rejected
+  p.status = approve ? "approved" : "rejected";
  }
- gamePlaying=false;
- showScreen("s-playerDash");
+ saveDB();
+ toast(approve ? "✅ ክፍያው ጸድቋል!" : "❌ ውድቅ ተደርጓል");
+ refreshAll();
 }
 
-function startPracticeGame(){
- gameSelected=1;
- gamePage=1;
- gameDrawn=[];
- gamePlaying=false;
- gameWon=false;
- gameCard=[];
- $("gameSelection").style.display="block";
- $("gamePlay").style.display="none";
- renderCartelaPages();
- renderCartelaGrid();
- showScreen("s-game");
+// AGENT TOOLS
+function copyMyInvite() {
+ const u = getCurrentUser();
+ const ag = db.agents.find(a => a.userId === (u && u.id));
+ if (!ag) return;
+ const bot = db.settings.botUsername || "Beka02bingobot";
+ const link = "https://t.me/" + bot + "?start=" + ag.code;
+ if (navigator.clipboard) navigator.clipboard.writeText("🎱 በቃ ቢንጎ ይጫወቱ! የወኪል ኮድ: " + ag.code + "\n" + link);
+ toast("የተጫዋች መጋበዣ ሊንክ ተቀድቷል!");
 }
 
-function renderCartelaPages(){
- const box=$("cartelaPages");
- box.innerHTML="";
- const pages=Math.ceil(
-  TOTAL_CARTELAS/PAGE_SIZE);
- for(let p=1;p<=pages;p++){
-  const b=document.createElement("button");
-  const from=(p-1)*PAGE_SIZE+1;
-  const to=Math.min(p*PAGE_SIZE,
-   TOTAL_CARTELAS);
-  b.textContent=from+"-"+to;
-  if(p===gamePage)b.className="active";
-  b.onclick=function(){
-   if(gamePlaying)return;
-   gamePage=p;
-   renderCartelaPages();
-   renderCartelaGrid();
-  };
-  box.appendChild(b);
- }
+function agentAddPlayer() {
+ const u = getCurrentUser();
+ const ag = db.agents.find(a => a.userId === (u && u.id));
+ if (!ag) return;
+ const name = $("aNewName").value.trim();
+ const phone = $("aNewPhone").value.trim();
+ const pass = $("aNewPass").value.trim() || "1234";
+ if (!name || !phone) return toast("ስም እና ስልክ ያስገቡ");
+ if (findUser(phone)) return toast("ይህ ስልክ ተመዝግቧል");
+
+ const nu = {
+  id: genId("U"), code: genId("BP"), name, phone,
+  role: "player", pass, balance: 0, status: "active",
+  createdAt: new Date().toISOString()
+ };
+ db.users.push(nu);
+ db.players.push({
+  id: genId("P"), userId: nu.id, name, phone,
+  agentId: ag.id, wins: 0, games: 0, tickets: 0,
+  createdAt: new Date().toISOString()
+ });
+ saveDB();
+ $("aNewName").value = "";
+ $("aNewPhone").value = "";
+ $("aNewPass").value = "";
+ toast("ተጫዋች ተመዝግቧል! 🔑 Pass: " + pass);
+ refreshAll();
 }
 
-function renderCartelaGrid(){
- const box=$("cartelaGrid");
- box.innerHTML="";
- const first=(gamePage-1)*PAGE_SIZE+1;
- const last=Math.min(first+PAGE_SIZE-1,
-  TOTAL_CARTELAS);
- for(let i=first;i<=last;i++){
-  const b=document.createElement("button");
-  b.textContent=String(i).padStart(3,"0");
-  b.style.cssText="padding:10px 4px;"+
-   "font-size:13px;border-radius:8px;"+
-   "cursor:pointer;"+
-   (i===gameSelected
-    ?"background:#10d58a;color:#002c1d"
-    :"background:#21405b;color:#fff");
-  b.onclick=function(){
-   if(gamePlaying)return;
-   gameSelected=i;
-   renderCartelaGrid();
-  };
-  box.appendChild(b);
- }
+function agentLoadPlayer(playerUserId) {
+ const agUser = getCurrentUser();
+ const plUser = db.users.find(x => x.id === playerUserId);
+ if (!agUser || !plUser) return;
+ const amt = Number(prompt("ለ " + plUser.name + " የሚሞላ ETB:", "50"));
+ if (!amt || amt <= 0) return;
+ if ((agUser.balance || 0) < amt) return toast("በቂ የወኪል Float የለዎትም! Float ይሙሉ");
+ agUser.balance -= amt;
+ plUser.balance = (plUser.balance || 0) + amt;
+ saveDB();
+ toast(etb(amt) + " ETB ለ " + plUser.name + " ተሞልቷል!");
+ refreshAll();
 }
 
-function findCartela(){
- const n=parseInt(
-  $("cartelaSearch").value,10);
- if(n>=1&&n<=TOTAL_CARTELAS){
-  gameSelected=n;
-  gamePage=Math.ceil(n/PAGE_SIZE);
-  renderCartelaPages();
-  renderCartelaGrid();
-  $("cartelaSearch").value="";
- }else{
-  toast("ከ1 እስከ 500 ያስገቡ");
- }
-}
+// ==========================================
+// 500-CARTELA ETHIOPIAN BINGO ENGINE
+// ==========================================
+let bg = {
+ mode: "player", // 'player' | 'shop' | 'tv'
+ price: 10,
+ page: 1,
+ selected: [1],
+ viewCard: 1,
+ drawn: [],
+ pool: [],
+ manualMarks: {},
+ live: false,
+ timer: null,
+ prize: 0
+};
 
-function makeGameCard(id){
- let seed=id*7919+13;
- function next(){
-  seed=(seed*16807)%2147483647;
-  return seed/2147483647;
- }
- const card=Array(25).fill(0);
- for(let col=0;col<5;col++){
-  const pool=[];
-  for(let n=1;n<=15;n++){
-   pool.push(col*15+n);
+function makeCartela(id) {
+ let seed = id * 7919 + 13;
+ function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+ const card = Array(25).fill(0);
+ for (let c = 0; c < 5; c++) {
+  const pool = [];
+  for (let i = 1; i <= 15; i++) pool.push(c * 15 + i);
+  for (let r = 0; r < 5; r++) {
+   const idx = Math.floor(rnd() * pool.length);
+   card[r * 5 + c] = pool.splice(idx, 1)[0];
   }
-  for(let row=0;row<5;row++){
-   const k=Math.floor(
-    next()*pool.length);
-   card[row*5+col]=pool.splice(k,1)[0];
-  }
  }
- card[12]=0;
+ card[12] = 0;
  return card;
 }
 
-function confirmCartela(){
- gameCard=makeGameCard(gameSelected);
- gameDrawn=[];
- gamePlaying=true;
- gameWon=false;
-
- $("gameSelection").style.display="none";
- $("gamePlay").style.display="block";
-
- const user=getCurrentUser();
- $("gameInfo").textContent=
-  "ካርቴላ #"+
-  String(gameSelected).padStart(3,"0")+
-  (user?" • "+user.name:"");
- $("cartelaTitle").textContent=
-  "ካርቴላ #"+
-  String(gameSelected).padStart(3,"0");
- $("bingoBtn").disabled=true;
- $("gameStatus").textContent=
-  "ጨዋታ በመካሄድ ላይ...";
-
- renderNumberBoard();
- renderGameCard();
- renderRecentBalls();
-
- gameTimer=setInterval(
-  drawGameBall,2000);
- drawGameBall();
+function openBingo(mode, price) {
+ stopBingo();
+ bg = {
+  mode, price: price || 20, page: 1,
+  selected: mode === "shop" ? [1, 2] : [1],
+  viewCard: 1, drawn: [], pool: [], manualMarks: {},
+  live: false, timer: null, prize: 0
+ };
+ $("bPicker").style.display = "block";
+ $("bStartBtn").disabled = false;
+ $("bClaimBtn").disabled = true;
+ $("bBall").textContent = "?";
+ $("bRecent").innerHTML = "";
+ $("bCounter").textContent = "0 / 75";
+ $("bStatus").textContent = mode === "shop"
+  ? "የተሸጡ ካርቴላዎችን ይምረጡና ጨዋታ ይጀምሩ"
+  : tr("ካርቴላ ይምረጡና ጨዋታ ይጀምሩ", "Kaartaa filadhuutii tapha jalqabi");
+ renderBingoScreen();
+ showScreen("s-bingo");
 }
 
-function drawGameBall(){
- if(!gamePlaying)return;
+function toggleMute() {
+ db.settings.voice = !db.settings.voice;
+ saveDB();
+ $("muteBtn").textContent = db.settings.voice ? "🔊 ድምጽ: በርቷል" : "🔇 ድምጽ: ጠፍቷል";
+}
 
- const left=[];
- for(let n=1;n<=75;n++){
-  if(gameDrawn.indexOf(n)===-1)
-   left.push(n);
+function renderBingoScreen() {
+ $("muteBtn").textContent = db.settings.voice ? "🔊 ድምጽ: በርቷል" : "🔇 ድምጽ: ጠፍቷል";
+ const cut = Number(db.settings.houseCut) || 20;
+ const gross = bg.mode === "player"
+  ? Math.max(bg.price * 5, bg.selected.length * bg.price * 4)
+  : bg.selected.length * bg.price;
+ bg.prize = gross * (1 - cut / 100);
+
+ $("bTitle").textContent = bg.mode === "tv"
+  ? "📺 ADMIN TV BINGO"
+  : (bg.mode === "shop" ? "🏪 የሱቅ ቢንጎ (" + bg.price + " ETB)" : "🎱 " + bg.price + " ETB ቢንጎ");
+ $("bMeta").textContent = "የተመረጡ ካርቴላ: " + bg.selected.length + " | 🏆 ደራሽ (Prize): " + etb(bg.prize) + " ETB";
+
+ // Master 1-75 Board
+ let mh = "";
+ const letters = "BINGO";
+ for (let r = 0; r < 5; r++) {
+  mh += `<div class="m-let">${letters[r]}</div>`;
+  for (let c = 1; c <= 15; c++) {
+   const n = r * 15 + c;
+   mh += `<div class="m-num${bg.drawn.includes(n) ? " called" : ""}">${n}</div>`;
+  }
  }
- if(!left.length){
-  clearInterval(gameTimer);
-  $("gameStatus").textContent=
-   "ሁሉም ቁጥሮች ተጠርተዋል";
+ $("bMaster").innerHTML = mh;
+
+ // 500 Cartela Pages (1-100 ... 401-500)
+ let ph = "";
+ for (let p = 1; p <= 5; p++) {
+  ph += `<button class="${p === bg.page ? "green" : "dark"}" onclick="setBingoPage(${p})">${(p-1)*100+1}-${p*100}</button>`;
+ }
+ $("bPages").innerHTML = ph;
+
+ // 100 Cartela Grid
+ let gh = "";
+ const first = (bg.page - 1) * 100 + 1;
+ for (let i = first; i < first + 100; i++) {
+  gh += `<button class="t-btn${bg.selected.includes(i) ? " sel" : ""}" onclick="pickCartela(${i})">${pad3(i)}</button>`;
+ }
+ $("bGrid").innerHTML = gh;
+
+ // Selected Cartela Switcher Tabs
+ $("bCardTabs").innerHTML = bg.selected.map(id =>
+  `<button class="sm ${id === bg.viewCard ? "gold" : "dark"}" onclick="viewCartela(${id})">#${pad3(id)}</button>`
+ ).join("");
+
+ renderActiveCartela();
+}
+
+function setBingoPage(p) { bg.page = p; renderBingoScreen(); }
+function viewCartela(id) { bg.viewCard = id; renderBingoScreen(); }
+
+function pickCartela(id) {
+ if (bg.live) return;
+ if (bg.selected.includes(id)) {
+  if (bg.selected.length > 1) bg.selected = bg.selected.filter(x => x !== id);
+ } else {
+  if (bg.mode === "player" && bg.selected.length >= 4) return toast("በአንድ ዙር እስከ 4 ካርቴላ ብቻ ይምረጡ");
+  bg.selected.push(id);
+ }
+ bg.viewCard = id;
+ renderBingoScreen();
+}
+
+function searchCartela() {
+ const n = Number($("bSearchInput").value);
+ if (!n || n < 1 || n > 500) return toast("ከ 1 እስከ 500 ያስገቡ");
+ bg.page = Math.ceil(n / 100);
+ if (!bg.live && !bg.selected.includes(n)) {
+  if (bg.mode !== "player" || bg.selected.length < 4) bg.selected.push(n);
+ }
+ bg.viewCard = n;
+ renderBingoScreen();
+}
+
+function isCellMarked(cardId, idx, num) {
+ if (idx === 12) return true;
+ if (db.settings.autoMark) return bg.drawn.includes(num);
+ const key = cardId + ":" + idx;
+ return Boolean(bg.manualMarks[key]) && bg.drawn.includes(num);
+}
+
+function tapCell(cardId, idx, num) {
+ if (!bg.live || idx === 12) return;
+ if (!bg.drawn.includes(num)) return toast("ይህ ቁጥር ገና አልተጠራም!");
+ bg.manualMarks[cardId + ":" + idx] = true;
+ renderActiveCartela();
+}
+
+function renderActiveCartela() {
+ $("bCardHeading").textContent = "ካርቴላ #" + pad3(bg.viewCard);
+ const nums = makeCartela(bg.viewCard);
+ let html = "BINGO".split("").map(l => `<div class="c-let">${l}</div>`).join("");
+ nums.forEach((n, idx) => {
+  const marked = isCellMarked(bg.viewCard, idx, n);
+  const cls = idx === 12 ? "c-cell free" : ("c-cell" + (marked ? " hit" : ""));
+  html += `<button class="${cls}" onclick="tapCell(${bg.viewCard},${idx},${n})">${idx === 12 ? "★" : n}</button>`;
+ });
+ $("bCard").innerHTML = html;
+}
+
+function checkCartelaWin(cardId) {
+ const nums = makeCartela(cardId);
+ const lines = [
+  [0,1,2,3,4],[5,6,7,8,9],[10,11,12,13,14],[15,16,17,18,19],[20,21,22,23,24],
+  [0,5,10,15,20],[1,6,11,16,21],[2,7,12,17,22],[3,8,13,18,23],[4,9,14,19,24],
+  [0,6,12,18,24],[4,8,12,16,20],[0,4,20,24]
+ ];
+ return lines.some(line => line.every(i => i === 12 || bg.drawn.includes(nums[i])));
+}
+
+function startBingoGame() {
+ if (bg.live) return;
+ const u = getCurrentUser();
+ if (!u) return;
+
+ if (bg.mode === "player") {
+  const cost = bg.selected.length * bg.price;
+  if ((u.balance || 0) < cost) {
+   toast("በቂ ሂሳብ የለዎትም (" + etb(cost) + " ETB ያስፈልጋል)! እባክዎ ገቢ ያድርጉ");
+   return;
+  }
+  u.balance -= cost;
+  const cutAmt = cost * ((Number(db.settings.houseCut) || 20) / 100);
+  db.ownerProfit += cutAmt;
+  const pl = db.players.find(p => p.userId === u.id);
+  if (pl) { pl.games = (pl.games || 0) + 1; pl.tickets = (pl.tickets || 0) + bg.selected.length; }
+ } else if (bg.mode === "shop") {
+  if (bg.selected.length < 2) return toast("ቢያንስ 2 የተሸጡ ካርቴላዎችን ይምረጡ");
+  const feePct = Number(u.ownerFee) || 5;
+  const ownerFee = (bg.selected.length * bg.price) * (feePct / 100);
+  if ((u.balance || 0) < ownerFee) return toast("የወኪል Float በቂ አይደለም (" + etb(ownerFee) + " ETB)! Float ይሙሉ");
+  u.balance -= ownerFee;
+  db.ownerProfit += ownerFee;
+ }
+ saveDB();
+
+ bg.live = true;
+ bg.drawn = [];
+ bg.manualMarks = {};
+ bg.pool = Array.from({ length: 75 }, (_, i) => i + 1);
+ $("bPicker").style.display = "none";
+ $("bStartBtn").disabled = true;
+ $("bClaimBtn").disabled = false;
+ $("bStatus").textContent = "🎱 ቁጥሮች በመጠራት ላይ...";
+
+ drawNextBall();
+ bg.timer = setInterval(drawNextBall, Number(db.settings.speed) || 2200);
+}
+
+function drawNextBall() {
+ if (!bg.live) return;
+ if (!bg.pool.length) {
+  stopBingo();
+  $("bStatus").textContent = "75 ቁጥሮች ተጠርተዋል!";
+  $("bStartBtn").disabled = false;
   return;
  }
+ const idx = Math.floor(Math.random() * bg.pool.length);
+ const n = bg.pool.splice(idx, 1)[0];
+ bg.drawn.push(n);
 
- const n=left[
-  Math.floor(Math.random()*left.length)];
- gameDrawn.push(n);
+ const letter = "BINGO"[Math.floor((n - 1) / 15)];
+ $("bBall").textContent = letter + " " + n;
+ $("bCounter").textContent = bg.drawn.length + " / 75";
+ $("bRecent").innerHTML = bg.drawn.slice(-5).reverse()
+  .map(x => `<span class="chip">${"BINGO"[Math.floor((x - 1) / 15)]} ${x}</span>`).join("");
 
- const letters="BINGO";
- const letter=letters.charAt(
-  Math.floor((n-1)/15));
+ speakBall(letter, n);
 
- $("ballDisplay").textContent=
-  letter+" "+n;
- $("ballCounter").textContent=
-  gameDrawn.length+" / 75";
-
- renderRecentBalls();
- renderNumberBoard();
- renderGameCard();
-
- if(checkGameWin()){
-  clearInterval(gameTimer);
-  gamePlaying=false;
-  gameWon=true;
-  $("bingoBtn").disabled=false;
-  $("gameStatus").textContent=
-   "🎉 ቢንጎ! ይጫኑ! 🎉";
- }
-}
-
-function renderRecentBalls(){
- const box=$("recentBalls");
- box.innerHTML="";
- gameDrawn.slice(-6).reverse().forEach(
-  function(n){
-   const letters="BINGO";
-   const letter=letters.charAt(
-    Math.floor((n-1)/15));
-   const el=document.createElement("span");
-   el.textContent=letter+" "+n;
-   box.appendChild(el);
-  });
-}
-
-function renderNumberBoard(){
- const box=$("numberBoard");
- box.innerHTML="";
- const letters="BINGO";
- for(let r=0;r<5;r++){
-  const l=document.createElement("div");
-  l.textContent=letters.charAt(r);
-  l.className="nb";
-  l.style.cssText+="color:#ffd343;"+
-   "font-weight:bold;background:none";
-  box.appendChild(l);
-  for(let c=1;c<=15;c++){
-   const n=r*15+c;
-   const el=document.createElement("div");
-   el.textContent=n;
-   const called=gameDrawn.indexOf(n)!==-1;
-   el.className="nb";
-   if(called){
-    el.style.cssText+=
-     "background:#13cb82;color:#052b1b;"+
-     "font-weight:bold";
-   }else{
-    el.style.cssText+=
-     "background:#25425c;color:#aec4d7";
-   }
-   box.appendChild(el);
+ const winnerCard = bg.selected.find(id => checkCartelaWin(id));
+ if (winnerCard) {
+  bg.viewCard = winnerCard;
+  $("bStatus").textContent = "🔥 ካርቴላ #" + pad3(winnerCard) + " ዘግቷል! 🎉 ቢንጎ ይጫኑ!";
+  if (bg.mode !== "player") {
+   renderBingoScreen();
+   claimBingoWin();
+   return;
   }
  }
+ renderBingoScreen();
 }
 
-function renderGameCard(){
- const box=$("gameCard");
- box.innerHTML="";
- const letters="BINGO";
- for(let i=0;i<5;i++){
-  const el=document.createElement("div");
-  el.textContent=letters.charAt(i);
-  el.className="gc";
-  el.style.cssText=
-   "background:#ffd343;color:#302300;"+
-   "font-weight:bold";
-  box.appendChild(el);
- }
- for(let i=0;i<25;i++){
-  const el=document.createElement("div");
-  el.className="gc";
-  if(i===12){
-   el.textContent="★";
-   el.style.cssText=
-    "background:#ffd343;color:#302300;"+
-    "font-weight:bold";
-  }else{
-   const n=gameCard[i];
-   el.textContent=n;
-   const called=gameDrawn.indexOf(n)!==-1;
-   el.style.cssText=called
-    ?"background:#10d58a;color:#002d1c"
-    :"background:#253f59;color:#fff";
-  }
-  box.appendChild(el);
- }
-}
+function claimBingoWin() {
+ if (!bg.live) return;
+ const winnerCard = bg.selected.find(id => checkCartelaWin(id));
+ if (!winnerCard) return toast("ገና የሚያሸንፍ መስመር አልተዘጋም!");
 
-function checkGameWin(){
- const lines=[];
- for(let i=0;i<5;i++){
-  const row=[];
-  const col=[];
-  for(let j=0;j<5;j++){
-   row.push(i*5+j);
-   col.push(j*5+i);
-  }
-  lines.push(row,col);
+ stopBingo();
+ playTone(880, 0.35);
+ const u = getCurrentUser();
+ let agId = null;
+
+ if (bg.mode === "player" && u) {
+  u.balance = (u.balance || 0) + bg.prize;
+  const pl = db.players.find(p => p.userId === u.id);
+  if (pl) { pl.wins = (pl.wins || 0) + 1; agId = pl.agentId; }
+ } else if (bg.mode === "shop" && u) {
+  const ag = db.agents.find(a => a.userId === u.id);
+  if (ag) agId = ag.id;
  }
- lines.push([0,6,12,18,24]);
- lines.push([4,8,12,16,20]);
- lines.push([0,4,20,24]);
- return lines.some(function(line){
-  return line.every(function(i){
-   if(i===12)return true;
-   return gameDrawn.indexOf(
-    gameCard[i])!==-1;
-  });
+
+ db.games.push({
+  id: genId("G"),
+  agentId: agId,
+  by: u ? u.name : "Admin",
+  room: bg.price,
+  winCard: winnerCard,
+  prize: bg.prize,
+  calls: bg.drawn.length,
+  status: "completed",
+  startedAt: new Date().toISOString()
  });
+ saveDB();
+
+ $("bPicker").style.display = "block";
+ $("bStartBtn").disabled = false;
+ $("bClaimBtn").disabled = true;
+ $("bStatus").textContent = "🎉 ቢንጎ! ካርቴላ #" + pad3(winnerCard) + " አሸነፈ! (" + etb(bg.prize) + " ETB)";
+ toast("🎉 ቢንጎ! #" + pad3(winnerCard) + " አሸነፈ (" + etb(bg.prize) + " ETB)");
 }
 
-function claimBingo(){
- if(!gameWon)return;
- const user=getCurrentUser();
- if(user){
-  const player=db.players.find(
-   function(p){
-    return p.userId===user.id;
-   });
-  if(player){
-   player.games=(player.games||0)+1;
-   player.tickets=(player.tickets||0)+1;
-   player.wins=(player.wins||0)+1;
-  }
+function stopBingo() {
+ bg.live = false;
+ if (bg.timer) clearInterval(bg.timer);
+ bg.timer = null;
+}
+
+function leaveBingo() {
+ stopBingo();
+ backToHome();
+}
+
+// SETTINGS, EXPORT & RESET
+function saveSettings(notify) {
+ db.settings.voice = $("setVoice").checked;
+ db.settings.autoMark = $("setAutoMark").checked;
+ db.settings.speed = Number($("setSpeed").value) || 2200;
+ db.settings.houseCut = Math.max(0, Math.min(50, Number($("setHouseCut").value) || 20));
+ db.settings.botUsername = ($("setBotName").value.trim().replace("@", "")) || "Beka02bingobot";
+ saveDB();
+ if (notify) toast("ቅንብሮች ተቀምጠዋል!");
+}
+
+function changeOwnerPass() {
+ const p = $("newOwnerPass").value.trim();
+ if (p.length < 4) return toast("ቢያንስ 4 ፊደል/ቁጥር ያስገቡ");
+ const u = getCurrentUser();
+ if (u && u.role === "owner") {
+  u.pass = p;
   saveDB();
- }
- $("bingoBtn").disabled=true;
- $("gameStatus").textContent=
-  "🎉 እንኳን ደስ አለዎት! ቢንጎ! 🎉";
- toast("🎉 BINGO! እንኳን ደስ አለዎት!");
-}
-
-// REFRESH ALL
-function refreshAll(){
- const user=getCurrentUser();
- if(!user)return;
- $("lang").value=db.lang;
- $("lang2").value=db.lang;
-
- if(isOwner(user)){
-  $("oAgents").textContent=db.agents.length;
-  $("oPlayers").textContent=db.players.length;
-  $("oGames").textContent=db.games.length;
-  let totalCredits=0;
-  db.users.forEach(function(u){
-   totalCredits+=(u.credits||0);
-  });
-  $("oCredits").textContent=totalCredits;
-  let ah="";
-  if(db.agents.length===0){
-   ah='<div class="empty">ገና ወኪል የለም</div>';
-  }else{
-   db.agents.forEach(function(a){
-    let pl=0;
-    db.players.forEach(function(p){
-     if(p.agentId===a.id)pl++;
-    });
-    ah+='<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center"><div><strong>'+a.name+'</strong><br><small>'+a.phone+'</small><br><small>'+pl+' ተጫዋቾች</small></div><div><span class="badge badge-green">'+a.status+'</span><br><button class="red" style="padding:6px 12px;font-size:11px;margin-top:6px" onclick="deleteAgent(\''+a.id+'\')">ሰርዝ</button></div></div></div>';
-   });
-  }
-  $("ownerAgentList").innerHTML=ah;
-  let gh="";
-  if(db.games.length===0){
-   gh='<div class="empty">ጨዋታ የለም</div>';
-  }else{
-   db.games.slice(-5).reverse().forEach(
-    function(g){
-     const ag=findAgent(g.agentId);
-     gh+='<div class="panel"><div style="display:flex;justify-content:space-between"><div><strong>'+g.id.slice(-6)+'</strong><br><small>'+(ag?ag.name:"N/A")+'</small></div><span class="badge badge-'+(g.status==="active"?"green":"blue")+'">'+g.status+'</span></div></div>';
-    });
-  }
-  $("ownerRecentGames").innerHTML=gh;
-  let as='<option value="">-- ወኪል ይምረጡ --</option>';
-  db.agents.forEach(function(a){
-   as+='<option value="'+a.id+'">'+a.name+'</option>';
-  });
-  $("newPlayerAgent").innerHTML=as;
-  let at="<table><tr><th>ስም</th><th>ስልክ</th><th>ተጫዋቾች</th><th>ሁኔታ</th></tr>";
-  if(db.agents.length===0){
-   at+='<tr><td colspan="4" class="empty">ወኪል የለም</td></tr>';
-  }else{
-   db.agents.forEach(function(a){
-    let pl=0;
-    db.players.forEach(function(p){
-     if(p.agentId===a.id)pl++;
-    });
-    at+='<tr><td>'+a.name+'</td><td>'+a.phone+'</td><td>'+pl+'</td><td><span class="badge badge-green">'+a.status+'</span></td></tr>';
-   });
-  }
-  at+="</table>";
-  $("agentTable").innerHTML=at;
-  renderPlayerTable($("playerSearch").value);
-  $("gTotal").textContent=db.games.length;
-  const today=new Date().toDateString();
-  let todayCount=0;
-  db.games.forEach(function(g){
-   if(new Date(g.startedAt).toDateString()===today)
-    todayCount++;
-  });
-  $("gToday").textContent=todayCount;
-  let gt="<table><tr><th>ጨዋታ</th><th>ወኪል</th><th>ክፍል</th><th>ሁኔታ</th></tr>";
-  if(db.games.length===0){
-   gt+='<tr><td colspan="4" class="empty">ጨዋታ የለም</td></tr>';
-  }else{
-   db.games.slice(-20).reverse().forEach(
-    function(g){
-     const ag=findAgent(g.agentId);
-     gt+='<tr><td>'+g.id.slice(-6)+'</td><td>'+(ag?ag.name:"N/A")+'</td><td>'+g.room+'</td><td>'+g.status+'</td></tr>';
-    });
-  }
-  gt+="</table>";
-  $("gameTable").innerHTML=gt;
-  $("rPlayers").textContent=db.players.length;
-  $("rGames").textContent=db.games.length;
-  let totalTickets=0;
-  db.players.forEach(function(p){
-   totalTickets+=(p.tickets||0);
-  });
-  $("rTickets").textContent=totalTickets;
-  $("rAgents").textContent=db.agents.length;
-  let rh="";
-  db.agents.forEach(function(a){
-   let pl=0;
-   db.players.forEach(function(p){
-    if(p.agentId===a.id)pl++;
-   });
-   let gm=0;
-   db.games.forEach(function(g){
-    if(g.agentId===a.id)gm++;
-   });
-   rh+='<div class="toggle-row"><span>'+a.name+'</span><strong>'+pl+' ተጫዋች / '+gm+' ጨዋታ</strong></div>';
-  });
-  $("reportAgents").innerHTML=
-   rh||'<div class="empty">ወኪል የለም</div>';
- }
-
- if(isAgent(user)){
-  const agent=db.agents.find(
-   function(a){return a.userId===user.id;});
-  if(agent){
-   $("agentName").textContent=agent.name;
-   $("agentId").textContent=agent.id;
-   let pl=0;
-   db.players.forEach(function(p){
-    if(p.agentId===agent.id)pl++;
-   });
-   $("aPlayers").textContent=pl;
-   let gm=0;
-   db.games.forEach(function(g){
-    if(g.agentId===agent.id)gm++;
-   });
-   $("aGames").textContent=gm;
-   let tk=0;
-   db.players.forEach(function(p){
-    if(p.agentId===agent.id)
-     tk+=(p.tickets||0);
-   });
-   $("aTickets").textContent=tk;
-   $("aCredits").textContent=user.credits||0;
-   let ph="";
-   if(pl===0){
-    ph='<div class="empty">ተጫዋች የለም</div>';
-   }else{
-    db.players.forEach(function(p){
-     if(p.agentId===agent.id){
-      ph+='<div class="toggle-row"><span>'+p.name+'<br><small>'+p.phone+'</small></span><strong>'+(p.wins||0)+'W / '+(p.games||0)+'G</strong></div>';
-     }
-    });
-   }
-   $("agentPlayerList").innerHTML=ph;
-  }
- }
-
- if(isPlayer(user)){
-  $("pName").textContent=user.name;
-  $("pId").textContent=user.id;
-  $("pCredits").textContent=user.credits||0;
-  const player=db.players.find(
-   function(p){return p.userId===user.id;});
-  if(player){
-   const ag=player.agentId?
-    findAgent(player.agentId):null;
-   $("pAgent").textContent=
-    "Agent: "+(ag?ag.name:"-");
-   $("pGames").textContent=player.games||0;
-   $("pTickets").textContent=player.tickets||0;
-   $("pWins").textContent=player.wins||0;
-  }
-  let ph="";
-  if(player&&player.agentId){
-   let hasGames=false;
-   db.games.forEach(function(g){
-    if(g.agentId===player.agentId){
-     hasGames=true;
-     ph+='<div class="toggle-row"><span>'+g.id.slice(-6)+'</span><span class="badge badge-'+(g.status==="active"?"green":"blue")+'">'+g.status+'</span></div>';
-    }
-   });
-   if(!hasGames)
-    ph='<div class="empty">ጨዋታ የለም</div>';
-  }else{
-   ph='<div class="empty">ወኪል የለም</div>';
-  }
-  $("playerHistory").innerHTML=ph;
+  $("newOwnerPass").value = "";
+  toast("የAdmin የይለፍ ቃል ተቀይሯል!");
  }
 }
 
-function renderPlayerTable(search){
- let pt="<table><tr><th>ስም</th><th>ስልክ</th><th>ወኪል</th><th>አሸነፉ</th></tr>";
- let list=db.players;
- if(search){
-  const s=search.toLowerCase();
-  list=list.filter(function(p){
-   return p.name.toLowerCase().indexOf(s)!==-1 ||
-    p.phone.indexOf(s)!==-1;
-  });
- }
- if(list.length===0){
-  pt+='<tr><td colspan="4" class="empty">ተጫዋች የለም</td></tr>';
- }else{
-  list.forEach(function(p){
-   const ag=p.agentId?findAgent(p.agentId):null;
-   pt+='<tr><td>'+p.name+'</td><td>'+p.phone+'</td><td>'+(ag?ag.name:"-")+'</td><td>'+(p.wins||0)+'</td></tr>';
-  });
- }
- pt+="</table>";
- $("playerTable").innerHTML=pt;
-}
-
-function exportReport(){
- let csv="Name,Phone,Agent,Wins,Games,Tickets\n";
- db.players.forEach(function(p){
-  const ag=p.agentId?findAgent(p.agentId):null;
-  csv+=p.name+","+p.phone+","+(ag?ag.name:"-")+","+(p.wins||0)+","+(p.games||0)+","+(p.tickets||0)+"\n";
+function exportReport() {
+ let csv = "Role,Code,Name,Phone,Balance_ETB\n";
+ db.users.forEach(u => {
+  csv += `${u.role},${u.code || ""},${u.name},${u.phone},${etb(u.balance)}\n`;
  });
- const blob=new Blob([csv],{type:"text/csv"});
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
- a.href=url;
- a.download="beka_bingo_report.csv";
+ const blob = new Blob([csv], { type: "text/csv" });
+ const url = URL.createObjectURL(blob);
+ const a = document.createElement("a");
+ a.href = url;
+ a.download = "beka_bingo_etb_report.csv";
  a.click();
  URL.revokeObjectURL(url);
- toast("ሪፖርት በየላነበት!");
+ toast("ሪፖርት ወርዷል!");
 }
 
-function resetAllData(){
- if(!confirm("ሁሉንም መረጃ መሰረዝ እንደሚፈልጉ እርጋዋ?"))return;
- if(!confirm("ይህ የመጨረሻ ማረጋገጫ ነው። እርጋዋ?"))return;
+function resetAllData() {
+ if (!confirm("ሁሉንም መረጃ መሰረዝ ይፈልጋሉ?")) return;
  localStorage.removeItem(DATA_KEY);
- db={users:[],agents:[],players:[],
-  games:[],currentUserId:null,lang:"am"};
- showScreen("s-welcome");
- toast("ሁሉም ተሰርዟል");
+ location.reload();
 }
 
-const searchInput=$("playerSearch");
-if(searchInput){
- searchInput.addEventListener("input",
-  function(){renderPlayerTable(searchInput.value);});
+// REFRESH ALL UI
+function refreshAll() {
+ const hasOwner = db.users.some(u => u.role === "owner");
+ $("ownerHint").textContent = hasOwner
+  ? ""
+  : "📌 የመጀመሪያው ተመዝጋቢ በራስ ሰር አለቃ (Admin) ይሆናል!";
+
+ ["langOwner", "langAgent", "langPlayer"].forEach(id => {
+  if ($(id)) $(id).value = db.lang;
+ });
+
+ $("t-loginTitle").textContent = tr("ይግቡ / Login", "Seeni / Login");
+ $("t-regTitle").textContent = tr("አዲስ መለያ / Register", "Herrega Haaraa / Register");
+ $("t-roomsTitle").textContent = tr("🎱 የቢንጎ ክፍሎች", "🎱 Kutaawwan Biingoo");
+
+ // Populate Bank Details for Wallet Screen
+ const pa = db.payAccounts;
+ const banks = [
+  ["🟢 Telebirr", pa.telebirr],
+  ["🏦 CBE", pa.cbe],
+  ["🟣 CBE Birr", pa.cbeBirr],
+  ["🟢 M-PESA", pa.mpesa],
+  ["🟡 Abyssinia", pa.boa],
+  ["🔵 Awash Bank", pa.awash]
+ ].filter(x => x[1]);
+ $("bankDetailsList").innerHTML = banks.length
+  ? banks.map(b => `<div class="item"><b>${b[0]}:</b> ${b[1]}</div>`).join("")
+  : `<div class="empty">Admin ገና የባንክ ቁጥር አላስገባም (በ 💳 ክፍያዎች ውስጥ ያስገቡ)</div>`;
+
+ const user = getCurrentUser();
+ if (!user) return;
+
+ const pending = db.payments.filter(p => p.status === "pending");
+
+ // OWNER VIEW
+ if (user.role === "owner") {
+  $("oProfit").textContent = etb(db.ownerProfit);
+  $("oAgents").textContent = db.agents.length;
+  $("oPlayers").textContent = db.players.length;
+  $("oPending").textContent = pending.length;
+  $("oGames").textContent = db.games.length;
+
+  const renderPayItem = p => `
+   <div class="item">
+    <b>${p.kind === "deposit" ? "➕ ገቢ" : "⬆️ ወጪ"} ${etb(p.amount)} ETB</b> (${p.method})
+    <span class="badge badge-${p.status === "approved" ? "green" : (p.status === "rejected" ? "red" : "yellow")}">${p.status}</span><br>
+    <small>${p.userName} (${p.userPhone}) • Ref/Acc: <b>${p.ref}</b></small><br>
+    ${p.status === "pending" ? `
+     <button class="green sm" onclick="handlePayment('${p.id}',true)">አጽድቅ (Approve)</button>
+     <button class="red sm" onclick="handlePayment('${p.id}',false)">ውድቅ (Reject)</button>` : ""}
+   </div>`;
+
+  $("ownerPendingBox").innerHTML = pending.length
+   ? pending.slice(0, 6).map(renderPayItem).join("")
+   : `<div class="empty">አዲስ የክፍያ ጥያቄ የለም</div>`;
+
+  $("allPaymentsBox").innerHTML = db.payments.length
+   ? db.payments.map(renderPayItem).join("")
+   : `<div class="empty">ምንም የክፍያ ታሪክ የለም</div>`;
+
+  $("payTelebirr").value = pa.telebirr || "";
+  $("payCBE").value = pa.cbe || "";
+  $("payCBEBirr").value = pa.cbeBirr || "";
+  $("payMPesa").value = pa.mpesa || "";
+  $("payBOA").value = pa.boa || "";
+  $("payAwash").value = pa.awash || "";
+
+  // Agents List
+  $("agentTable").innerHTML = db.agents.length ? db.agents.map(a => {
+   const au = db.users.find(u => u.id === a.userId) || {};
+   const pCount = db.players.filter(p => p.agentId === a.id).length;
+   return `<div class="item">
+    <b>${a.name}</b> <span class="badge badge-blue">${a.code || a.id}</span>
+    <span class="badge badge-${a.status === "active" ? "green" : "red"}">${a.status}</span><br>
+    <small>📱 ${a.phone} | 🔑 Pass: <b>${au.pass || "-"}</b> | 📍 ${a.branch || "-"}</small><br>
+    <small>💰 Float: <b>${etb(au.balance)} ETB</b> | 👥 ${pCount} ተጫዋቾች</small><br>
+    <button class="green sm" onclick="topupAgentFloat('${au.id}')">＋ Float ሙላ</button>
+    <button class="gold sm" onclick="shareAgentCredentials('${a.id}')">📋 ለወኪል ላክ</button>
+    <button class="dark sm" onclick="toggleAgentStatus('${a.id}')">${a.status === "active" ? "አግድ" : "አስጀምር"}</button>
+    <button class="red sm" onclick="deleteAgent('${a.id}')">ሰርዝ</button>
+   </div>`;
+  }).join("") : `<div class="empty">ገና ወኪል አልተፈጠረም</div>`;
+
+  $("newPlayerAgent").innerHTML = `<option value="">-- ያለ ወኪል (Direct) --</option>` +
+   db.agents.map(a => `<option value="${a.id}">${a.name} (${a.code || ""})</option>`).join("");
+
+  // Players List
+  const q = ($("playerSearch").value || "").toLowerCase();
+  const plist = db.players.filter(p => p.name.toLowerCase().includes(q) || p.phone.includes(q));
+  $("playerTable").innerHTML = plist.length ? plist.map(p => {
+   const pu = db.users.find(u => u.id === p.userId) || {};
+   const ag = db.agents.find(a => a.id === p.agentId);
+   return `<div class="item">
+    <b>${p.name}</b> (${p.phone}) • <b>${etb(pu.balance)} ETB</b><br>
+    <small>ወኪል: ${ag ? ag.name : "Direct"} | 🔑 ${pu.pass || "-"} | 🏆 ${p.wins || 0} ድል</small><br>
+    <button class="blue sm" onclick="ownerCreditPlayer('${pu.id}')">± ETB አስተካክል</button>
+   </div>`;
+  }).join("") : `<div class="empty">ተጫዋች የለም</div>`;
+
+  // Games & Reports
+  const today = new Date().toDateString();
+  $("gTotal").textContent = db.games.length;
+  $("gToday").textContent = db.games.filter(g => new Date(g.startedAt).toDateString() === today).length;
+  $("gameTable").innerHTML = db.games.length ? db.games.slice().reverse().slice(0, 25).map(g =>
+   `<div class="item"><b>ካርቴላ #${pad3(g.winCard || 1)}</b> አሸነፈ • <b>${etb(g.prize)} ETB</b><br><small>${g.by || "-"} • ${g.room} ETB ክፍል • ${g.calls || 0} ጥሪ</small></div>`
+  ).join("") : `<div class="empty">ገና ጨዋታ አልተካሄደም</div>`;
+
+  $("reportSummary").innerHTML = `
+   <div class="item">ጠቅላላ ተጫዋቾች: <b>${db.players.length}</b></div>
+   <div class="item">ጠቅላላ ወኪሎች: <b>${db.agents.length}</b></div>
+   <div class="item">ጠቅላላ የተካሄዱ ጨዋታዎች: <b>${db.games.length}</b></div>
+   <div class="item">ጠቅላላ የአለቃ ኮሚሽን ገቢ: <b>${etb(db.ownerProfit)} ETB</b></div>`;
+
+  $("reportAgents").innerHTML = db.agents.length ? db.agents.map(a => {
+   const pc = db.players.filter(p => p.agentId === a.id).length;
+   const gc = db.games.filter(g => g.agentId === a.id).length;
+   return `<div class="item"><b>${a.name}</b> (${a.code || ""}) — ${pc} ተጫዋች / ${gc} ጨዋታ</div>`;
+  }).join("") : `<div class="empty">ወኪል የለም</div>`;
+
+  $("setVoice").checked = Boolean(db.settings.voice);
+  $("setAutoMark").checked = Boolean(db.settings.autoMark);
+  $("setSpeed").value = String(db.settings.speed || 2200);
+  $("setHouseCut").value = db.settings.houseCut;
+  $("setBotName").value = db.settings.botUsername || "Beka02bingobot";
+ }
+
+ // AGENT VIEW
+ if (user.role === "agent") {
+  const ag = db.agents.find(a => a.userId === user.id);
+  $("agentName").textContent = user.name;
+  $("agentCode").textContent = (ag && ag.code) || user.code;
+  $("aFloat").textContent = etb(user.balance);
+  const myP = ag ? db.players.filter(p => p.agentId === ag.id) : [];
+  $("aPlayers").textContent = myP.length;
+  $("aGames").textContent = ag ? db.games.filter(g => g.agentId === ag.id).length : 0;
+
+  $("agentPlayerList").innerHTML = myP.length ? myP.map(p => {
+   const pu = db.users.find(u => u.id === p.userId) || {};
+   return `<div class="item">
+    <b>${p.name}</b> (${p.phone}) • ቀሪ: <b>${etb(pu.balance)} ETB</b><br>
+    <button class="green sm" onclick="agentLoadPlayer('${pu.id}')">＋ ከFloat ሂሳብ ሙላ</button>
+   </div>`;
+  }).join("") : `<div class="empty">ገና ተጫዋች የለዎትም</div>`;
+ }
+
+ // PLAYER VIEW
+ if (user.role === "player") {
+  const pl = db.players.find(p => p.userId === user.id);
+  const ag = pl && pl.agentId ? db.agents.find(a => a.id === pl.agentId) : null;
+  $("pName").textContent = user.name;
+  $("pAgent").textContent = ag ? ("ወኪል: " + ag.name) : "Direct";
+  $("pBalance").textContent = etb(user.balance);
+  $("pGames").textContent = (pl && pl.games) || 0;
+  $("pWins").textContent = (pl && pl.wins) || 0;
+
+  const myPays = db.payments.filter(p => p.userId === user.id).slice(0, 10);
+  $("playerHistory").innerHTML = myPays.length ? myPays.map(p =>
+   `<div class="item">${p.kind === "deposit" ? "➕ ገቢ" : "⬆️ ወጪ"} <b>${etb(p.amount)} ETB</b> (${p.method}) — <span class="badge badge-yellow">${p.status}</span></div>`
+  ).join("") : `<div class="empty">ምንም የክፍያ እንቅስቃሴ የለም</div>`;
+ }
 }
 
-// INIT
+// STARTUP
 loadDB();
-if(db.currentUserId){
- const u=getCurrentUser();
- if(u)navigateUser(u);
- else showScreen("s-welcome");
-}else{
- showScreen("s-welcome");
-}
-refreshAll();
+const startU = getCurrentUser();
+if (startU) backToHome();
+else { showScreen("s-welcome"); refreshAll(); }
 </script>
 </body>
 </html>
