@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+ content="width=device-width, initial-scale=1">
+<title>Beka Bingo</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#071521;color:#fff;
+ font-family:Arial,sans-serif}
+main{max-width:500px;margin:auto;padding:14px}
+header{display:flex;justify-content:space-between;
+ align-items:center;margin-bottom:10px}
+h1{font-size:22px;color:#ffda46;margin:0}
+h1 span{color:#20e39a}
+h3{margin:0 0 6px}
+small{color:#aec4d7}
+.panel{background:#11273b;padding:14px;
+ border-radius:16px;margin:10px 0;
+ border:1px solid #253e55}
+.center{text-align:center}
+button,select,input{font-size:15px;font-weight:bold;
+ border:0;border-radius:10px;padding:12px}
+button,select{background:#21405b;color:#fff}
+button:disabled{opacity:.45}
+.badge{background:#174d3d;color:#80ffca;
+ padding:5px 10px;border-radius:12px;font-size:12px}
+.row{display:flex;gap:6px;margin-top:10px}
+#search{flex:1;min-width:0;background:#081c2d;
+ color:#fff;border:1px solid #36546c}
+#find{background:#ffd343;color:#152030}
+#hint{display:block;margin-top:6px;color:#ff9c9c}
+.pages{display:grid;
+ grid-template-columns:repeat(5,1fr);
+ gap:5px;margin:10px 0}
+.pages button{font-size:11px;padding:10px 2px}
+.pages button.on{background:#00cf88;color:#002c1d}
+.grid{display:grid;
+ grid-template-columns:repeat(5,1fr);gap:6px}
+.ticket{background:#e8edf5;color:#142539;
+ padding:12px 0}
+.ticket.selected{background:#00ce87;color:#002c1d}
+.ball{margin:12px auto;width:100px;height:100px;
+ border-radius:50%;border:5px solid #fff3bb;
+ background:radial-gradient(circle at 30% 25%,
+ #fff9db,#ffcf22 55%,#cc7800);
+ color:#252000;font-size:32px;font-weight:900;
+ display:flex;align-items:center;
+ justify-content:center}
+#recent{display:flex;justify-content:center;
+ gap:5px;flex-wrap:wrap;min-height:30px}
+.chip{padding:6px 8px;background:#254765;
+ border-radius:9px;font-size:13px}
+#board{display:grid;
+ grid-template-columns:16px repeat(15,1fr);
+ gap:2px;margin:12px 0}
+.num,.rowL{font-size:10px;text-align:center;
+ padding:5px 0;border-radius:3px}
+.num{background:#25425c}
+.rowL{color:#ffd343;font-weight:bold}
+.called{background:#13cb82;color:#052b1b}
+.card{display:grid;
+ grid-template-columns:repeat(5,1fr);gap:5px}
+.cell,.letter{display:flex;align-items:center;
+ justify-content:center;font-size:20px;
+ font-weight:bold;border-radius:9px}
+.cell{background:#253f59;height:50px}
+.letter{background:#ffd343;color:#302300;padding:8px}
+.hit{background:#10d58a;color:#002d1c}
+.free{background:#ffd343;color:#302300}
+#status{color:#ffdb52;padding:12px;font-weight:bold}
+.action{display:block;width:100%;
+ background:#ffd343;color:#1d240e;
+ font-size:17px;margin-top:10px;padding:15px}
+footer{color:#a9bed2;font-size:12px;
+ text-align:center;padding:16px}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+ <div>
+  <h1>BEKA <span>BINGO</span></h1>
+  <small>በቃ ቢንጎ</small>
+ </div>
+ <select id="lang">
+  <option value="am">አማርኛ</option>
+  <option value="om">Afaan Oromoo</option>
+ </select>
+</header>
+
+<div class="panel center">
+ <span class="badge">DEMO</span>
+ <p id="welcome"></p>
+ <small id="notice"></small>
+</div>
+
+<section class="panel" id="selection">
+ <strong id="selectTitle"></strong>
+ <div class="row">
+  <input id="search" type="number"
+   inputmode="numeric">
+  <button id="find"></button>
+ </div>
+ <small id="hint"></small>
+ <div class="pages" id="pages"></div>
+ <div class="grid" id="tickets"></div>
+</section>
+
+<section class="panel center" id="play">
+ <h3 id="cardTitle"></h3>
+ <div class="ball" id="ball">?</div>
+ <div id="recent"></div>
+ <p id="counter">0 / 75</p>
+ <div id="board"></div>
+ <div class="card" id="card"></div>
+ <div id="status"></div>
+ <button class="action" id="start"></button>
+ <button class="action" id="change"></button>
+</section>
+
+<footer>
+ BEKA BINGO V1.2<br>
+ Practice game. No cash value.
+</footer>
+
+</main>
+
+<script>
+const TOTAL = 500;
+const PAGE = 100;
+const LETTERS = "BINGO";
+
+function $(id){
+ return document.getElementById(id);
+}
+
+let selected = 1;
+let page = 1;
+let drawn = [];
+let current = [];
+let timer = null;
+let playing = false;
+let won = false;
+let playerName = "";
+
+/* Telegram connection. The game also works
+   in a normal browser such as Chrome. */
+const tg = window.Telegram && window.Telegram.WebApp
+ ? window.Telegram.WebApp
+ : null;
+
+if (tg) {
+ try {
+  tg.ready();
+  tg.expand();
+  if (tg.disableVerticalSwipes) {
+   tg.disableVerticalSwipes();
+  }
+  const user = tg.initDataUnsafe &&
+   tg.initDataUnsafe.user;
+  if (user && user.first_name) {
+   playerName = user.first_name;
+  }
+ } catch (e) {}
+}
+
+function tr(am, om){
+ return $("lang").value === "am" ? am : om;
+}
+
+function pad(n){
+ return ("00" + n).slice(-3);
+}
+
+function ballName(n){
+ return LETTERS.charAt(Math.floor((n - 1) / 15)) +
+  " " + n;
+}
+
+function isDrawn(n){
+ return drawn.indexOf(n) !== -1;
+}
+
+/* Each cartela number always gives the same
+   layout. Practice layouts only. */
+function makeCard(id){
+ let seed = id * 7919 + 13;
+
+ function next(){
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
+ }
+
+ const card = [];
+ for (let i = 0; i < 25; i++) card.push(0);
+
+ for (let col = 0; col < 5; col++){
+  const pool = [];
+  for (let n = 1; n <= 15; n++){
+   pool.push(col * 15 + n);
+  }
+  for (let row = 0; row < 5; row++){
+   const k = Math.floor(next() * pool.length);
+   card[row * 5 + col] = pool.splice(k, 1)[0];
+  }
+ }
+
+ card[12] = 0;
+ return card;
+}
+
+function setTexts(){
+ document.documentElement.lang = $("lang").value;
+
+ const name = playerName ? " " + playerName : "";
+
+ $("welcome").textContent = tr(
+  "እንኳን ደህና መጡ" + name + "!",
+  "Baga nagaan dhuftan" + name + "!"
+ );
+ $("notice").textContent = tr(
+  "ይህ የልምምድ ጨዋታ ነው",
+  "Kun tapha shaakalaa ti"
+ );
+ $("selectTitle").textContent = tr(
+  "ካርቴላ ይምረጡ (1-500)",
+  "Kaartaa filadhu (1-500)"
+ );
+ $("search").placeholder = tr(
+  "የካርቴላ ቁጥር",
+  "Lakkoofsa kaartaa"
+ );
+ $("find").textContent = tr("ፈልግ", "Barbaadi");
+ $("cardTitle").textContent =
+  tr("ካርቴላ", "Kaartaa") + " #" + pad(selected);
+ $("start").textContent = tr(
+  "ጨዋታ ጀምር",
+  "Tapha jalqabi"
+ );
+ $("change").textContent = tr(
+  "ካርቴላ ቀይር",
+  "Kaartaa jijjiiri"
+ );
+
+ if (won) {
+  $("status").textContent = tr(
+   "ቢንጎ! አሸንፈዋል!",
+   "Bingo! Injifatteetta!"
+  );
+ } else if (playing) {
+  $("status").textContent = tr(
+   "ጨዋታ በመካሄድ ላይ...",
+   "Taphni itti fufaa jira..."
+  );
+ } else {
+  $("status").textContent = tr(
+   "ለጨዋታ ዝግጁ",
+   "Taphaaf qophaa'eera"
+  );
+ }
+}
+
+function renderTickets(){
+ const pages = $("pages");
+ pages.innerHTML = "";
+
+ const count = Math.ceil(TOTAL / PAGE);
+
+ for (let p = 1; p <= count; p++){
+  const b = document.createElement("button");
+  const from = (p - 1) * PAGE + 1;
+  const to = Math.min(p * PAGE, TOTAL);
+  b.textContent = from + "-" + to;
+  if (p === page) b.className = "on";
+  b.onclick = function(){
+   page = p;
+   renderTickets();
+  };
+  pages.appendChild(b);
+ }
+
+ const box = $("tickets");
+ box.innerHTML = "";
+
+ const first = (page - 1) * PAGE + 1;
+ const last = Math.min(first + PAGE - 1, TOTAL);
+
+ for (let i = first; i <= last; i++){
+  const b = document.createElement("button");
+  b.className = "ticket" +
+   (i === selected ? " selected" : "");
+  b.textContent = pad(i);
+  b.onclick = function(){ choose(i); };
+  box.appendChild(b);
+ }
+}
+
+function renderCard(){
+ const box = $("card");
+ box.innerHTML = "";
+
+ for (let i = 0; i < 5; i++){
+  const el = document.createElement("div");
+  el.className = "letter";
+  el.textContent = LETTERS.charAt(i);
+  box.appendChild(el);
+ }
+
+ for (let i = 0; i < 25; i++){
+  const el = document.createElement("div");
+  el.className = "cell";
+
+  if (i === 12) {
+   el.className += " free";
+   el.textContent = "★";
+  } else {
+   el.textContent = current[i];
+   if (isDrawn(current[i])) {
+    el.className += " hit";
+   }
+  }
+
+  box.appendChild(el);
+ }
+}
+
+function renderBoard(){
+ const box = $("board");
+ box.innerHTML = "";
+
+ for (let r = 0; r < 5; r++){
+  const l = document.createElement("div");
+  l.className = "rowL";
+  l.textContent = LETTERS.charAt(r);
+  box.appendChild(l);
+
+  for (let c = 1; c <= 15; c++){
+   const n = r * 15 + c;
+   const el = document.createElement("div");
+   el.className = "num" +
+    (isDrawn(n) ? " called" : "");
+   el.textContent = n;
+   box.appendChild(el);
+  }
+ }
+}
+
+function renderRecent(){
+ const box = $("recent");
+ box.innerHTML = "";
+
+ drawn.slice(-5).reverse().forEach(function(n){
+  const el = document.createElement("span");
+  el.className = "chip";
+  el.textContent = ballName(n);
+  box.appendChild(el);
+ });
+}
+
+function checkWin(){
+ const lines = [];
+
+ for (let i = 0; i < 5; i++){
+  const row = [];
+  const col = [];
+  for (let j = 0; j < 5; j++){
+   row.push(i * 5 + j);
+   col.push(j * 5 + i);
+  }
+  lines.push(row, col);
+ }
+
+ lines.push([0, 6, 12, 18, 24]);
+ lines.push([4, 8, 12, 16, 20]);
+ lines.push([0, 4, 20, 24]);
+
+ return lines.some(function(line){
+  return line.every(function(i){
+   return i === 12 || isDrawn(current[i]);
+  });
+ });
+}
+
+function endGame(){
+ clearInterval(timer);
+ playing = false;
+ $("start").disabled = false;
+ $("change").disabled = false;
+ setTexts();
+}
+
+function draw(){
+ if (!playing) return;
+
+ const left = [];
+ for (let n = 1; n <= 75; n++){
+  if (!isDrawn(n)) left.push(n);
+ }
+
+ if (!left.length) {
+  endGame();
+  return;
+ }
+
+ const n = left[
+  Math.floor(Math.random() * left.length)
+ ];
+
+ drawn.push(n);
+
+ $("ball").textContent = ballName(n);
+ $("counter").textContent = drawn.length + " / 75";
+
+ renderRecent();
+ renderCard();
+ renderBoard();
+
+ if (checkWin()) {
+  won = true;
+  endGame();
+ }
+}
+
+function resetGame(){
+ clearInterval(timer);
+
+ playing = false;
+ won = false;
+ drawn = [];
+ current = makeCard(selected);
+
+ $("ball").textContent = "?";
+ $("counter").textContent = "0 / 75";
+ $("recent").innerHTML = "";
+ $("start").disabled = false;
+ $("change").disabled = false;
+
+ renderTickets();
+ renderCard();
+ renderBoard();
+ setTexts();
+}
+
+function startGame(){
+ if (playing) return;
+
+ resetGame();
+ playing = true;
+
+ $("selection").hidden = true;
+ $("start").disabled = true;
+ $("change").disabled = true;
+
+ setTexts();
+
+ timer = setInterval(draw, 2000);
+ draw();
+}
+
+function choose(n){
+ if (playing) return;
+
+ selected = n;
+ page = Math.ceil(n / PAGE);
+
+ $("hint").textContent = "";
+ $("search").value = "";
+
+ resetGame();
+
+ $("selection").hidden = true;
+ $("play").scrollIntoView();
+}
+
+function changeCard(){
+ if (playing) return;
+
+ $("selection").hidden = false;
+ $("selection").scrollIntoView();
+}
+
+$("start").onclick = startGame;
+$("change").onclick = changeCard;
+
+$("find").onclick = function(){
+ const n = parseInt($("search").value, 10);
+
+ if (n >= 1 && n <= TOTAL) {
+  choose(n);
+ } else {
+  $("hint").textContent = tr(
+   "ከ1 እስከ 500 ያስገቡ",
+   "1 hanga 500 galchi"
+  );
+ }
+};
+
+$("lang").onchange = function(){
+ renderTickets();
+ setTexts();
+};
+
+resetGame();
+</script>
+</body>
+</html>
