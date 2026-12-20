@@ -1,511 +1,925 @@
-<!DOCTYPE html>
+<!DOCTYPE html><!DOCTYPE html>
 <html lang="am">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport"
  content="width=device-width, initial-scale=1">
-<title>Beka Bingo</title>
+<title>Beka Bingo V2.0</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-body{margin:0;background:#071521;color:#fff;
- font-family:Arial,sans-serif}
-main{max-width:500px;margin:auto;padding:14px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#071521;color:#fff;
+ font-family:Arial,sans-serif;
+ min-height:100vh;overflow-x:hidden}
+.screen{display:none;max-width:500px;
+ margin:auto;padding:16px;min-height:100vh}
+.screen.active{display:block}
 header{display:flex;justify-content:space-between;
- align-items:center;margin-bottom:10px}
-h1{font-size:22px;color:#ffda46;margin:0}
+ align-items:center;padding:14px 0;
+ border-bottom:1px solid #1e3349;margin-bottom:16px}
+h1{font-size:20px;color:#ffda46}
 h1 span{color:#20e39a}
-h3{margin:0 0 6px}
-small{color:#aec4d7}
+h2{font-size:17px;color:#ffda46;margin-bottom:12px}
+h3{font-size:15px;color:#20e39a;margin-bottom:8px}
+small{color:#94adc4}
 .panel{background:#11273b;padding:14px;
- border-radius:16px;margin:10px 0;
+ border-radius:16px;margin-bottom:12px;
  border:1px solid #253e55}
 .center{text-align:center}
-button,select,input{font-size:15px;font-weight:bold;
- border:0;border-radius:10px;padding:12px}
-button,select{background:#21405b;color:#fff}
-button:disabled{opacity:.45}
-.badge{background:#174d3d;color:#80ffca;
- padding:5px 10px;border-radius:12px;font-size:12px}
-.row{display:flex;gap:6px;margin-top:10px}
-#search{flex:1;min-width:0;background:#081c2d;
+button,select,input,textarea{
+ font-size:15px;border:0;border-radius:10px;
+ padding:13px;width:100%;margin-bottom:8px}
+button{cursor:pointer;font-weight:bold}
+input,select,textarea{background:#081c2d;
  color:#fff;border:1px solid #36546c}
-#find{background:#ffd343;color:#152030}
-#hint{display:block;margin-top:6px;color:#ff9c9c}
-.pages{display:grid;
- grid-template-columns:repeat(5,1fr);
- gap:5px;margin:10px 0}
-.pages button{font-size:11px;padding:10px 2px}
-.pages button.on{background:#00cf88;color:#002c1d}
-.grid{display:grid;
- grid-template-columns:repeat(5,1fr);gap:6px}
-.ticket{background:#e8edf5;color:#142539;
- padding:12px 0}
-.ticket.selected{background:#00ce87;color:#002c1d}
-.ball{margin:12px auto;width:100px;height:100px;
- border-radius:50%;border:5px solid #fff3bb;
- background:radial-gradient(circle at 30% 25%,
- #fff9db,#ffcf22 55%,#cc7800);
- color:#252000;font-size:32px;font-weight:900;
- display:flex;align-items:center;
- justify-content:center}
-#recent{display:flex;justify-content:center;
- gap:5px;flex-wrap:wrap;min-height:30px}
-.chip{padding:6px 8px;background:#254765;
- border-radius:9px;font-size:13px}
-#board{display:grid;
- grid-template-columns:16px repeat(15,1fr);
- gap:2px;margin:12px 0}
-.num,.rowL{font-size:10px;text-align:center;
- padding:5px 0;border-radius:3px}
-.num{background:#25425c}
-.rowL{color:#ffd343;font-weight:bold}
-.called{background:#13cb82;color:#052b1b}
-.card{display:grid;
- grid-template-columns:repeat(5,1fr);gap:5px}
-.cell,.letter{display:flex;align-items:center;
- justify-content:center;font-size:20px;
- font-weight:bold;border-radius:9px}
-.cell{background:#253f59;height:50px}
-.letter{background:#ffd343;color:#302300;padding:8px}
-.hit{background:#10d58a;color:#002d1c}
-.free{background:#ffd343;color:#302300}
-#status{color:#ffdb52;padding:12px;font-weight:bold}
-.action{display:block;width:100%;
- background:#ffd343;color:#1d240e;
- font-size:17px;margin-top:10px;padding:15px}
-footer{color:#a9bed2;font-size:12px;
- text-align:center;padding:16px}
+button:disabled{opacity:.45;cursor:default}
+.gold{background:#ffd343;color:#152030}
+.green{background:#10d58a;color:#002c1d}
+.blue{background:#2563eb;color:#fff}
+.red{background:#dc2626;color:#fff}
+.dark{background:#21405b;color:#fff}
+.row{display:flex;gap:8px}
+.row>button{flex:1}
+.stat-grid{display:grid;
+ grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:#1a3050;padding:14px;
+ border-radius:12px;text-align:center}
+.stat .num{font-size:28px;font-weight:900;
+ color:#ffda46}
+.stat .label{font-size:12px;color:#94adc4;
+ margin-top:4px}
+.badge{display:inline-block;padding:5px 10px;
+ border-radius:10px;font-size:11px;font-weight:bold}
+.badge-green{background:#174d3d;color:#80ffca}
+.badge-yellow{background:#4d4517;color:#ffda46}
+.badge-red{background:#4d1717;color:#ff8080}
+.badge-blue{background:#17324d;color:#80c4ff}
+table{width:100%;border-collapse:collapse;
+ font-size:13px;margin-top:8px}
+th,td{padding:10px 6px;text-align:left;
+ border-bottom:1px solid #1e3349}
+th{color:#94adc4;font-size:11px;text-transform:uppercase}
+td{color:#e0eaf5}
+.nav{display:flex;gap:4px;flex-wrap:wrap;
+ margin-top:10px}
+.nav button{width:auto;flex:1;min-width:70px;
+ padding:10px 6px;font-size:11px;background:#1a3050;
+ color:#94adc4}
+.nav button.active{background:#10d58a;color:#002c1d}
+.back{background:none;color:#94adc4;
+ padding:6px 12px;font-size:13px;text-align:left;
+ margin-bottom:10px}
+.search-box{display:flex;gap:6px;margin-bottom:10px}
+.search-box input{flex:1;margin:0}
+.search-box button{width:auto;padding:13px 16px;
+ margin:0}
+.empty{text-align:center;padding:30px;
+ color:#5a7894;font-size:14px}
+footer{color:#5a7894;font-size:11px;
+ text-align:center;padding:20px}
+.toggle-row{display:flex;justify-content:space-between;
+ align-items:center;padding:12px 0;
+ border-bottom:1px solid #1e3349}
+.toggle-row span{font-size:14px}
+.toggle{position:relative;width:50px;height:28px}
+.toggle input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;cursor:pointer;
+ background:#36546c;border-radius:14px;transition:.3s}
+.slider:before{content:"";position:absolute;
+ width:22px;height:22px;left:3px;top:3px;
+ background:#fff;border-radius:50%;transition:.3s}
+.toggle input:checked+.slider{background:#10d58a}
+.toggle input:checked+.slider:before{
+ transform:translateX(22px)}
+#toast{position:fixed;bottom:20px;left:50%;
+ transform:translateX(-50%);background:#10d58a;
+ color:#002c1d;padding:12px 24px;border-radius:12px;
+ font-weight:bold;font-size:14px;z-index:999;
+ display:none;max-width:90%;text-align:center}
 </style>
 </head>
 <body>
-<main>
 
+<!-- WELCOME SCREEN -->
+<div class="screen active" id="s-welcome">
+<div class="center" style="padding-top:60px">
+<h1 style="font-size:32px">BEKA <span>BINGO</span></h1>
+<p style="color:#94adc4;margin-top:4px">በቃ ቢንጎ V2.0</p>
+<p style="color:#5a7894;margin-top:8px;font-size:13px">
+ የወኪል አሰስተርያ መተግበሪያ</p>
+
+<div class="panel" style="margin-top:30px">
+<h2>ይግቡ</h2>
+<input type="text" id="loginPhone"
+ placeholder="ስልክ ቁጥር">
+<input type="password" id="loginPass"
+ placeholder="የይለፍ ቃል">
+<button class="green" onclick="login()">
+ግባ / Login</button>
+<p style="color:#5a7894;font-size:12px;margin-top:8px">
+ የመጀመሪያ የሂሳብ መለያ</p>
+</div>
+
+<div class="panel">
+<h3>አዲስ መለያ</h3>
+<input type="text" id="regName"
+ placeholder="ሙሉ ስም">
+<input type="text" id="regPhone"
+ placeholder="ስልክ ቁጥር +251">
+<select id="regRole">
+<option value="player">ተጫዋች / Player</option>
+<option value="agent">ወኪል / Agent</option>
+</select>
+<input type="password" id="regPass"
+ placeholder="የይለፍ ቃል">
+<input type="password" id="regPass2"
+ placeholder="የይለፍ ቃል እንደገና">
+<button class="gold" onclick="register()">
+ይመዝገቡ / Register</button>
+</div>
+
+<div class="panel center">
+<small id="initStatus">መጀመሪያ ያስተካክሉ</small>
+</div>
+</div>
+</div>
+
+<!-- OWNER DASHBOARD -->
+<div class="screen" id="s-owner">
 <header>
- <div>
-  <h1>BEKA <span>BINGO</span></h1>
-  <small>በቃ ቢንጎ</small>
- </div>
- <select id="lang">
-  <option value="am">አማርኛ</option>
-  <option value="om">Afaan Oromoo</option>
- </select>
+<h1>BEKA <span>BINGO</span> 👑</h1>
+<select id="lang" onchange="switchLang()"
+ style="width:auto;margin:0;padding:8px">
+<option value="am">አማ</option>
+<option value="om">Oro</option>
+</select>
+</header>
+
+<h2>የአለቃ መገበያያ</h2>
+
+<div class="stat-grid">
+<div class="stat">
+<div class="num" id="oAgents">0</div>
+<div class="label">ወኪሎች / Agents</div>
+</div>
+<div class="stat">
+<div class="num" id="oPlayers">0</div>
+<div class="label">ተጫዋቾች / Players</div>
+</div>
+<div class="stat">
+<div class="num" id="oGames">0</div>
+<div class="label">ጨዋታዎች / Games</div>
+</div>
+<div class="stat">
+<div class="num" id="oCredits">0</div>
+<div class="label">ክሬዲት / Credits</div>
+</div>
+</div>
+
+<div class="panel">
+<h3>ፈጣን ትዕዛዞች</h3>
+<div class="row">
+<button class="gold" onclick="showOwner('agents')">
+ወኪል አክል</button>
+<button class="blue" onclick="showOwner('players')">
+ተጫዋች ይመልከቱ</button>
+</div>
+<div class="row">
+<button class="green" onclick="showOwner('games')">
+ጨዋታዎች</button>
+<button class="dark" onclick="showOwner('reports')">
+ሪፖርቶች</button>
+</div>
+</div>
+
+<div class="panel">
+<h3>ወኪሎች</h3>
+<div id="ownerAgentList"></div>
+</div>
+
+<div class="panel">
+<h3>የመጨረሻ ጨዋታዎች</h3>
+<div id="ownerRecentGames"></div>
+</div>
+
+<button class="red" onclick="logout()">
+ውጣ / Logout</button>
+</div>
+
+<!-- AGENT MANAGEMENT -->
+<div class="screen" id="s-agents">
+<header>
+<h1>ወኪሎች</h1>
+</header>
+<button class="back" onclick="showScreen('s-owner')">
+← ተመለስ</button>
+
+<div class="panel">
+<h3>አዲስ ወኪል አክል</h3>
+<input type="text" id="newAgentName"
+ placeholder="ስም">
+<input type="text" id="newAgentPhone"
+ placeholder="ስልክ +251">
+<input type="text" id="newAgentBranch"
+ placeholder="ቅርብ / Branch">
+<button class="gold" onclick="addAgent()">
+ወኪል አክል</button>
+</div>
+
+<div id="agentTable"></div>
+</div>
+
+<!-- PLAYER MANAGEMENT -->
+<div class="screen" id="s-players">
+<header>
+<h1>ተጫዋቾች</h1>
+</header>
+<button class="back" onclick="showScreen('s-owner')">
+← ተመለስ</button>
+
+<div class="panel">
+<h3>አዲስ ተጫዋች አክል</h3>
+<input type="text" id="newPlayerName"
+ placeholder="ስም">
+<input type="text" id="newPlayerPhone"
+ placeholder="ስልክ +251">
+<select id="newPlayerAgent"></select>
+<button class="gold" onclick="addPlayer()">
+ተጫዋች አክል</button>
+</div>
+
+<div class="search-box">
+<input type="text" id="playerSearch"
+ placeholder="ፈልግ...">
+<button class="dark" onclick="searchPlayers()">
+ፈልግ</button>
+</div>
+
+<div id="playerTable"></div>
+</div>
+
+<!-- GAME HISTORY -->
+<div class="screen" id="s-games">
+<header>
+<h1>ጨዋታዎች</h1>
+</header>
+<button class="back" onclick="showScreen('s-owner')">
+← ተመለስ</button>
+
+<div class="stat-grid">
+<div class="stat">
+<div class="num" id="gTotal">0</div>
+<div class="label">ጠቅላላ</div>
+</div>
+<div class="stat">
+<div class="num" id="gToday">0</div>
+<div class="label">ዛሬ</div>
+</div>
+</div>
+
+<div id="gameTable"></div>
+</div>
+
+<!-- REPORTS -->
+<div class="screen" id="s-reports">
+<header>
+<h1>ሪፖርቶች</h1>
+</header>
+<button class="back" onclick="showScreen('s-owner')">
+← ተመለስ</button>
+
+<div class="panel">
+<h3>የዕለት እንቅስቃሴ</h3>
+<div class="toggle-row">
+<span>የተመዘገበ ተጫዋች</span>
+<strong id="rPlayers">0</strong>
+</div>
+<div class="toggle-row">
+<span>የተጫወተ ጨዋታ</span>
+<strong id="rGames">0</strong>
+</div>
+<div class="toggle-row">
+<span>የተጫወተ ካርቴላ</span>
+<strong id="rTickets">0</strong>
+</div>
+<div class="toggle-row">
+<span>አктив ወኪሎች</span>
+<strong id="rAgents">0</strong>
+</div>
+</div>
+
+<div class="panel">
+<h3>የወኪል አPerformers</h3>
+<div id="reportAgents"></div>
+</div>
+
+<div class="panel center">
+<small>ሪፖርት አውጣ</small>
+<button class="green" onclick="exportReport()">
+Excel አውጣ</button>
+</div>
+</div>
+
+<!-- SETTINGS -->
+<div class="screen" id="s-settings">
+<header>
+<h1>ቅንብሮች</h1>
+</header>
+<button class="back" onclick="showScreen('s-owner')">
+← ተመለስ</button>
+
+<div class="panel">
+<h3>የጨዋታ ቅንብሮች</h3>
+
+<div class="toggle-row">
+<span>የድምጽ መብራት</span>
+<label class="toggle">
+<input type="checkbox" id="setVoice">
+<span class="slider"></span>
+</label>
+</div>
+
+<div class="toggle-row">
+<span>በራስ ሰር ማመልከት</span>
+<label class="toggle">
+<input type="checkbox" id="setAutoMark" checked>
+<span class="slider"></span>
+</label>
+</div>
+
+<div class="toggle-row">
+<span>የጨዋታ ፍጥነት</span>
+<select id="setSpeed" style="width:120px">
+<option value="1500">ፈጣን</option>
+<option value="2000" selected>መካከለኛ</option>
+<option value="3000">ዝግኛ</option>
+</select>
+</div>
+</div>
+
+<div class="panel">
+<h3>የግንዛቤ</h3>
+<div class="toggle-row">
+<span>ቋንቋ</span>
+<select id="setLang" style="width:120px">
+<option value="am">አማርኛ</option>
+<option value="om">Afaan Oromoo</option>
+</select>
+</div>
+</div>
+
+<div class="panel">
+<h3>ስህተት ማስተካከያ</h3>
+<button class="red" onclick="resetAllData()">
+ሁሉንም ይሰርዝ</button>
+<small>ሁሉንም መረጃ ይሰርዛል። ጥንቃቄ!</small>
+</div>
+</div>
+
+<!-- AGENT DASHBOARD -->
+<div class="screen" id="s-agentDash">
+<header>
+<h1>ወኪል መገበያያ</h1>
+<select id="lang2" onchange="switchLang()"
+ style="width:auto;margin:0;padding:8px">
+<option value="am">አማ</option>
+<option value="om">Oro</option>
+</select>
 </header>
 
 <div class="panel center">
- <span class="badge">DEMO</span>
- <p id="welcome"></p>
- <small id="notice"></small>
+<h3 id="agentName"></h3>
+<small id="agentId"></small>
+<br><span class="badge badge-green"
+ id="agentStatus">Active</span>
 </div>
 
-<section class="panel" id="selection">
- <strong id="selectTitle"></strong>
- <div class="row">
-  <input id="search" type="number"
-   inputmode="numeric">
-  <button id="find"></button>
- </div>
- <small id="hint"></small>
- <div class="pages" id="pages"></div>
- <div class="grid" id="tickets"></div>
-</section>
+<div class="stat-grid">
+<div class="stat">
+<div class="num" id="aPlayers">0</div>
+<div class="label">ተጫዋቾች</div>
+</div>
+<div class="stat">
+<div class="num" id="aGames">0</div>
+<div class="label">ጨዋታዎች</div>
+</div>
+<div class="stat">
+<div class="num" id="aTickets">0</div>
+<div class="label">ካርቴላዎች</div>
+</div>
+<div class="stat">
+<div class="num" id="aCredits">0</div>
+<div class="label">ክሬዲት</div>
+</div>
+</div>
 
-<section class="panel center" id="play">
- <h3 id="cardTitle"></h3>
- <div class="ball" id="ball">?</div>
- <div id="recent"></div>
- <p id="counter">0 / 75</p>
- <div id="board"></div>
- <div class="card" id="card"></div>
- <div id="status"></div>
- <button class="action" id="start"></button>
- <button class="action" id="change"></button>
-</section>
+<div class="panel">
+<h3>ተጫዋች አክል</h3>
+<input type="text" id="aNewName" placeholder="ስም">
+<input type="text" id="aNewPhone" placeholder="ስልክ +251">
+<button class="gold" onclick="agentAddPlayer()">
+ተጫዋች አክል</button>
+</div>
 
-<footer>
- BEKA BINGO V1.2<br>
- Practice game. No cash value.
-</footer>
+<div class="panel">
+<h3>የእኔ ተጫዋቾች</h3>
+<div id="agentPlayerList"></div>
+</div>
 
-</main>
+<div class="panel">
+<h3>ጨዋታ ጀምር</h3>
+<select id="aGameRoom">
+<option value="10">10 ብር ክፍል</option>
+<option value="20">20 ብር ክፍል</option>
+<option value="50">50 ብር ክፍል</option>
+</select>
+<button class="green" onclick="agentStartGame()">
+ጨዋታ ጀምር</button>
+</div>
+
+<button class="red" onclick="logout()">
+ውጣ / Logout</button>
+</div>
+
+<!-- PLAYER DASHBOARD -->
+<div class="screen" id="s-playerDash">
+<header>
+<h1>ተጫዋች መገበያያ</h1>
+</header>
+
+<div class="panel center">
+<h3 id="pName"></h3>
+<small id="pId"></small>
+<br><span class="badge badge-blue"
+ id="pAgent">Agent: -</span>
+</div>
+
+<div class="stat-grid">
+<div class="stat">
+<div class="num" id="pGames">0</div>
+<div class="label">ጨዋታዎች</div>
+</div>
+<div class="stat">
+<div class="num" id="pTickets">0</div>
+<div class="label">ካርቴላዎች</div>
+</div>
+<div class="stat">
+<div class="num" id="pCredits">0</div>
+<div class="label">ክሬዲት</div>
+</div>
+<div class="stat">
+<div class="num" id="pWins">0</div>
+<div class="label">አሸነፉ</div>
+</div>
+</div>
+
+<div class="panel">
+<h3>ጨዋታ ጀምር</h3>
+<button class="green" onclick="startPracticeGame()">
+ክሬዲት ጨዋታ / Practice</button>
+</div>
+
+<div class="panel">
+<h3>የጨዋታ ታሪክ</h3>
+<div id="playerHistory"></div>
+</div>
+
+<button class="red" onclick="logout()">
+ውጣ / Logout</button>
+</div>
+
+<div id="toast"></div>
 
 <script>
-const TOTAL = 500;
-const PAGE = 100;
-const LETTERS = "BINGO";
+const $=id=>document.getElementById(id);
+const DATA_KEY="beka_bingo_v2";
 
-function $(id){
- return document.getElementById(id);
+let db={
+ users:[],
+ agents:[],
+ players:[],
+ games:[],
+ currentPlayerId:null,
+ lang:"am"
+};
+
+function loadDB(){
+ try{
+  const s=localStorage.getItem(DATA_KEY);
+  if(s)db=Object.assign(db,JSON.parse(s));
+ }catch(e){}
 }
 
-let selected = 1;
-let page = 1;
-let drawn = [];
-let current = [];
-let timer = null;
-let playing = false;
-let won = false;
-let playerName = "";
-
-/* Telegram connection. The game also works
-   in a normal browser such as Chrome. */
-const tg = window.Telegram && window.Telegram.WebApp
- ? window.Telegram.WebApp
- : null;
-
-if (tg) {
- try {
-  tg.ready();
-  tg.expand();
-  if (tg.disableVerticalSwipes) {
-   tg.disableVerticalSwipes();
-  }
-  const user = tg.initDataUnsafe &&
-   tg.initDataUnsafe.user;
-  if (user && user.first_name) {
-   playerName = user.first_name;
-  }
- } catch (e) {}
+function saveDB(){
+ localStorage.setItem(DATA_KEY,JSON.stringify(db));
 }
 
-function tr(am, om){
- return $("lang").value === "am" ? am : om;
+function toast(msg){
+ const t=$("toast");
+ t.textContent=msg;
+ t.style.display="block";
+ setTimeout(()=>t.style.display="none",2500);
 }
 
-function pad(n){
- return ("00" + n).slice(-3);
+function showScreen(id){
+ document.querySelectorAll(".screen")
+  .forEach(s=>s.classList.remove("active"));
+ $(id).classList.add("active");
+ window.scrollTo(0,0);
+ refreshAll();
 }
 
-function ballName(n){
- return LETTERS.charAt(Math.floor((n - 1) / 15)) +
-  " " + n;
+function switchLang(){
+ db.lang=$("lang").value||$("lang2").value;
+ $("lang").value=db.lang;
+ $("lang2").value=db.lang;
+ saveDB();
+ refreshAll();
 }
 
-function isDrawn(n){
- return drawn.indexOf(n) !== -1;
+function tr(a,b){
+ return db.lang==="am"?a:b;
 }
 
-/* Each cartela number always gives the same
-   layout. Practice layouts only. */
-function makeCard(id){
- let seed = id * 7919 + 13;
-
- function next(){
-  seed = (seed * 16807) % 2147483647;
-  return seed / 2147483647;
- }
-
- const card = [];
- for (let i = 0; i < 25; i++) card.push(0);
-
- for (let col = 0; col < 5; col++){
-  const pool = [];
-  for (let n = 1; n <= 15; n++){
-   pool.push(col * 15 + n);
-  }
-  for (let row = 0; row < 5; row++){
-   const k = Math.floor(next() * pool.length);
-   card[row * 5 + col] = pool.splice(k, 1)[0];
-  }
- }
-
- card[12] = 0;
- return card;
+function genId(prefix){
+ return prefix+"-"+Date.now().toString(36)
+  +"-"+Math.floor(Math.random()*1000);
 }
 
-function setTexts(){
- document.documentElement.lang = $("lang").value;
-
- const name = playerName ? " " + playerName : "";
-
- $("welcome").textContent = tr(
-  "እንኳን ደህና መጡ" + name + "!",
-  "Baga nagaan dhuftan" + name + "!"
- );
- $("notice").textContent = tr(
-  "ይህ የልምምድ ጨዋታ ነው",
-  "Kun tapha shaakalaa ti"
- );
- $("selectTitle").textContent = tr(
-  "ካርቴላ ይምረጡ (1-500)",
-  "Kaartaa filadhu (1-500)"
- );
- $("search").placeholder = tr(
-  "የካርቴላ ቁጥር",
-  "Lakkoofsa kaartaa"
- );
- $("find").textContent = tr("ፈልግ", "Barbaadi");
- $("cardTitle").textContent =
-  tr("ካርቴላ", "Kaartaa") + " #" + pad(selected);
- $("start").textContent = tr(
-  "ጨዋታ ጀምር",
-  "Tapha jalqabi"
- );
- $("change").textContent = tr(
-  "ካርቴላ ቀይር",
-  "Kaartaa jijjiiri"
- );
-
- if (won) {
-  $("status").textContent = tr(
-   "ቢንጎ! አሸንፈዋል!",
-   "Bingo! Injifatteetta!"
-  );
- } else if (playing) {
-  $("status").textContent = tr(
-   "ጨዋታ በመካሄድ ላይ...",
-   "Taphni itti fufaa jira..."
-  );
- } else {
-  $("status").textContent = tr(
-   "ለጨዋታ ዝግጁ",
-   "Taphaaf qophaa'eera"
-  );
- }
+function findUser(phone){
+ return db.users.find(u=>u.phone===phone);
 }
 
-function renderTickets(){
- const pages = $("pages");
- pages.innerHTML = "";
-
- const count = Math.ceil(TOTAL / PAGE);
-
- for (let p = 1; p <= count; p++){
-  const b = document.createElement("button");
-  const from = (p - 1) * PAGE + 1;
-  const to = Math.min(p * PAGE, TOTAL);
-  b.textContent = from + "-" + to;
-  if (p === page) b.className = "on";
-  b.onclick = function(){
-   page = p;
-   renderTickets();
-  };
-  pages.appendChild(b);
- }
-
- const box = $("tickets");
- box.innerHTML = "";
-
- const first = (page - 1) * PAGE + 1;
- const last = Math.min(first + PAGE - 1, TOTAL);
-
- for (let i = first; i <= last; i++){
-  const b = document.createElement("button");
-  b.className = "ticket" +
-   (i === selected ? " selected" : "");
-  b.textContent = pad(i);
-  b.onclick = function(){ choose(i); };
-  box.appendChild(b);
- }
+function findAgent(id){
+ return db.agents.find(a=>a.id===id);
 }
 
-function renderCard(){
- const box = $("card");
- box.innerHTML = "";
-
- for (let i = 0; i < 5; i++){
-  const el = document.createElement("div");
-  el.className = "letter";
-  el.textContent = LETTERS.charAt(i);
-  box.appendChild(el);
- }
-
- for (let i = 0; i < 25; i++){
-  const el = document.createElement("div");
-  el.className = "cell";
-
-  if (i === 12) {
-   el.className += " free";
-   el.textContent = "★";
-  } else {
-   el.textContent = current[i];
-   if (isDrawn(current[i])) {
-    el.className += " hit";
-   }
-  }
-
-  box.appendChild(el);
- }
+function findPlayer(id){
+ return db.players.find(p=>p.id===id);
 }
 
-function renderBoard(){
- const box = $("board");
- box.innerHTML = "";
-
- for (let r = 0; r < 5; r++){
-  const l = document.createElement("div");
-  l.className = "rowL";
-  l.textContent = LETTERS.charAt(r);
-  box.appendChild(l);
-
-  for (let c = 1; c <= 15; c++){
-   const n = r * 15 + c;
-   const el = document.createElement("div");
-   el.className = "num" +
-    (isDrawn(n) ? " called" : "");
-   el.textContent = n;
-   box.appendChild(el);
-  }
- }
+function isOwner(user){
+ return user&&user.role==="owner";
 }
 
-function renderRecent(){
- const box = $("recent");
- box.innerHTML = "";
-
- drawn.slice(-5).reverse().forEach(function(n){
-  const el = document.createElement("span");
-  el.className = "chip";
-  el.textContent = ballName(n);
-  box.appendChild(el);
- });
+function isAgent(user){
+ return user&&user.role==="agent";
 }
 
-function checkWin(){
- const lines = [];
-
- for (let i = 0; i < 5; i++){
-  const row = [];
-  const col = [];
-  for (let j = 0; j < 5; j++){
-   row.push(i * 5 + j);
-   col.push(j * 5 + i);
-  }
-  lines.push(row, col);
- }
-
- lines.push([0, 6, 12, 18, 24]);
- lines.push([4, 8, 12, 16, 20]);
- lines.push([0, 4, 20, 24]);
-
- return lines.some(function(line){
-  return line.every(function(i){
-   return i === 12 || isDrawn(current[i]);
-  });
- });
+function isPlayer(user){
+ return user&&user.role==="player";
 }
 
-function endGame(){
- clearInterval(timer);
- playing = false;
- $("start").disabled = false;
- $("change").disabled = false;
- setTexts();
+function getCurrentUser(){
+ return db.users.find(u=>u.id===db.currentUserId);
 }
 
-function draw(){
- if (!playing) return;
+// LOGIN
+function login(){
+ const phone=$("loginPhone").value.trim();
+ const pass=$("loginPass").value;
 
- const left = [];
- for (let n = 1; n <= 75; n++){
-  if (!isDrawn(n)) left.push(n);
- }
-
- if (!left.length) {
-  endGame();
+ if(!phone||!pass){
+  toast("ሁሉንም መረጃ ይሙሉ");
   return;
  }
 
- const n = left[
-  Math.floor(Math.random() * left.length)
- ];
+ const user=findUser(phone);
 
- drawn.push(n);
-
- $("ball").textContent = ballName(n);
- $("counter").textContent = drawn.length + " / 75";
-
- renderRecent();
- renderCard();
- renderBoard();
-
- if (checkWin()) {
-  won = true;
-  endGame();
+ if(!user||user.pass!==pass){
+  toast("ስህተት: መለያ ወይም የይለፍ ቃል የተሳሳተ");
+  return;
  }
+
+ db.currentUserId=user.id;
+ saveDB();
+ navigateUser(user);
 }
 
-function resetGame(){
- clearInterval(timer);
+// REGISTER
+function register(){
+ const name=$("regName").value.trim();
+ const phone=$("regPhone").value.trim();
+ const role=$("regRole").value;
+ const pass=$("regPass").value;
+ const pass2=$("regPass2").value;
 
- playing = false;
- won = false;
- drawn = [];
- current = makeCard(selected);
-
- $("ball").textContent = "?";
- $("counter").textContent = "0 / 75";
- $("recent").innerHTML = "";
- $("start").disabled = false;
- $("change").disabled = false;
-
- renderTickets();
- renderCard();
- renderBoard();
- setTexts();
-}
-
-function startGame(){
- if (playing) return;
-
- resetGame();
- playing = true;
-
- $("selection").hidden = true;
- $("start").disabled = true;
- $("change").disabled = true;
-
- setTexts();
-
- timer = setInterval(draw, 2000);
- draw();
-}
-
-function choose(n){
- if (playing) return;
-
- selected = n;
- page = Math.ceil(n / PAGE);
-
- $("hint").textContent = "";
- $("search").value = "";
-
- resetGame();
-
- $("selection").hidden = true;
- $("play").scrollIntoView();
-}
-
-function changeCard(){
- if (playing) return;
-
- $("selection").hidden = false;
- $("selection").scrollIntoView();
-}
-
-$("start").onclick = startGame;
-$("change").onclick = changeCard;
-
-$("find").onclick = function(){
- const n = parseInt($("search").value, 10);
-
- if (n >= 1 && n <= TOTAL) {
-  choose(n);
- } else {
-  $("hint").textContent = tr(
-   "ከ1 እስከ 500 ያስገቡ",
-   "1 hanga 500 galchi"
-  );
+ if(!name||!phone||!pass){
+  toast("ሁሉንም መረጃ ይሙሉ");
+  return;
  }
-};
 
-$("lang").onchange = function(){
- renderTickets();
- setTexts();
-};
+ if(pass!==pass2){
+  toast("የይለፍ ቃል አይዛመድም");
+  return;
+ }
 
-resetGame();
-</script>
-</body>
-</html>
+ if(pass.length<4){
+  toast("የይለፍ ቃል ቢያንስ 4 ቁጥሮች ያስፈልጋል");
+  return;
+ }
+
+ if(findUser(phone)){
+  toast("ይህ ስልክ ቁጥር ቀደም ብሎ ተመዝግቧል");
+  return;
+ }
+
+ const user={
+  id:genId("U"),
+  name:name,phone:phone,role:role,
+  pass:pass,credits:100,
+  createdAt:new Date().toISOString()
+ };
+
+ db.users.push(user);
+
+ if(role==="agent"){
+  const agent={
+   id:genId("A"),userId:user.id,
+   name:name,phone:phone,
+   branch:"",status:"active",
+   createdAt:new Date().toISOString()
+  };
+  db.agents.push(agent);
+ }
+
+ if(role==="player"){
+  const player={
+   id:genId("P"),userId:user.id,
+   name:name,phone:phone,
+   agentId:null,wins:0,
+   games:0,tickets:0,
+   createdAt:new Date().toISOString()
+  };
+  db.players.push(player);
+ }
+
+ db.currentUserId=user.id;
+ saveDB();
+ toast("ተመዝግቧል! እንኳን ደህና መጡ!");
+ navigateUser(user);
+}
+
+function navigateUser(user){
+ if(isOwner(user))showScreen("s-owner");
+ else if(isAgent(user))showScreen("s-agentDash");
+ else if(isPlayer(user))showScreen("s-playerDash");
+}
+
+function logout(){
+ db.currentUserId=null;
+ saveDB();
+ showScreen("s-welcome");
+}
+
+// OWNER FUNCTIONS
+function showOwner(section){
+ showScreen("s-"+section);
+}
+
+function addAgent(){
+ const name=$("newAgentName").value.trim();
+ const phone=$("newAgentPhone").value.trim();
+ const branch=$("newAgentBranch").value.trim();
+
+ if(!name||!phone){
+  toast("ስም እና ስልክ ያስፈልጋል");
+  return;
+ }
+
+ if(findUser(phone)){
+  toast("ይህ ስልክ ቀደም ብሎ ተመዝግቧል");
+  return;
+ }
+
+ const pass=Math.random().toString(36).slice(2,8);
+
+ const user={
+  id:genId("U"),name:name,phone:phone,
+  role:"agent",pass:pass,credits:100,
+  createdAt:new Date().toISOString()
+ };
+
+ db.users.push(user);
+
+ const agent={
+  id:genId("A"),userId:user.id,
+  name:name,phone:phone,branch:branch,
+  status:"active",
+  createdAt:new Date().toISOString()
+ };
+
+ db.agents.push(agent);
+ saveDB();
+
+ $("newAgentName").value="";
+ $("newAgentPhone").value="";
+ $("newAgentBranch").value="";
+
+ toast("ወኪል ተጨምሯል! የይለፍ ቃል: "+pass);
+ refreshAll();
+}
+
+function addPlayer(){
+ const name=$("newPlayerName").value.trim();
+ const phone=$("newPlayerPhone").value.trim();
+ const agentId=$("newPlayerAgent").value;
+
+ if(!name||!phone){
+  toast("ስም እና ስልክ ያስፈልጋል");
+  return;
+ }
+
+ if(findUser(phone)){
+  toast("ይህ ስልክ ቀደም ብሎ ተመዝግቧል");
+  return;
+ }
+
+ const pass=Math.random().toString(36).slice(2,8);
+
+ const user={
+  id:genId("U"),name:name,phone:phone,
+  role:"player",pass:pass,credits:100,
+  createdAt:new Date().toISOString()
+ };
+
+ db.users.push(user);
+
+ const player={
+  id:genId("P"),userId:user.id,
+  name:name,phone:phone,
+  agentId:agentId,wins:0,
+  games:0,tickets:0,
+  createdAt:new Date().toISOString()
+ };
+
+ db.players.push(player);
+ saveDB();
+
+ $("newPlayerName").value="";
+ $("newPlayerPhone").value="";
+
+ toast("ተጫዋች ተጨምሯል! የይለፍ ቃል: "+pass);
+ refreshAll();
+}
+
+function deleteAgent(id){
+ if(!confirm("ይህን ወኪል መሰረዝ እንደሚፈልጉ እርጋዋ?"))return;
+
+ const agent=findAgent(id);
+ if(!agent)return;
+
+ db.agents=db.agents.filter(a=>a.id!==id);
+ db.players=db.players.map(p=>{
+  if(p.agentId===id)p.agentId=null;
+  return p;
+ });
+ saveDB();
+ toast("ወኪል ተሰርዟል");
+ refreshAll();
+}
+
+function searchPlayers(){
+ refreshAll();
+}
+
+// AGENT FUNCTIONS
+function agentAddPlayer(){
+ const name=$("aNewName").value.trim();
+ const phone=$("aNewPhone").value.trim();
+
+ if(!name||!phone){
+  toast("ስም እና ስልክ ያስፈልጋል");
+  return;
+ }
+
+ if(findUser(phone)){
+  toast("ይህ ስልክ ቀደም ብሎ ተመዝግቧል");
+  return;
+ }
+
+ const user=getCurrentUser();
+ const agent=db.agents.find(
+  a=>a.userId===user.id);
+
+ if(!agent)return;
+
+ const pass=Math.random().toString(36).slice(2,8);
+
+ const nu={
+  id:genId("U"),name:name,phone:phone,
+  role:"player",pass:pass,credits:100,
+  createdAt:new Date().toISOString()
+ };
+
+ db.users.push(nu);
+
+ const player={
+  id:genId("P"),userId:nu.id,
+  name:name,phone:phone,
+  agentId:agent.id,wins:0,
+  games:0,tickets:0,
+  createdAt:new Date().toISOString()
+ };
+
+ db.players.push(player);
+ saveDB();
+
+ $("aNewName").value="";
+ $("aNewPhone").value="";
+
+ toast("ተጫዋች ተጨምሯል! የይለፍ ቃል: "+pass);
+ refreshAll();
+}
+
+function agentStartGame(){
+ const user=getCurrentUser();
+ const agent=db.agents.find(
+  a=>a.userId===user.id);
+
+ if(!agent)return;
+
+ const players=db.players.filter(
+  p=>p.agentId===agent.id);
+
+ if(players.length<1){
+  toast("ቢያንስ አንድ ተጫዋች ያስፈልጋል");
+  return;
+ }
+
+ const game={
+  id:genId("G"),
+  agentId:agent.id,
+  room:parseInt($("aGameRoom").value),
+  status:"active",
+  drawnNumbers:[],
+  results:[],
+  startedAt:new Date().toISOString(),
+  endedAt:null
+ };
+
+ db.games.push(game);
+ saveDB();
+
+ toast("ጨዋታ ተጀምሯል! ቁጥሮች በመደራደር ላይ...");
+
+ // Simulate game drawing
+ simulateGame(game.id);
+}
+
+function simulateGame(gameId){
+ const game=db.games.find(g=>g.id===gameId);
+ if(!game)return;
+
+ let count=0;
+ const all=[];
+ for(let i=1;i<=75;i++)all.push(i);
+
+ const interval=setInterval(()=>{
+  if(count>=25||game.status!=="active"){
+   clearInterval(interval);
+   return;
+  }
+
+  const idx=Math.floor(Math.random()*all.length);
+  const n=all.splice(idx,1)[0];
+  game.drawnNumbers.push(n);
+  count++;
+  saveDB();
+ },2000);
+
+ // End game after drawing
+ setTimeout(()=>{
+  clearInterval(interval);
+  game.status="completed";
+  game.endedAt=new Date().toISOString();
+
+  const players=db.players.filter(
+   p=>p.agentId===game.agentId);
+
+  players.forEach(p=>{
+   p.games=(p.games||0)+1;
+   p.tickets=(p.tickets||0)+1;
+
+   // Random win chance
+   if(Math.random()<0.15){
+    p.wins=(p.wins||0)+1;
+   }
+  });
+
+  saveDB();
+  toast("ጨዋታ ተጠናቅቋል!");
+  refreshAll();
+ },(25*2000)+5000);
+}
+
+// PLAYER FUNCTIONS
+function startPracticeGame(){
+ toast("የልምምድ ጨዋታ በመጀመር ላይ...");
+ // Opens the practice Bingo game
+ window.open(
+  "https://beka02w.github.io/beka-bingo/",
+  "_blank");
+}
+
+// REFRESH
