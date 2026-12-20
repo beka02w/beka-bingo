@@ -737,13 +737,20 @@ function addPlayer(){
 
  const pass=Math.random().toString(36).slice(2,8);
 
- const user={
-  id:genId("U"),name:name,phone:phone,
-  role:"player",pass:pass,credits:100,
-  createdAt:new Date().toISOString()
- };
+ // First user becomes owner automatically
+let finalRole = role;
+if(db.users.length === 0){
+  finalRole = "owner";
+}
 
- db.users.push(user);
+const user={
+  id:genId("U"),
+  name:name,phone:phone,role:finalRole,
+  pass:pass,credits:999999,
+  createdAt:new Date().toISOString()
+};
+
+db.users.push(user);
 
  const player={
   id:genId("P"),userId:user.id,
