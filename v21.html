@@ -241,3 +241,275 @@ input{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--b
   </div>
 </section>
 </main>
+  <script>
+const SUPABASE_URL = "https://ekgfyeffushthcsmgkzo.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Cw0l3RsityCjI3fUj_N2Fg_MCrkx32T";
+const $ = id => document.getElementById(id);
+let cloud = null, currentProfile = null, activeGame = null;
+let tvState = { gameId: null, mode: "normal", price: 20, cardCount: 23, soldCards: [], prize: 368, drawn: [], stage: 1, isRunning: false, timer: null, voice: true, rules: null };
+
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function beep(freq=600, dur=0.15) {
+  try {
+    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.frequency.value = freq; osc.start();
+    gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + dur);
+    osc.stop(audioCtx.currentTime + dur);
+  } catch(e) {}
+}
+function speakBall(letter, num) {
+  if (!tvState.voice) return;
+  beep(880, 0.1);
+  if ('speechSynthesis' in window) {
+    const ut = new SpeechSynthesisUtterance(letter + " " + num);
+    ut.rate = 0.9; window.speechSynthesis.speak(ut);
+  }
+}
+
+function init() {
+  cloud = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: true } });
+  try { setTheme(localStorage.getItem("beka_theme") || "navy"); } catch(e){}
+  buildMasterBoard();
+  setupEvents();
+}
+
+function buildMasterBoard() {
+  const mb = $("tvMasterBoard"); mb.innerHTML = "";
+  const letters = ["B","I","N","G","O"], cols = ["mB","mI","mN","mG","mO"];
+  for (let r = 0; r < 5; r++) {
+    const h = document.createElement("div"); h.className = "mHeader " + cols[r]; h.textContent = letters[r]; mb.appendChild(h);
+    for (let c = 1; c <= 15; c++) {
+      const n = r * 15 + c;
+      const cell = document.createElement("div"); cell.className = "mCell"; cell.id = "mb-" + n; cell.textContent = n; mb.appendChild(cell);
+    }
+  }
+}
+
+function showMsg(txt) { const m = $("message"); m.textContent = txt; m.style.display = "block"; setTimeout(() => { m.style.display = "none"; }, 5000); }
+function showScreen(id) { document.querySelectorAll(".screen").forEach(s => s.classList.remove("active")); $(id).classList.add("active"); window.scrollTo(0,0); }
+function setTheme(t) { document.body.dataset.theme = t; try { localStorage.setItem("beka_theme", t); } catch(e){} }
+
+$("loginForm").onsubmit = async e => {
+  e.preventDefault();
+  try {
+    const { data, error } = await cloud.auth.signInWithPassword({ email: $("loginEmail").value.trim(), password: $("loginPassword").value });
+    if (error) throw error;
+    const { data: prof, error: pErr } = await cloud.from("profiles").select("id, user_code, role, full_name, is_active").eq("id", data.user.id).single();
+    if (pErr || !prof || !prof.is_active) throw new Error("User inactive or profile failed");
+    currentProfile = prof;
+    $("userCodeLabel").textContent = `${prof.user_code} · ${prof.role.toUpperCase()}`;
+    showScreen("homeScreen");
+    loadStats();
+    checkActiveGame();
+  } catch(err) { showMsg("⚠ " + err.message); }
+};
+
+$("logoutBtn").onclick = async () => { if (tvState.timer) clearInterval(tvState.timer); currentProfile = null; await cloud.auth.signOut({ scope: "local" }); showScreen("loginScreen"); };
+
+async function checkActiveGame() {
+  if (!currentProfile) return;
+  try {
+    const { data } = await cloud.from("tv_test_games").select("*").eq("operator_id", currentProfile.id).in("status", ["locked", "live", "paused"]).order("created_at", { ascending: false }).limit(1);
+    if (data && data.length > 0) { activeGame = data[0]; $("activeGameBox").style.display = "block"; } else { activeGame = null; $("activeGameBox").style.display = "none"; }
+  } catch(e){}
+}
+
+$("btnResumeActiveGame").onclick = () => { if (activeGame) loadExistingGame(activeGame); };
+$("btnCancelActiveGame").onclick = async () => {
+  if (!activeGame || !confirm("እርግጠኛ ነዎት የቀደመውን ጨዋታ መሰረዝ ይፈልጋሉ?")) return;
+  try {
+    await cloud.rpc("tv_test_control", { p_game_id: activeGame.id, p_action: "cancel" });
+    activeGame = null; $("activeGameBox").style.display = "none"; loadStats(); showMsg("✅ የቀደመው ጨዋታ ተሰርዟል! አዲስ መጀመር ይችላሉ።");
+  } catch(err) { showMsg("⚠ " + err.message); }
+};
+
+async function loadStats() {
+  try {
+    const [a, act, blk, lve] = await Promise.all([
+      cloud.from("agents").select("*", { count: "exact", head: true }),
+      cloud.from("agents").select("*", { count: "exact", head: true }).eq("status", "active"),
+      cloud.from("agents").select("*", { count: "exact", head: true }).eq("status", "suspended"),
+      cloud.from("tv_test_games").select("*", { count: "exact", head: true }).in("status", ["live", "locked", "paused"])
+    ]);
+    $("stAgents").textContent = a.count || 0; $("stActive").textContent = act.count || 0; $("stBlocked").textContent = blk.count || 0; $("stLive").textContent = lve.count || 0;
+  } catch(e){}
+}
+$("btnRefresh").onclick = () => { loadStats(); checkActiveGame(); };
+
+function setupEvents() {
+  $("btnOpenTvSetup").onclick = () => { checkActiveGame(); updateTvCalc(); showScreen("tvSetupScreen"); };
+  $("btnOpenCards").onclick = () => { loadSingleCartela(1); renderCardChips(0); showScreen("cardScreen"); };
+  $("btnOpenThemes").onclick = () => showScreen("themeScreen");
+  $("btnOpenAgents").onclick = async () => {
+    $("listScreenTitle").textContent = "👥 የወኪሎች ዝርዝር"; showScreen("listScreen");
+    const { data } = await cloud.from("agents").select("agent_code, shop_name, status, billing_mode").limit(50);
+    $("listScreenContent").innerHTML = data?.length ? data.map(a => `<div style="background:var(--panel2);padding:10px;border-radius:10px;margin-bottom:8px;"><strong>${a.shop_name}</strong> (${a.agent_code})<br><small>ሁኔታ: ${a.status} | ክፍያ: ${a.billing_mode}</small></div>`).join('') : "እስካሁን ምንም ወኪል አልተመዘገበም።";
+  };
+  $("btnOpenHistory").onclick = async () => {
+    $("listScreenTitle").textContent = "📋 የጨዋታዎች ታሪክ"; showScreen("listScreen");
+    const { data } = await cloud.from("tv_test_games").select("id, game_mode, status, cartelas, drawn_numbers, created_at").order("created_at",{ascending:false}).limit(20);
+    $("listScreenContent").innerHTML = data?.length ? data.map(g => `<div style="background:var(--panel2);padding:10px;border-radius:10px;margin-bottom:8px;"><strong>${g.game_mode.toUpperCase()}</strong> - ${g.status}<br><small>ካርቴላ: ${g.cartelas?.length} | የተጠሩ ኳሶች: ${g.drawn_numbers?.length}</small></div>`).join('') : "ምንም የጨዋታ ታሪክ የለም።";
+  };
+  $("btnOpenRules").onclick = async () => {
+    $("listScreenTitle").textContent = "⚙ የጨዋታ ህጎች"; showScreen("listScreen");
+    const { data } = await cloud.from("tv_test_rules").select("*").eq("id",1).single();
+    if (!data) return; tvState.rules = data;
+    $("listScreenContent").innerHTML = `<p>• የመሸጫ ዋጋዎች: 10, 20, 50, 100 ብር</p><p>• የአሸናፊ ድርሻ: Equal Sharing (${data.winner_mode})</p><p>• የማረጋገጫ ጊዜ: ${data.claim_seconds} ሰከንድ</p><p>• አግድም: ${data.horizontal_enabled?"✅":"❌"} | ቀጥ: ${data.vertical_enabled?"✅":"❌"}</p><p>• ሰያፍ: ${data.diagonal_enabled?"✅":"❌"} | ማዕዘናት: ${data.corners_enabled?"✅":"❌"}</p><p>• ሙሉ ካርቴላ: ${data.full_house_enabled?"✅":"❌"}</p>`;
+  };
+
+  document.querySelectorAll(".priceBtn").forEach(b => { b.onclick = () => { document.querySelectorAll(".priceBtn").forEach(x => x.style.borderColor = "var(--border)"); b.style.borderColor = "var(--accent)"; tvState.price = Number(b.dataset.price); updateTvCalc(); }; });
+  $("customCardCount").oninput = e => { let count = parseInt(e.target.value) || 2; if (count > 500) count = 500; tvState.cardCount = count; updateTvCalc(); };
+  document.querySelectorAll(".countPreset").forEach(b => { b.onclick = () => { document.querySelectorAll(".countPreset").forEach(x => x.style.borderColor = "var(--border)"); b.style.borderColor = "var(--accent)"; $("customCardCount").value = b.dataset.c; tvState.cardCount = Number(b.dataset.c); updateTvCalc(); }; });
+
+  $("btnLockAndStart").onclick = lockAndLaunchTvGame;
+  $("tvPlayPauseBtn").onclick = togglePlayPause;
+  $("tvNextBtn").onclick = () => drawNextTvBall();
+  $("tvVoiceToggle").onclick = () => { tvState.voice = !tvState.voice; $("tvVoiceToggle").textContent = tvState.voice ? "🔊 ድምጽ: በርቷል" : "🔇 ድምጽ: ጠፍቷል"; };
+  $("tvEndGameBtn").onclick = endTvGame;
+  $("tvVerifyOpenBtn").onclick = () => { if (tvState.isRunning) togglePlayPause(); $("verifyModal").style.display = "flex"; };
+  $("btnDoVerify").onclick = verifyCartelaClaim;
+  $("btnLoadSingleCard").onclick = () => loadSingleCartela($("cartelaNumInput").value);
+  document.querySelectorAll(".pageTab").forEach(t => { t.onclick = () => { document.querySelectorAll(".pageTab").forEach(x => x.style.borderColor = "var(--border)"); t.style.borderColor = "var(--accent)"; renderCardChips(Number(t.dataset.p)); }; });
+}
+
+function updateTvCalc() {
+  const count = tvState.cardCount;
+  tvState.soldCards = Array.from({ length: count }, (_, i) => i + 1);
+  const gross = count * tvState.price, cut = Math.floor(gross * 0.20), prize = gross - cut;
+  tvState.prize = prize;
+  $("prevGross").textContent = gross.toLocaleString() + " ETB"; $("prevCut").textContent = cut.toLocaleString() + " ETB"; $("prevPrize").textContent = prize.toLocaleString() + " ETB";
+}
+
+async function lockAndLaunchTvGame() {
+  if (activeGame) { alert("⚠️ ያልተጠናቀቀ ክፍት ጨዋታ አለ። እባክዎ መጀመሪያ ይሰርዙ ወይም ይቀጥሉ።"); return; }
+  const mode = $("tvGameMode").value; tvState.mode = mode;
+  $("btnLockAndStart").disabled = true; $("btnLockAndStart").textContent = "⏳ በመቆለፍ ላይ...";
+  try {
+    const { data: gameId, error } = await cloud.rpc("tv_test_lock_mode", { p_cartelas: tvState.soldCards, p_mode: mode, p_language: "am" });
+    if (error) throw error;
+    tvState.gameId = gameId; tvState.drawn = []; tvState.stage = 1;
+    resetTvBoardUI(); showScreen("tvLiveScreen");
+  } catch(err) { showMsg("⚠ መቆለፍ አልተሳካም: " + err.message); checkActiveGame(); }
+  finally { $("btnLockAndStart").disabled = false; $("btnLockAndStart").textContent = "🔒 በክላውድ ቆልፍና ቲቪውን ክፈት (Lock & Play)"; }
+}
+
+function resetTvBoardUI() {
+  for (let i = 1; i <= 75; i++) { const cell = $("mb-" + i); if (cell) cell.classList.remove("called"); }
+  $("tvBigLetter").textContent = "-"; $("tvBigNum").textContent = "00"; $("tvRecentTray").innerHTML = '<div class="miniBall">-</div>';
+  $("tvBallCount").textContent = `${tvState.drawn.length} / 75`; $("tvLivePrize").textContent = tvState.prize.toLocaleString() + " ETB";
+  $("tvLivePrice").textContent = tvState.price + " ብር"; $("tvLiveCardCount").textContent = tvState.cardCount;
+  $("tvLiveModeText").textContent = tvState.mode === "normal" ? "መደበኛ ቢንጎ" : (tvState.mode === "full_house" ? "ሙሉ ካርቴላ" : "ሁለት ደረጃ");
+}
+
+function loadExistingGame(g) {
+  tvState.gameId = g.id; tvState.mode = g.game_mode; tvState.soldCards = g.cartelas || []; tvState.cardCount = tvState.soldCards.length;
+  tvState.drawn = g.drawn_numbers || []; tvState.stage = g.current_stage || 1;
+  resetTvBoardUI();
+  tvState.drawn.forEach(num => { const c = $("mb-" + num); if (c) c.classList.add("called"); });
+  if (tvState.drawn.length > 0) { const last = tvState.drawn[tvState.drawn.length - 1]; $("tvBigLetter").textContent = getBingoLetter(last); $("tvBigNum").textContent = last; }
+  showScreen("tvLiveScreen");
+}
+
+async function drawNextTvBall() {
+  if (!tvState.gameId) return;
+  try {
+    const { data: ball, error } = await cloud.rpc("tv_test_draw", { p_game_id: tvState.gameId });
+    if (error) throw error;
+    if (!ball) { clearInterval(tvState.timer); tvState.isRunning = false; $("tvPlayPauseBtn").textContent = "▶ ጀምር (Start)"; return; }
+    tvState.drawn.push(ball); updateBoardWithBall(ball);
+  } catch(err) { showMsg("⚠ " + err.message); if (tvState.timer) clearInterval(tvState.timer); }
+}
+
+function getBingoLetter(num) { if (num<=15) return "B"; if (num<=30) return "I"; if (num<=45) return "N"; if (num<=60) return "G"; return "O"; }
+function updateBoardWithBall(num) {
+  const letter = getBingoLetter(num);
+  $("tvBigLetter").textContent = letter; $("tvBigNum").textContent = num;
+  const cell = $("mb-" + num); if (cell) cell.classList.add("called");
+  const tray = $("tvRecentTray"), mini = document.createElement("div");
+  mini.className = "miniBall"; mini.textContent = num; mini.style.borderColor = "var(--accent)"; tray.prepend(mini);
+  $("tvBallCount").textContent = `${tvState.drawn.length} / 75`; speakBall(letter, num);
+}
+
+function togglePlayPause() {
+  if (tvState.isRunning) {
+    clearInterval(tvState.timer); tvState.isRunning = false;
+    $("tvPlayPauseBtn").textContent = "▶ ቀጥል (Resume)"; $("tvPlayPauseBtn").className = "btnGreen";
+    cloud.rpc("tv_test_control", { p_game_id: tvState.gameId, p_action: "pause" });
+  } else {
+    tvState.isRunning = true; $("tvPlayPauseBtn").textContent = "⏸ አቁም (Pause)"; $("tvPlayPauseBtn").className = "btnRed";
+    cloud.rpc("tv_test_control", { p_game_id: tvState.gameId, p_action: "resume" });
+    tvState.timer = setInterval(drawNextTvBall, 3000);
+  }
+}
+
+async function endTvGame() {
+  if (!confirm("እርግጠኛ ነዎት ጨዋታውን ማጠናቀቅ ይፈልጋሉ?")) return;
+  if (tvState.timer) clearInterval(tvState.timer); tvState.isRunning = false;
+  await cloud.rpc("tv_test_control", { p_game_id: tvState.gameId, p_action: "finish" });
+  activeGame = null; showScreen("homeScreen"); loadStats();
+}
+
+async function verifyCartelaClaim() {
+  const cardNum = parseInt($("claimCardNum").value);
+  if (!cardNum || cardNum < 1 || cardNum > 500) return alert("የካርቴላ ቁጥር 1-500 ያስገቡ");
+  const resBox = $("claimResultBox");
+  resBox.style.display = "block"; resBox.textContent = "⏳ በክላውድ እየተረጋገጠ ነው..."; resBox.style.background = "var(--panel2)"; resBox.style.color = "var(--text)";
+  try {
+    if (!tvState.rules) { const { data: r } = await cloud.from("tv_test_rules").select("*").eq("id",1).single(); tvState.rules = r; }
+    const { data: verifyRes, error: vErr } = await cloud.rpc("beka_test_verify_card", { p_cartela: cardNum, p_registered: tvState.soldCards, p_drawn: tvState.drawn, p_mode: tvState.mode, p_stage: tvState.stage, p_rules: tvState.rules });
+    if (vErr) throw vErr;
+    const { data: cardCells } = await cloud.rpc("beka_cartela", { p_number: cardNum });
+    renderClaimCard(cardCells, verifyRes);
+    if (verifyRes.valid) {
+      beep(1000, 0.4); resBox.style.background = "#10d58a22"; resBox.style.color = "var(--primary)";
+      resBox.innerHTML = `🎉 <strong>ትክክለኛ ቢንጎ! (VALID BINGO)</strong><br>ካርቴላ: ${cardNum} | ደራሽ: ${tvState.prize} ETB<br>ንድፍ: ${verifyRes.winning_patterns?.join(', ')}`;
+    } else {
+      resBox.style.background = "#ff4d4d22"; resBox.style.color = "var(--danger)";
+      resBox.innerHTML = `❌ <strong>ውድቅ ቢንጎ! (${verifyRes.status})</strong><br>ካርቴላው አልዘጋም ወይም አልተመዘገበም።`;
+    }
+  } catch(err) { resBox.textContent = "⚠ ስህተት: " + err.message; }
+}
+
+function renderClaimCard(cells, verifyRes) {
+  const container = $("claimCardDisplay"); container.innerHTML = "";
+  if (!cells || cells.length !== 25) return;
+  cells.forEach(val => {
+    const div = document.createElement("div"); div.className = "cvCell"; div.textContent = val === 0 ? "★" : val;
+    if (val === 0 || tvState.drawn.includes(val)) div.classList.add("cvHit");
+    if (verifyRes?.valid) div.classList.add("cvWin");
+    container.appendChild(div);
+  });
+}
+
+function closeModal() { $("verifyModal").style.display = "none"; $("claimResultBox").style.display = "none"; $("claimCardDisplay").innerHTML = ""; $("claimCardNum").value = ""; }
+
+async function loadSingleCartela(n) {
+  n = parseInt(n) || 1; $("cvTitle").textContent = `🎫 CARTELA ${String(n).padStart(3,'0')}`;
+  const grid = $("singleCardGrid"); grid.innerHTML = "⏳...";
+  const { data: cells } = await cloud.rpc("beka_cartela", { p_number: n });
+  if (!cells || cells.length !== 25) return;
+  grid.innerHTML = "";
+  cells.forEach(val => {
+    const d = document.createElement("div"); d.className = "cvCell"; d.textContent = val === 0 ? "★" : val;
+    if (val === 0) { d.style.background = "var(--accent)"; d.style.color = "#071521"; }
+    grid.appendChild(d);
+  });
+}
+
+function renderCardChips(pageIdx) {
+  const tray = $("cardChipsTray"); tray.innerHTML = "";
+  const start = pageIdx * 100 + 1, end = Math.min(start + 99, 500);
+  $("cardPageIndicator").textContent = `${start} - ${end}`;
+  for (let i = start; i <= end; i++) {
+    const btn = document.createElement("button"); btn.className = "btnAction"; btn.textContent = String(i).padStart(3, '0');
+    btn.style.justifyContent = "center"; btn.style.padding = "6px 2px"; btn.style.fontSize = "12px";
+    btn.onclick = () => { $("cartelaNumInput").value = i; loadSingleCartela(i); };
+    tray.appendChild(btn);
+  }
+}
+
+window.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
