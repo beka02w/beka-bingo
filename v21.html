@@ -623,3 +623,216 @@ window.addEventListener("DOMContentLoaded", init);
 })();
 /* END OF FIX */
   </script>
+<!-- ==========================================
+     BEKA BINGO: AMHARIC / AFAAN OROMOO & CUSTOM BET UPDATE
+     ========================================== -->
+<script>
+// --- 1. AMHARIC & AFAAN OROMOO NUMBER ENGINES ---
+const AM_LETTERS = { B: "ቢ", I: "አይ", N: "ኤን", G: "ጂ", O: "ኦ" };
+const AM_UNITS = ["", "አንድ", "ሁለት", "ሦስት", "አራት", "አምስት", "ስድስት", "ሰባት", "ስምንት", "ዘጠኝ"];
+const AM_TENS = ["", "አስር", "ሃያ", "ሰላሳ", "አርባ", "ሃምሳ", "ስድሳ", "ሰባ"];
+const AM_PHONETIC_UNITS = ["", "And", "Hulet", "Sost", "Arat", "Amist", "Sidist", "Sebat", "Simint", "Zeteñ"];
+const AM_PHONETIC_TENS = ["", "Assir", "Haya", "Selasa", "Arba", "Hamsa", "Sidsa", "Seba"];
+
+function getAmharicName(n) {
+  if (n <= 0 || n > 75) return String(n);
+  if (n < 10) return AM_UNITS[n];
+  if (n === 10) return "አስር";
+  if (n < 20) return "አስራ " + AM_UNITS[n - 10];
+  const t = Math.floor(n / 10), u = n % 10;
+  return u === 0 ? AM_TENS[t] : AM_TENS[t] + " " + AM_UNITS[u];
+}
+
+function getAmharicPhonetic(n) {
+  if (n < 10) return AM_PHONETIC_UNITS[n];
+  if (n === 10) return "Assir";
+  if (n < 20) return "Asra " + AM_PHONETIC_UNITS[n - 10];
+  const t = Math.floor(n / 10), u = n % 10;
+  return u === 0 ? AM_PHONETIC_TENS[t] : AM_PHONETIC_TENS[t] + " " + AM_PHONETIC_UNITS[u];
+}
+
+const OM_LETTERS = { B: "Bii", I: "Aay", N: "Eeni", G: "Jii", O: "Oo" };
+const OM_UNITS = ["", "Tokko", "Lama", "Sadii", "Afur", "Shan", "Ja'a", "Torba", "Saddeet", "Sagal"];
+const OM_TENS = ["", "Kudhan", "Digdama", "Soddoma", "Afurtama", "Shantama", "Jaatama", "Torbaatama"];
+
+function getOromooName(n) {
+  if (n <= 0 || n > 75) return String(n);
+  if (n < 10) return OM_UNITS[n];
+  if (n === 10) return "Kudhan";
+  if (n < 20) return "Kudha " + OM_UNITS[n - 10];
+  const t = Math.floor(n / 10), u = n % 10;
+  const prefixes = ["", "Kudha ", "Digdamii ", "Soddomii ", "Afurtamii ", "Shantamii ", "Jaatamii ", "Torbaatamii "];
+  return u === 0 ? OM_TENS[t] : prefixes[t] + OM_UNITS[u];
+}
+
+// --- 2. BILINGUAL SPEECH SYNTHESIS ---
+function speakBingoNumber(letter, num) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+
+  const lang = tvState.lang || "am";
+  const amText = `${AM_LETTERS[letter] || letter} ${getAmharicName(num)}`;
+  const omText = `${OM_LETTERS[letter] || letter} ${getOromooName(num)}`;
+
+  let phrase = "";
+  if (lang === "om") {
+    phrase = omText;
+  } else if (lang === "both") {
+    phrase = `${amText}. ${omText}`;
+  } else {
+    phrase = amText;
+  }
+
+  const utter = new SpeechSynthesisUtterance();
+  utter.rate = 0.85; // Natural caller speed
+  utter.pitch = 1.0;
+
+  const voices = window.speechSynthesis.getVoices();
+  const amVoice = voices.find(v => v.lang.toLowerCase().includes("am"));
+  const omVoice = voices.find(v => v.lang.toLowerCase().includes("om"));
+
+  if (lang === "om") {
+    utter.text = phrase;
+    if (omVoice) utter.voice = omVoice;
+  } else if (lang === "am") {
+    if (amVoice) {
+      utter.voice = amVoice;
+      utter.text = phrase;
+    } else {
+      // High-accuracy phonetic fallback so any Android English TTS speaks fluent Amharic
+      utter.text = `${letter} ${getAmharicPhonetic(num)}`;
+    }
+  } else {
+    // Both
+    utter.text = amVoice ? phrase : `${letter} ${getAmharicPhonetic(num)}. ${omText}`;
+  }
+
+  window.speechSynthesis.speak(utter);
+}
+
+// --- 3. PRIZE WINNER VOICE ANNOUNCEMENT ---
+function speakPrizeWinner(cartelaId, prizeEtb) {
+  if (!window.speechSynthesis) return;
+  const lang = tvState.lang || "am";
+  const amMsg = `እንኳን ደስ አላችሁ! ካርቴላ ቁጥር ${cartelaId} አሸናፊ ሆኗል! የሽልማት መጠን ${prizeEtb} ብር!`;
+  const omMsg = `Baga gammaddan! Kaarteellaan lakkoofsa ${cartelaId} injifateera! Badhaasa: Qarshii ${prizeEtb}!`;
+
+  let text = lang === "om" ? omMsg : lang === "both" ? `${amMsg} ${omMsg}` : amMsg;
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.rate = 0.9;
+  window.speechSynthesis.speak(utter);
+}
+
+// --- 4. INJECT CUSTOM BET PRICE & LANGUAGE UI ---
+function enhanceTvSetupUI() {
+  const container = document.getElementById("viewTvSetup");
+  if (!container) return;
+
+  // Language Selector bar
+  let langBox = document.getElementById("tvLangSelectorBox");
+  if (!langBox) {
+    langBox = document.createElement("div");
+    langBox.id = "tvLangSelectorBox";
+    langBox.className = "mb-4 p-3 bg-slate-900/80 rounded-xl border border-slate-700";
+    langBox.innerHTML = `
+      <label class="block text-xs font-bold text-amber-400 uppercase mb-2">ቋንቋ / Qooqa (Caller Language)</label>
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" onclick="setTvLanguage('am')" id="btnLangAm" class="py-2 px-3 text-xs font-bold rounded-lg bg-amber-500 text-slate-950 border border-amber-400">አማርኛ (Amharic)</button>
+        <button type="button" onclick="setTvLanguage('om')" id="btnLangOm" class="py-2 px-3 text-xs font-bold rounded-lg bg-slate-800 text-slate-300 border border-slate-700">Afaan Oromoo</button>
+        <button type="button" onclick="setTvLanguage('both')" id="btnLangBoth" class="py-2 px-3 text-xs font-bold rounded-lg bg-slate-800 text-slate-300 border border-slate-700">ሁለቱም (Bilingual)</button>
+      </div>
+    `;
+    const formTop = container.querySelector("form") || container.firstElementChild;
+    if (formTop) formTop.prepend(langBox);
+  }
+
+  // Custom Bet Price Box
+  let priceSection = document.getElementById("tvCustomPriceSection");
+  if (!priceSection) {
+    priceSection = document.createElement("div");
+    priceSection.id = "tvCustomPriceSection";
+    priceSection.className = "mb-4 p-3 bg-slate-900/80 rounded-xl border border-slate-700";
+    priceSection.innerHTML = `
+      <label class="block text-xs font-bold text-emerald-400 uppercase mb-2">የካርቴላ ዋጋ / Gatii Kaarteellaa (ETB)</label>
+      <div class="flex items-center gap-2 mb-2">
+        <input type="number" id="tvCustomPriceInput" min="1" step="any" value="${tvState.price || 20}" 
+               class="w-full bg-slate-950 border border-emerald-500/50 rounded-lg px-3 py-2 text-white font-bold text-lg focus:border-emerald-400 outline-none"
+               placeholder="ዋጋ በብር ያስገቡ (e.g. 5, 15, 25, 30...)">
+        <span class="text-xs font-bold text-slate-400 px-2">ETB</span>
+      </div>
+      <div class="flex flex-wrap gap-1.5">
+        <button type="button" onclick="setQuickPrice(5)" class="px-2.5 py-1 text-xs rounded bg-slate-800 text-slate-300 hover:bg-emerald-600 hover:text-white">5 ETB</button>
+        <button type="button" onclick="setQuickPrice(10)" class="px-2.5 py-1 text-xs rounded bg-slate-800 text-slate-300 hover:bg-emerald-600 hover:text-white">10 ETB</button>
+        <button type="button" onclick="setQuickPrice(20)" class="px-2.5 py-1 text-xs rounded bg-slate-800 text-slate-300 hover:bg-emerald-600 hover:text-white">20 ETB</button>
+        <button type="button" onclick="setQuickPrice(50)" class="px-2.5 py-1 text-xs rounded bg-slate-800 text-slate-300 hover:bg-emerald-600 hover:text-white">50 ETB</button>
+        <button type="button" onclick="setQuickPrice(100)" class="px-2.5 py-1 text-xs rounded bg-slate-800 text-slate-300 hover:bg-emerald-600 hover:text-white">100 ETB</button>
+      </div>
+    `;
+    const setupPrizeCard = document.getElementById("tvSetupPrize")?.closest("div");
+    if (setupPrizeCard && setupPrizeCard.parentElement) {
+      setupPrizeCard.parentElement.insertBefore(priceSection, setupPrizeCard);
+    }
+  }
+
+  // Hook live price input changes
+  const priceInput = document.getElementById("tvCustomPriceInput");
+  if (priceInput) {
+    priceInput.oninput = (e) => {
+      const val = parseFloat(e.target.value) || 0;
+      tvState.price = val;
+      updateTvCalculations();
+    };
+  }
+}
+
+window.setTvLanguage = function(lang) {
+  tvState.lang = lang;
+  ["Am", "Om", "Both"].forEach(k => {
+    const btn = document.getElementById("btnLang" + k);
+    if (!btn) return;
+    if (k.toLowerCase() === lang) {
+      btn.className = "py-2 px-3 text-xs font-bold rounded-lg bg-amber-500 text-slate-950 border border-amber-400";
+    } else {
+      btn.className = "py-2 px-3 text-xs font-bold rounded-lg bg-slate-800 text-slate-300 border border-slate-700";
+    }
+  });
+};
+
+window.setQuickPrice = function(amount) {
+  const input = document.getElementById("tvCustomPriceInput");
+  if (input) input.value = amount;
+  tvState.price = amount;
+  updateTvCalculations();
+};
+
+function updateTvCalculations() {
+  const count = tvState.cartelaCount || tvState.registeredCartelas?.length || 12;
+  const price = tvState.price || 20;
+  const gross = count * price;
+  const cut = Math.floor(gross * 0.20);
+  const net = gross - cut;
+
+  const prizeEl = document.getElementById("tvSetupPrize");
+  if (prizeEl) prizeEl.innerText = `${net.toLocaleString()} ETB`;
+
+  const grossEl = document.getElementById("tvSetupGross");
+  if (grossEl) grossEl.innerText = `${gross.toLocaleString()} ETB`;
+
+  const livePrize = document.getElementById("tvLivePrize");
+  if (livePrize) livePrize.innerText = `${net.toLocaleString()} ETB`;
+}
+
+// Hook into draw call so voice calls the numbers in Amharic / Afaan Oromoo
+const originalTvDraw = window.drawTvBall;
+window.drawTvBall = async function() {
+  const result = originalTvDraw ? await originalTvDraw() : null;
+  if (tvState.lastBall) {
+    const letter = tvState.lastBall <= 15 ? "B" : tvState.lastBall <= 30 ? "I" : tvState.lastBall <= 45 ? "N" : tvState.lastBall <= 60 ? "G" : "O";
+    speakBingoNumber(letter, tvState.lastBall);
+  }
+  return result;
+};
+
+// Initialize UI enhancements on page load
+setTimeout(enhanceTvSetupUI, 300);
+</script>
