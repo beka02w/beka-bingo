@@ -343,4 +343,441 @@ let currentLanguage = "am";
 /* LIVE TV GAME STATE */
 let tvState = {
   gameId: null,
-  mo
+  mode: "normal",
+  price: 20,
+  soldCards: [],
+  prize: 800,
+  drawn: [],
+  stage: 1,
+  isRunning: false,
+  timer: null,
+  voice: true,
+  rules: null
+};
+
+/* AUDIO & SPEECH */
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function beep(freq = 600, duration = 0.15) {
+  try {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.frequency.value = freq;
+    osc.start();
+    gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
+    osc.stop(audioCtx.currentTime + duration);
+  } catch(e) {}
+}
+
+function speakBall(letter, num) {
+  if (!tvState.voice) return;
+  beep(880, 0.1);
+  if ('speechSynthesis' in window) {
+    const ut = new SpeechSynthesisUtterance(letter + " " + num);
+    ut.rate = 0.9;
+    window.speechSynthesis.speak(ut);
+  }
+}
+
+/* INIT */
+function init() {
+  cloud = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: { persistSession: false, autoRefreshToken: true }
+  });
+
+  try {
+    const savedTheme = localStorage.getItem("beka_theme") || "navy";
+    setTheme(savedTheme);
+  } catch(e){}
+
+  setupEvents();
+}
+
+function showMsg(txt) {
+  const m = $("message");
+  m.textContent = txt;
+  m.style.display = "block";
+  setTimeout(() => { m.style.display = "none"; }, 5000);
+}
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  $(id).classList.add("active");
+  window.scrollTo(0,0);
+}
+
+function setTheme(t) {
+  document.body.dataset.theme = t;
+  try { localStorage.setItem("beka_theme", t); } catch(e){}
+}
+
+/* LOGIN / LOGOUT */
+$("loginForm").onsubmit = async e => {
+  e.preventDefault();
+  const email = $("loginEmail").value.trim();
+  const password = $("loginPassword").value;
+  
+  try {
+    const { data, error } = await cloud.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+
+    const { data: prof, error: pErr } = await cloud
+      .from("profiles")
+      .select("id, user_code, role, full_name, is_active")
+      .eq("id", data.user.id)
+      .single();
+
+    if (pErr || !prof) throw new Error("Profile load failed");
+    if (!prof.is_active) throw new Error("User account is inactive");
+
+    currentProfile = prof;
+    $("userCodeLabel").textContent = `${prof.user_code} · ${prof.role.toUpperCase()}`;
+    showScreen("homeScreen");
+    loadStats();
+  } catch(err) {
+    showMsg("⚠ " + err.message);
+  }
+};
+
+$("logoutBtn").onclick = async () => {
+  if (tvState.timer) clearInterval(tvState.timer);
+  currentProfile = null;
+  await cloud.auth.signOut({ scope: "local" });
+  showScreen("loginScreen");
+};
+
+/* DASHBOARD STATS */
+async function loadStats() {
+  try {
+    const [a, act, blk, lve] = await Promise.all([
+      cloud.from("agents").select("*", { count: "exact", head: true }),
+      cloud.from("agents").select("*", { count: "exact", head: true }).eq("status", "active"),
+      cloud.from("agents").select("*", { count: "exact", head: true }).eq("status", "suspended"),
+      cloud.from("tv_test_games").select("*", { count: "exact", head: true }).in("status", ["live", "locked", "paused"])
+    ]);
+    $("stAgents").textContent = a.count || 0;
+    $("stActive").textContent = act.count || 0;
+    $("stBlocked").textContent = blk.count || 0;
+    $("stLive").textContent = lve.count || 0;
+  } catch(e){}
+}
+$("btnRefresh").onclick = loadStats;
+
+/* EVENT HANDLERS */
+function setupEvents() {
+  $("btnOpenTvSetup").onclick = () => { updateTvSetupCalc(); showScreen("tvSetupScreen"); };
+  $("btnOpenCards").onclick = () => { loadSingleCartela(1); showScreen("cardScreen"); };
+  $("btnOpenThemes").onclick = () => showScreen("themeScreen");
+
+  $("btnOpenAgents").onclick = async () => {
+    $("listScreenTitle").textContent = "👥 የወኪሎች ዝርዝር";
+    showScreen("listScreen");
+    const { data } = await cloud.from("agents").select("agent_code, shop_name, status, billing_mode").limit(50);
+    $("listScreenContent").innerHTML = data?.length ? data.map(a => `
+      <div style="background:var(--panel2);padding:10px;border-radius:10px;margin-bottom:8px;">
+        <strong>${a.shop_name}</strong> (${a.agent_code})<br>
+        <small>ሁኔታ: ${a.status} | ክፍያ: ${a.billing_mode}</small>
+      </div>
+    `).join('') : "እስካሁን ምንም ወኪል አልተመዘገበም።";
+  };
+
+  $("btnOpenHistory").onclick = async () => {
+    $("listScreenTitle").textContent = "📋 የጨዋታዎች ታሪክ";
+    showScreen("listScreen");
+    const { data } = await cloud.from("tv_test_games").select("id, game_mode, status, cartelas, drawn_numbers, created_at").order("created_at",{ascending:false}).limit(20);
+    $("listScreenContent").innerHTML = data?.length ? data.map(g => `
+      <div style="background:var(--panel2);padding:10px;border-radius:10px;margin-bottom:8px;">
+        <strong>${g.game_mode.toUpperCase()}</strong> - ${g.status}<br>
+        <small>ካርቴላ: ${g.cartelas?.length} | የተጠሩ ኳሶች: ${g.drawn_numbers?.length}</small>
+      </div>
+    `).join('') : "ምንም የጨዋታ ታሪክ የለም።";
+  };
+
+  $("btnOpenRules").onclick = async () => {
+    $("listScreenTitle").textContent = "⚙ የጨዋታ ህጎች";
+    showScreen("listScreen");
+    const { data } = await cloud.from("tv_test_rules").select("*").eq("id",1).single();
+    if (!data) return;
+    tvState.rules = data;
+    $("listScreenContent").innerHTML = `
+      <p>• የመሸጫ ዋጋዎች: 10, 20, 50, 100 ብር</p>
+      <p>• የአሸናፊ ድርሻ: Equal Sharing (${data.winner_mode})</p>
+      <p>• የማረጋገጫ ጊዜ: ${data.claim_seconds} ሰከንድ</p>
+      <p>• አግድም (Horizontal): ${data.horizontal_enabled ? "✅" : "❌"}</p>
+      <p>• ቀጥ (Vertical): ${data.vertical_enabled ? "✅" : "❌"}</p>
+      <p>• ሰያፍ (Diagonal): ${data.diagonal_enabled ? "✅" : "❌"}</p>
+      <p>• ማዕዘናት (Corners): ${data.corners_enabled ? "✅" : "❌"}</p>
+      <p>• ሙሉ ካርቴላ (Full House): ${data.full_house_enabled ? "✅" : "❌"}</p>
+    `;
+  };
+
+  document.querySelectorAll(".priceBtn").forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll(".priceBtn").forEach(x => x.style.borderColor = "var(--border)");
+      b.style.borderColor = "var(--accent)";
+      tvState.price = Number(b.dataset.price);
+      updateTvSetupCalc();
+    };
+  });
+
+  document.querySelectorAll(".countBtn").forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll(".countBtn").forEach(x => x.style.borderColor = "var(--border)");
+      b.style.borderColor = "var(--accent)";
+      const count = Number(b.dataset.count);
+      tvState.soldCards = Array.from({length: count}, (_, i) => i + 1);
+      updateTvSetupCalc();
+    };
+  });
+
+  $("btnLockAndStart").onclick = lockAndLaunchTvGame;
+  $("tvPlayPauseBtn").onclick = togglePlayPause;
+  $("tvNextBtn").onclick = () => drawNextTvBall();
+  $("tvVoiceToggle").onclick = () => {
+    tvState.voice = !tvState.voice;
+    $("tvVoiceToggle").textContent = tvState.voice ? "🔊 ድምጽ: በርቷል" : "🔇 ድምጽ: ጠፍቷል";
+  };
+  $("tvEndGameBtn").onclick = endTvGame;
+
+  $("tvVerifyOpenBtn").onclick = () => {
+    if (tvState.isRunning) togglePlayPause();
+    $("verifyModal").style.display = "flex";
+  };
+  $("btnDoVerify").onclick = verifyCartelaClaim;
+
+  $("btnLoadSingleCard").onclick = () => loadSingleCartela($("cartelaNumInput").value);
+}
+
+/* TV SETUP CALCULATIONS */
+function updateTvSetupCalc() {
+  if (!tvState.soldCards.length) tvState.soldCards = Array.from({length: 50}, (_, i) => i + 1);
+  const gross = tvState.soldCards.length * tvState.price;
+  const cut = Math.floor(gross * 0.20);
+  const prize = gross - cut;
+  tvState.prize = prize;
+
+  $("prevGross").textContent = gross.toLocaleString() + " ETB";
+  $("prevCut").textContent = cut.toLocaleString() + " ETB";
+  $("prevPrize").textContent = prize.toLocaleString() + " ETB";
+}
+
+/* CLOUD LOCK & START */
+async function lockAndLaunchTvGame() {
+  const mode = $("tvGameMode").value;
+  tvState.mode = mode;
+  $("btnLockAndStart").disabled = true;
+  $("btnLockAndStart").textContent = "⏳ በክላውድ በመቆለፍ ላይ...";
+
+  try {
+    const { data: gameId, error } = await cloud.rpc("tv_test_lock_mode", {
+      p_cartelas: tvState.soldCards,
+      p_mode: mode,
+      p_language: currentLanguage
+    });
+
+    if (error) throw error;
+    tvState.gameId = gameId;
+    tvState.drawn = [];
+    tvState.stage = 1;
+
+    for (let i = 1; i <= 75; i++) {
+      const cell = $("mb-" + i);
+      if (cell) cell.classList.remove("called");
+    }
+    $("tvBigLetter").textContent = "-";
+    $("tvBigNum").textContent = "00";
+    $("tvRecentTray").innerHTML = '<div class="miniBall">-</div>';
+    $("tvBallCount").textContent = "0 / 75";
+
+    $("tvLivePrize").textContent = tvState.prize.toLocaleString() + " ETB";
+    $("tvLiveModeText").textContent = mode === "normal" ? "መደበኛ ቢንጎ" : (mode === "full_house" ? "ሙሉ ካርቴላ" : "ሁለት ደረጃ");
+    $("tvStageBadge").textContent = "ደረጃ 1";
+
+    showScreen("tvLiveScreen");
+  } catch(err) {
+    showMsg("⚠ መቆለፍ አልተሳካም: " + err.message);
+  } finally {
+    $("btnLockAndStart").disabled = false;
+    $("btnLockAndStart").textContent = "🔒 በክላውድ ቆልፍና ቲቪውን ክፈት (Lock & Play)";
+  }
+}
+
+/* DRAWING BALLS */
+async function drawNextTvBall() {
+  if (!tvState.gameId) return;
+
+  try {
+    const { data: ball, error } = await cloud.rpc("tv_test_draw", {
+      p_game_id: tvState.gameId
+    });
+
+    if (error) throw error;
+    if (!ball) {
+      clearInterval(tvState.timer);
+      tvState.isRunning = false;
+      $("tvPlayPauseBtn").textContent = "▶ ጀምር (Start)";
+      return;
+    }
+
+    tvState.drawn.push(ball);
+    updateBoardWithBall(ball);
+  } catch(err) {
+    showMsg("⚠ " + err.message);
+    if (tvState.timer) clearInterval(tvState.timer);
+  }
+}
+
+function getBingoLetter(num) {
+  if (num <= 15) return "B";
+  if (num <= 30) return "I";
+  if (num <= 45) return "N";
+  if (num <= 60) return "G";
+  return "O";
+}
+
+function updateBoardWithBall(num) {
+  const letter = getBingoLetter(num);
+  $("tvBigLetter").textContent = letter;
+  $("tvBigNum").textContent = num;
+
+  const cell = $("mb-" + num);
+  if (cell) cell.classList.add("called");
+
+  const tray = $("tvRecentTray");
+  const mini = document.createElement("div");
+  mini.className = "miniBall";
+  mini.textContent = num;
+  mini.style.borderColor = "var(--accent)";
+  tray.prepend(mini);
+
+  $("tvBallCount").textContent = `${tvState.drawn.length} / 75`;
+  speakBall(letter, num);
+}
+
+function togglePlayPause() {
+  if (tvState.isRunning) {
+    clearInterval(tvState.timer);
+    tvState.isRunning = false;
+    $("tvPlayPauseBtn").textContent = "▶ ቀጥል (Resume)";
+    $("tvPlayPauseBtn").className = "btnGreen";
+    cloud.rpc("tv_test_control", { p_game_id: tvState.gameId, p_action: "pause" });
+  } else {
+    tvState.isRunning = true;
+    $("tvPlayPauseBtn").textContent = "⏸ አቁም (Pause)";
+    $("tvPlayPauseBtn").className = "btnRed";
+    cloud.rpc("tv_test_control", { p_game_id: tvState.gameId, p_action: "resume" });
+    tvState.timer = setInterval(drawNextTvBall, 3000);
+  }
+}
+
+async function endTvGame() {
+  if (!confirm("እርግጠኛ ነዎት ይህንን ጨዋታ ማጠናቀቅ ይፈልጋሉ?")) return;
+  if (tvState.timer) clearInterval(tvState.timer);
+  tvState.isRunning = false;
+
+  await cloud.rpc("tv_test_control", { p_game_id: tvState.gameId, p_action: "finish" });
+  showScreen("homeScreen");
+  loadStats();
+}
+
+/* VERIFICATION SYSTEM */
+async function verifyCartelaClaim() {
+  const cardNum = parseInt($("claimCardNum").value);
+  if (!cardNum || cardNum < 1 || cardNum > 500) {
+    alert("እባክዎ ትክክለኛ የካርቴላ ቁጥር (1-500) ያስገቡ");
+    return;
+  }
+
+  const resBox = $("claimResultBox");
+  resBox.style.display = "block";
+  resBox.textContent = "⏳ በክላውድ እየተረጋገጠ ነው...";
+  resBox.style.background = "var(--panel2)";
+  resBox.style.color = "var(--text)";
+
+  try {
+    if (!tvState.rules) {
+      const { data: r } = await cloud.from("tv_test_rules").select("*").eq("id",1).single();
+      tvState.rules = r;
+    }
+
+    const { data: verifyRes, error: vErr } = await cloud.rpc("beka_test_verify_card", {
+      p_cartela: cardNum,
+      p_registered: tvState.soldCards,
+      p_drawn: tvState.drawn,
+      p_mode: tvState.mode,
+      p_stage: tvState.stage,
+      p_rules: tvState.rules
+    });
+
+    if (vErr) throw vErr;
+
+    const { data: cardCells } = await cloud.rpc("beka_cartela", { p_number: cardNum });
+    renderClaimCard(cardCells, verifyRes);
+
+    if (verifyRes.valid) {
+      beep(1000, 0.4);
+      resBox.style.background = "#10d58a22";
+      resBox.style.color = "var(--primary)";
+      resBox.innerHTML = `🎉 <strong>ትክክለኛ ቢንጎ! (VALID BINGO)</strong><br>ካርቴላ: ${cardNum} | ደራሽ: ${tvState.prize} ETB<br>ንድፍ: ${verifyRes.winning_patterns.join(', ')}`;
+    } else {
+      resBox.style.background = "#ff4d4d22";
+      resBox.style.color = "var(--danger)";
+      resBox.innerHTML = `❌ <strong>ውድቅ ቢንጎ! (${verifyRes.status})</strong><br>ካርቴላው አልዘጋም ወይም አልተመዘገበም።`;
+    }
+  } catch(err) {
+    resBox.textContent = "⚠ ስህተት: " + err.message;
+  }
+}
+
+function renderClaimCard(cells, verifyRes) {
+  const container = $("claimCardDisplay");
+  container.innerHTML = "";
+  if (!cells || cells.length !== 25) return;
+
+  cells.forEach((val) => {
+    const div = document.createElement("div");
+    div.className = "cvCell";
+    div.textContent = val === 0 ? "★" : val;
+
+    if (val === 0 || tvState.drawn.includes(val)) {
+      div.classList.add("cvHit");
+    }
+    if (verifyRes?.valid) {
+      div.classList.add("cvWin");
+    }
+    container.appendChild(div);
+  });
+}
+
+function closeModal() {
+  $("verifyModal").style.display = "none";
+  $("claimResultBox").style.display = "none";
+  $("claimCardDisplay").innerHTML = "";
+  $("claimCardNum").value = "";
+}
+
+/* SINGLE CARTELA VIEWER */
+async function loadSingleCartela(n) {
+  n = parseInt(n) || 1;
+  $("cvTitle").textContent = `🎫 CARTELA ${String(n).padStart(3,'0')}`;
+  const grid = $("singleCardGrid");
+  grid.innerHTML = "⏳...";
+
+  const { data: cells } = await cloud.rpc("beka_cartela", { p_number: n });
+  if (!cells || cells.length !== 25) return;
+  grid.innerHTML = "";
+
+  cells.forEach(val => {
+    const d = document.createElement("div");
+    d.className = "cvCell";
+    d.textContent = val === 0 ? "★" : val;
+    if (val === 0) d.style.background = "var(--accent)";
+    grid.appendChild(d);
+  });
+}
+
+window.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
