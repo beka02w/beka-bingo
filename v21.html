@@ -2,2184 +2,345 @@
 <html lang="am">
 <head>
 <meta charset="UTF-8">
-
-<meta name="viewport"
- content="width=device-width,initial-scale=1,
- viewport-fit=cover">
-
-<title>Beka Bingo V2.1</title>
-
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="referrer" content="no-referrer">
+<title>Beka Bingo | በቃ ቢንጎ V2.1 Cloud</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-
 <style>
-
 :root{
   --bg:#071521;
   --panel:#11273b;
   --panel2:#19364e;
   --accent:#ffd343;
   --primary:#10d58a;
+  --danger:#ff4d4d;
   --text:#f5f7ff;
   --muted:#b2c4d7;
   --border:#29465e;
-  --buttonText:#061721;
-}
-
-body[data-theme="green"]{
-  --bg:#041b13;
-  --panel:#0c3021;
-  --panel2:#174631;
-  --accent:#ffd447;
-  --primary:#38e096;
-  --border:#286044;
-  --muted:#bad7c9;
-}
-
-body[data-theme="purple"]{
-  --bg:#100824;
-  --panel:#24133f;
-  --panel2:#392059;
-  --accent:#f5a5ff;
-  --primary:#63eaff;
-  --border:#593782;
-  --muted:#d3c4ee;
-}
-
-body[data-theme="ethiopia"]{
-  --bg:#101610;
-  --panel:#163321;
-  --panel2:#214b30;
-  --accent:#ffda31;
-  --primary:#63df89;
-  --border:#436447;
-  --muted:#c8d9c8;
-}
-
-*{
-  box-sizing:border-box;
-  -webkit-tap-highlight-color:transparent;
-}
-
-body{
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font-family:Arial,sans-serif;
-  min-height:100vh;
-  transition:background .25s;
-}
-
-button,input,select{
-  font:inherit;
-}
-
-button{
-  cursor:pointer;
-  border:0;
-}
-
-button:disabled{
-  opacity:.5;
-  cursor:wait;
-}
-
-button:focus-visible,
-input:focus-visible,
-select:focus-visible{
-  outline:3px solid var(--accent);
-  outline-offset:3px;
-}
-
-.app{
-  max-width:720px;
-  margin:auto;
-  padding:16px;
-  padding-bottom:55px;
-}
-
-.flag{
-  display:none;
-  height:5px;
-  background:linear-gradient(
-    to right,
-    #18a348 33.33%,
-    #fddd25 33.33% 66.66%,
-    #e23939 66.66%
-  );
-}
-
-body[data-theme="ethiopia"] .flag{
-  display:block;
-}
-
-.top{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:8px;
-  margin-bottom:18px;
-}
-
-.brand{
-  font-weight:900;
-  color:var(--accent);
-  font-size:18px;
-}
-
-select{
-  background:var(--panel);
-  color:var(--text);
-  border:1px solid var(--border);
-  border-radius:12px;
-  padding:10px;
-  max-width:100%;
-}
-
-.hero{
-  text-align:center;
-  padding:25px 0 18px;
-}
-
-.logo{
-  width:96px;
-  height:96px;
-  margin:auto;
-  display:grid;
-  place-items:center;
-  border-radius:50%;
-  background:var(--panel2);
-  border:3px solid var(--accent);
-  font-size:53px;
-}
-
-h1{
-  font-size:31px;
-  color:var(--accent);
-  margin:14px 0 4px;
-  letter-spacing:1px;
-}
-
-h2{
-  font-size:21px;
-  margin:8px 0 14px;
-}
-
-h3{
-  margin:10px 0;
-}
-
-p{
-  line-height:1.6;
-}
-
-.muted{
-  color:var(--muted);
-  font-size:13px;
-}
-
-.panel{
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:20px;
-  padding:18px;
-  margin-bottom:15px;
-}
-
-input{
-  width:100%;
-  background:var(--bg);
-  color:var(--text);
-  border:1px solid var(--border);
-  border-radius:13px;
-  padding:15px;
-  margin:7px 0 14px;
-  font-size:16px;
-}
-
-label{
-  color:var(--muted);
-  display:block;
-  font-size:14px;
-}
-
-.btn{
-  width:100%;
-  min-height:50px;
-  padding:14px;
-  border-radius:14px;
-  font-weight:800;
-  background:var(--primary);
-  color:var(--buttonText);
-  margin:5px 0;
-}
-
-.gold{
-  background:var(--accent);
-}
-
-.secondary{
-  background:var(--panel2);
-  color:var(--text);
-  border:1px solid var(--border);
-}
-
-.danger{
-  background:#532431;
-  color:#ffd6df;
-}
-
-.row{
-  display:flex;
-  gap:10px;
-  align-items:center;
-}
-
-.row>*{
-  min-width:0;
-}
-
-.row .btn{
-  flex:1;
-}
-
-.stats{
-  display:grid;
-  grid-template-columns:repeat(2,1fr);
-  gap:12px;
-  margin-bottom:15px;
-}
-
-.stat{
-  background:var(--panel);
-  padding:17px;
-  border:1px solid var(--border);
-  border-radius:18px;
-}
-
-.stat strong{
-  display:block;
-  font-size:30px;
-  color:var(--accent);
-  margin-top:8px;
-}
-
-.stat span{
-  color:var(--muted);
-  font-size:14px;
-}
-
-.menu{
-  background:var(--panel);
-  border:1px solid var(--border);
-  color:var(--text);
-  width:100%;
-  text-align:left;
-  padding:18px;
-  border-radius:15px;
-  margin-bottom:10px;
-  font-weight:700;
-  font-size:16px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-}
-
-.menu:active,.btn:active{
-  transform:scale(.98);
-}
-
-.badge{
-  display:inline-block;
-  padding:7px 12px;
-  border-radius:30px;
-  background:#154c38;
-  color:#aaffcf;
-  font-size:12px;
-  font-weight:bold;
-}
-
-.testing{
-  color:var(--accent);
-  background:var(--panel2);
-  padding:11px;
-  text-align:center;
-  border-radius:12px;
-  font-size:12px;
-  margin:12px 0;
-}
-
-.screen{
-  display:none;
-}
-
-.screen.active{
-  display:block;
-}
-
-.hidden{
-  display:none!important;
-}
-
-.themegrid{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:12px;
-}
-
-.themebox{
-  padding:20px 10px;
-  border:2px solid transparent;
-  color:white;
-  font-weight:bold;
-  min-height:115px;
-  border-radius:16px;
-}
-
-.themebox.selected{
-  border-color:white;
-}
-
-.themebox span{
-  display:block;
-  font-size:28px;
-  margin-bottom:8px;
-}
-
-.navy{
-  background:linear-gradient(135deg,#071521,#205079);
-}
-
-.green{
-  background:linear-gradient(135deg,#041b13,#167345);
-}
-
-.purple{
-  background:linear-gradient(135deg,#1c0b39,#8036c7);
-}
-
-.ethiopia{
-  background:linear-gradient(
-    135deg,#126b35,#765e14,#8c2929
-  );
-}
-
-.cardgrid{
-  display:grid;
-  grid-template-columns:repeat(5,1fr);
-  gap:5px;
-  margin-top:15px;
-}
-
-.cell{
-  aspect-ratio:1;
-  display:grid;
-  place-items:center;
-  background:#f5f7ff;
-  color:#101c2c;
-  font-weight:900;
-  font-size:clamp(20px,6vw,35px);
-  border-radius:9px;
-}
-
-.cell.head{
-  color:white;
-  aspect-ratio:auto;
-  padding:12px 0;
-}
-
-.cell.free{
-  background:var(--accent);
-  color:#162233;
-}
-
-.numbergrid{
-  display:grid;
-  grid-template-columns:repeat(5,1fr);
-  gap:6px;
-  margin-top:14px;
-}
-
-.num{
-  background:var(--panel2);
-  color:var(--text);
-  border:1px solid var(--border);
-  padding:11px 2px;
-  border-radius:9px;
-  font-weight:700;
-}
-
-.num.chosen{
-  background:var(--accent);
-  color:#061721;
-}
-
-.entry{
-  background:var(--panel2);
-  padding:14px;
-  border:1px solid var(--border);
-  border-radius:14px;
-  margin-bottom:10px;
-  overflow-wrap:anywhere;
-}
-
-.entry strong{
-  display:block;
-  color:var(--accent);
-  margin-bottom:8px;
-}
-
-.entry small{
-  display:block;
-  margin-top:5px;
-  color:var(--muted);
-  line-height:1.5;
-}
-
-#message{
-  display:none;
-  padding:14px;
-  background:#562637;
-  color:#ffe4ed;
-  border:1px solid #aa526b;
-  border-radius:14px;
-  margin:12px 0;
-  overflow-wrap:anywhere;
-}
-
-#message.ok{
-  background:#154c38;
-  border-color:#358859;
-  color:#c5ffda;
-}
-
-#message.visible{
-  display:block;
-}
-
-.footer{
-  color:var(--muted);
-  text-align:center;
-  font-size:12px;
-  margin-top:25px;
-}
-
-@media(min-width:600px){
-  .stats{
-    grid-template-columns:repeat(4,1fr);
-  }
-
-  .numbergrid{
-    grid-template-columns:repeat(10,1fr);
-  }
-}
-
+  --bColor:#1764bf;
+  --iColor:#c22b47;
+  --nColor:#087844;
+  --gColor:#d97706;
+  --oColor:#7c3aed;
+}
+
+body[data-theme="green"]{--bg:#041b13;--panel:#0a2d21;--panel2:#124232;--accent:#ffd343;--border:#1c5943;}
+body[data-theme="purple"]{--bg:#100824;--panel:#1c103a;--panel2:#281852;--accent:#ffd343;--border:#3e267d;}
+body[data-theme="ethiopia"]{--bg:#0c140c;--panel:#142414;--panel2:#1e361e;--accent:#ffd343;--border:#2f542f;}
+
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;}
+body{background:var(--bg);color:var(--text);min-height:100vh;padding:12px;display:flex;justify-content:center;}
+main{width:100%;max-width:850px;}
+
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding:4px 0;}
+.brand{font-size:22px;font-weight:900;color:var(--accent);letter-spacing:1px;display:flex;align-items:center;gap:8px;}
+select,button,input{border-radius:12px;font-size:15px;}
+select{background:var(--panel);color:var(--text);border:1px solid var(--border);padding:8px 12px;}
+
+.screen{display:none;}
+.screen.active{display:block;}
+
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:18px;margin-bottom:14px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+
+.stat{background:var(--panel2);padding:14px;border-radius:14px;text-align:center;}
+.stat .val{font-size:26px;font-weight:900;color:var(--accent);margin-top:4px;}
+.stat .lbl{font-size:12px;color:var(--muted);}
+
+button{cursor:pointer;font-weight:bold;border:none;padding:14px;transition:.15s;}
+button:active{transform:scale(0.98);}
+.btnPrimary{background:var(--accent);color:#071521;width:100%;}
+.btnAction{background:var(--panel2);color:var(--text);border:1px solid var(--border);width:100%;text-align:left;display:flex;align-items:center;gap:10px;}
+.btnGreen{background:var(--primary);color:#041b13;}
+.btnRed{background:var(--danger);color:#fff;}
+.btnBack{background:transparent;color:var(--muted);border:1px solid var(--border);padding:8px 14px;display:inline-block;margin-bottom:12px;}
+
+input[type="text"],input[type="email"],input[type="password"],input[type="number"]{
+  width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border);padding:14px;margin-bottom:10px;
+}
+
+#message{background:#ff4d4d22;border:1px solid var(--danger);color:#ff9292;padding:12px;border-radius:12px;margin-bottom:12px;display:none;font-size:14px;}
+
+/* TV GAME SPECIFIC STYLES */
+.tvHeader{display:flex;justify-content:space-between;align-items:center;background:var(--panel2);padding:14px 18px;border-radius:16px;margin-bottom:12px;}
+.derashBox{background:linear-gradient(135deg,#d97706,#ffd343);color:#071521;padding:10px 18px;border-radius:14px;text-align:center;}
+.derashBox .amount{font-size:28px;font-weight:900;}
+.derashBox .label{font-size:11px;font-weight:900;letter-spacing:1px;text-transform:uppercase;}
+
+.callStage{display:flex;gap:12px;align-items:center;margin-bottom:12px;}
+.bigBall{width:110px;height:110px;border-radius:50%;background:#ffffff;color:#071521;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 25px rgba(255,211,67,0.4);border:4px solid var(--accent);flex-shrink:0;}
+.bigBall .ballLetter{font-size:22px;font-weight:900;}
+.bigBall .ballNum{font-size:42px;font-weight:900;line-height:1;}
+
+.recentCalls{display:flex;gap:6px;overflow-x:auto;padding:8px 0;flex-grow:1;}
+.miniBall{width:42px;height:42px;border-radius:50%;background:var(--panel2);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:15px;flex-shrink:0;}
+
+.masterBoard{display:grid;grid-template-columns:36px repeat(15,1fr);gap:3px;background:#030b12;padding:8px;border-radius:14px;overflow-x:auto;}
+.mHeader{font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;border-radius:4px;color:#fff;}
+.mB{background:var(--bColor);}
+.mI{background:var(--iColor);}
+.mN{background:var(--nColor);}
+.mG{background:var(--gColor);}
+.mO{background:var(--oColor);}
+
+.mCell{background:#0e1e2d;color:#4f6a85;font-size:13px;font-weight:bold;display:flex;align-items:center;justify-content:center;padding:7px 0;border-radius:4px;}
+.mCell.called{background:var(--accent);color:#071521;box-shadow:0 0 10px #ffd343;}
+
+.controls{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin-top:12px;}
+
+/* MODAL */
+.modalOverlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);display:none;align-items:center;justify-content:center;padding:16px;z-index:99;}
+.modalContent{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:22px;width:100%;max-width:440px;}
+
+.cardViewGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:12px 0;}
+.cvCell{background:#fff;color:#071521;font-weight:bold;text-align:center;padding:12px 0;border-radius:6px;font-size:18px;}
+.cvCell.cvHit{background:var(--accent);color:#071521;box-shadow:inset 0 0 0 3px #d97706;}
+.cvCell.cvWin{background:var(--primary);color:#041b13;animation:pulse 1s infinite alternate;}
+@keyframes pulse{from{transform:scale(1);}to{transform:scale(1.05);}}
 </style>
 </head>
-
 <body data-theme="navy">
+<main>
 
-<div class="flag"></div>
-
-<div class="app">
-
-<header class="top">
-
-<div class="brand">🎱 BEKA BINGO</div>
-
-<select id="language" aria-label="Language">
-  <option value="am">አማርኛ</option>
-  <option value="om">Afaan Oromoo</option>
-</select>
-
+<header>
+  <div class="brand"><span>🎱</span> BEKA BINGO</div>
+  <select id="langSelect">
+    <option value="am">አማርኛ</option>
+    <option value="om">Afaan Oromoo</option>
+  </select>
 </header>
 
-<div id="message" role="status"></div>
+<div id="message"></div>
 
-<!-- LOGIN -->
-
+<!-- 1. LOGIN SCREEN -->
 <section id="loginScreen" class="screen active">
-
-<div class="hero">
-
-<div class="logo">🎱</div>
-
-<h1>BEKA BINGO</h1>
-
-<h2>በቃ ቢንጎ</h2>
-
-<div class="muted">CLOUD VERSION 2.1</div>
-
-</div>
-
-<div class="panel">
-
-<h2 data-am="🔐 ወደ መለያዎ ይግቡ"
- data-om="🔐 Gara herrega keessanii seenaa">
-</h2>
-
-<form id="loginForm">
-
-<label for="email"
- data-am="ኢሜይል"
- data-om="Imeelii"></label>
-
-<input id="email" type="email"
- autocomplete="username"
- required>
-
-<label for="password"
- data-am="የይለፍ ቃል"
- data-om="Jecha darbii"></label>
-
-<input id="password"
- type="password"
- autocomplete="current-password"
- required>
-
-<button type="button"
- id="showPass"
- class="btn secondary"
- data-am="👁 የይለፍ ቃል አሳይ"
- data-om="👁 Jecha darbii agarsiisi">
-</button>
-
-<button type="submit"
- id="loginBtn"
- class="btn gold"
- data-am="🔐 ግባ"
- data-om="🔐 Seeni">
-</button>
-
-</form>
-
-</div>
-
-<div class="testing"
- data-am="የሙከራ ስሪት · የገንዘብ ግብይት የለም"
- data-om="Vershinii yaalii · Daddabarsi maallaqaa hin jiru">
-</div>
-
+  <div class="panel" style="text-align:center;margin-top:30px;">
+    <div style="font-size:55px;margin-bottom:10px;">🎱</div>
+    <h2 style="color:var(--accent);margin-bottom:4px;">BEKA BINGO</h2>
+    <p style="color:var(--muted);font-size:14px;margin-bottom:20px;">በቃ ቢንጎ · Cloud V2.1</p>
+    <form id="loginForm">
+      <input id="loginEmail" type="email" placeholder="ኢሜይል" required>
+      <input id="loginPassword" type="password" placeholder="የይለፍ ቃል" required>
+      <button type="submit" class="btnPrimary" style="margin-top:6px;">🔐 ግባ</button>
+    </form>
+    <p style="margin-top:16px;font-size:13px;"><a href="./reset.html" style="color:var(--accent);text-decoration:none;">የይለፍ ቃል ረሱ? (Reset)</a></p>
+  </div>
 </section>
 
-<!-- DASHBOARD -->
-
+<!-- 2. HOME SCREEN (OWNER DASHBOARD) -->
 <section id="homeScreen" class="screen">
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <span style="background:#10d58a22;color:var(--primary);padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold;">🟢 ክላውድ ገብቷል</span>
+        <h2 id="userRoleTitle" style="margin-top:8px;">👑 የባለቤት ዳሽቦርድ</h2>
+        <p id="userCodeLabel" style="color:var(--muted);font-size:13px;">USR-914503 · Owner</p>
+      </div>
+      <button id="logoutBtn" style="background:var(--panel2);color:var(--muted);padding:8px 12px;font-size:12px;">🚪 ውጣ</button>
+    </div>
+  </div>
 
-<div class="panel">
+  <!-- STATS -->
+  <div class="grid4" style="margin-bottom:14px;">
+    <div class="stat"><div class="lbl">👥 ወኪሎች</div><div id="stAgents" class="val">0</div></div>
+    <div class="stat"><div class="lbl">🟢 ንቁ</div><div id="stActive" class="val">0</div></div>
+    <div class="stat"><div class="lbl">🔴 የታገዱ</div><div id="stBlocked" class="val">0</div></div>
+    <div class="stat"><div class="lbl">🎱 ቀጥታ</div><div id="stLive" class="val">0</div></div>
+  </div>
 
-<span class="badge" id="connection"></span>
-
-<h2 id="roleTitle"></h2>
-
-<div id="userCode" class="muted"></div>
-
-<div class="testing"
- data-am="የክላውድ ሙከራ · የገንዘብ ግብይት የለም"
- data-om="Yaalii cloud · Daddabarsi maallaqaa hin jiru">
-</div>
-
-</div>
-
-<div class="stats" id="ownerStats">
-
-<div class="stat">
-<span data-am="👥 ወኪሎች"
- data-om="👥 Bakka bu'oota"></span>
-<strong id="agentCount">—</strong>
-</div>
-
-<div class="stat">
-<span data-am="🟢 ንቁ"
- data-om="🟢 Hojii irra"></span>
-<strong id="activeCount">—</strong>
-</div>
-
-<div class="stat">
-<span data-am="🔴 የታገዱ"
- data-om="🔴 Ugguraman"></span>
-<strong id="blockedCount">—</strong>
-</div>
-
-<div class="stat">
-<span data-am="🎱 ቀጥታ ጨዋታ"
- data-om="🎱 Tapha kallattii"></span>
-<strong id="liveCount">—</strong>
-</div>
-
-</div>
-
-<button class="menu" id="openCards">
-<span data-am="🎟️ 500 ካርቴላዎች"
- data-om="🎟️ Kaartellaawwan 500"></span>
-<span>›</span>
-</button>
-
-<button class="menu ownerOnly" id="openAgents">
-<span data-am="👥 ወኪሎችን አሳይ"
- data-om="👥 Bakka bu'oota ilaali"></span>
-<span>›</span>
-</button>
-
-<button class="menu" id="openHistory">
-<span data-am="📋 የሙከራ ጨዋታ ታሪክ"
- data-om="📋 Seenaa tapha yaalii"></span>
-<span>›</span>
-</button>
-
-<button class="menu ownerOnly" id="openRules">
-<span data-am="🏆 የጨዋታ ደንቦች"
- data-om="🏆 Seerota taphaa"></span>
-<span>›</span>
-</button>
-
-<button class="menu ownerOnly" id="openThemes">
-<span data-am="🎨 የመተግበሪያ ገጽታ"
- data-om="🎨 Bifa appii"></span>
-<span>›</span>
-</button>
-
-<button class="menu" id="refreshBtn">
-<span data-am="🔄 አድስ"
- data-om="🔄 Haaromsi"></span>
-<span>›</span>
-</button>
-
-<button class="menu" id="fullScreenBtn">
-<span data-am="⛶ ሙሉ ማያ"
- data-om="⛶ Iskiriinii guutuu"></span>
-<span>›</span>
-</button>
-
-<button class="btn danger" id="logoutBtn"
- data-am="🚪 ውጣ"
- data-om="🚪 Ba'i">
-</button>
-
+  <!-- ACTION BUTTONS -->
+  <div style="display:flex;flex-direction:column;gap:10px;">
+    <button id="btnOpenTvSetup" class="btnPrimary" style="padding:18px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px;">
+      📺 የቲቪ ቢንጎ ጀምር (Start TV Bingo)
+    </button>
+    <button id="btnOpenCards" class="btnAction">🎫 500 ካርቴላዎች ማሳያ</button>
+    <button id="btnOpenAgents" class="btnAction">👥 የወኪሎች ዝርዝር</button>
+    <button id="btnOpenHistory" class="btnAction">📋 የጨዋታዎች ታሪክ</button>
+    <button id="btnOpenRules" class="btnAction">⚙ የጨዋታ ህጎች</button>
+    <button id="btnOpenThemes" class="btnAction">🎨 ገጽታ ቀይር (Themes)</button>
+    <button id="btnRefresh" class="btnAction" style="justify-content:center;color:var(--accent);">🔄 ዳታውን አድስ</button>
+  </div>
 </section>
 
-<!-- THEMES -->
+<!-- 3. TV GAME SETUP SCREEN -->
+<section id="tvSetupScreen" class="screen">
+  <button class="btnBack" onclick="showScreen('homeScreen')">← ወደ ዳሽቦርድ ተመለስ</button>
+  <div class="panel">
+    <h2 style="color:var(--accent);margin-bottom:14px;">📺 አዲስ የቲቪ ቢንጎ ጨዋታ ማዘጋጀት</h2>
+    
+    <label style="font-size:13px;color:var(--muted);display:block;margin-bottom:6px;">1. የጨዋታ ሁነታ ምረጥ (Mode)</label>
+    <select id="tvGameMode" style="width:100%;margin-bottom:14px;padding:12px;">
+      <option value="normal">🎱 መደበኛ ቢንጎ (መስመሮችና ማዕዘናት)</option>
+      <option value="full_house">🏠 ሙሉ ካርቴላ ብቻ (Full House)</option>
+      <option value="multi_stage">🏆 ሁለት ደረጃ (ደረጃ 1 መደበኛ ➔ ደረጃ 2 ሙሉ)</option>
+    </select>
 
-<section id="themeScreen" class="screen">
+    <label style="font-size:13px;color:var(--muted);display:block;margin-bottom:6px;">2. የካርቴላ ዋጋ (ብር)</label>
+    <div class="grid4" style="margin-bottom:14px;">
+      <button type="button" class="btnAction priceBtn" data-price="10" style="justify-content:center;">10 ብር</button>
+      <button type="button" class="btnAction priceBtn" data-price="20" style="justify-content:center;border-color:var(--accent);">20 ብር</button>
+      <button type="button" class="btnAction priceBtn" data-price="50" style="justify-content:center;">50 ብር</button>
+      <button type="button" class="btnAction priceBtn" data-price="100" style="justify-content:center;">100 ብር</button>
+    </div>
 
-<button class="btn secondary back"
- data-am="← ተመለስ"
- data-om="← Deebi'i"></button>
+    <label style="font-size:13px;color:var(--muted);display:block;margin-bottom:6px;">3. የሚጫወቱ ካርቴላዎች ብዛት (ከ 001 ጀምሮ)</label>
+    <div class="grid4" style="margin-bottom:14px;">
+      <button type="button" class="btnAction countBtn" data-count="20" style="justify-content:center;">20 ካርድ</button>
+      <button type="button" class="btnAction countBtn" data-count="30" style="justify-content:center;">30 ካርድ</button>
+      <button type="button" class="btnAction countBtn" data-count="50" style="justify-content:center;border-color:var(--accent);">50 ካርድ</button>
+      <button type="button" class="btnAction countBtn" data-count="100" style="justify-content:center;">100 ካርድ</button>
+    </div>
 
-<div class="panel">
+    <!-- PREVIEW BOX -->
+    <div style="background:var(--panel2);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+        <span style="color:var(--muted);">ጠቅላላ ገቢ (Gross):</span>
+        <strong id="prevGross">1,000 ETB</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+        <span style="color:var(--muted);">የቤት ቅናሽ (20% Cut):</span>
+        <strong id="prevCut">200 ETB</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:18px;border-top:1px solid var(--border);padding-top:8px;">
+        <span style="color:var(--accent);">የአሸናፊ ደራሽ (Prize):</span>
+        <strong id="prevPrize" style="color:var(--primary);">800 ETB</strong>
+      </div>
+    </div>
 
-<h2 data-am="🎨 ገጽታ ይምረጡ"
- data-om="🎨 Bifa filadhu"></h2>
-
-<div class="themegrid">
-
-<button class="themebox navy"
- data-choice="navy">
-<span>🔵</span>
-Royal Navy
-</button>
-
-<button class="themebox green"
- data-choice="green">
-<span>🟢</span>
-Royal Green
-</button>
-
-<button class="themebox purple"
- data-choice="purple">
-<span>🟣</span>
-Neon Premium
-</button>
-
-<button class="themebox ethiopia"
- data-choice="ethiopia">
-<span>🇪🇹</span>
-Ethiopian Pride
-</button>
-
-</div>
-
-<p class="muted"
- data-am="የገጽታ ምርጫዎ በዚህ መሣሪያ ይቀመጣል።"
- data-om="Filannoon bifa keessanii meeshaa kana irratti kuufama.">
-</p>
-
-</div>
-
+    <button id="btnLockAndStart" class="btnPrimary" style="padding:16px;font-size:16px;">
+      🔒 በክላውድ ቆልፍና ቲቪውን ክፈት (Lock & Play)
+    </button>
+  </div>
 </section>
 
-<!-- CARTELAS -->
+<!-- 4. LIVE TV MASTER BOARD SCREEN -->
+<section id="tvLiveScreen" class="screen">
+  <!-- PUBLIC TV BANNER -->
+  <div class="tvHeader">
+    <div>
+      <div style="font-size:12px;color:var(--muted);">የቲቪ ጨዋታ ሁነታ</div>
+      <strong id="tvLiveModeText" style="font-size:16px;color:var(--accent);">መደበኛ ቢንጎ</strong>
+      <div id="tvStageBadge" style="font-size:11px;background:var(--panel);padding:2px 8px;border-radius:10px;display:inline-block;margin-top:4px;">ደረጃ 1</div>
+    </div>
+    <div class="derashBox">
+      <div class="label">ደራሽ ፕራይዝ</div>
+      <div class="amount" id="tvLivePrize">800 ETB</div>
+    </div>
+  </div>
 
+  <!-- CALL STAGE: BIG BALL + RECENT BALLS -->
+  <div class="callStage">
+    <div class="bigBall" id="tvBigBall">
+      <div class="ballLetter" id="tvBigLetter">-</div>
+      <div class="ballNum" id="tvBigNum">00</div>
+    </div>
+    <div style="flex-grow:1;overflow:hidden;">
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px;">
+        <span>የቅርብ ጥሪዎች</span>
+        <span id="tvBallCount">0 / 75</span>
+      </div>
+      <div class="recentCalls" id="tvRecentTray">
+        <div class="miniBall">-</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MASTER BOARD 1-75 -->
+  <div class="masterBoard" id="tvMasterBoard">
+    <!-- Row B -->
+    <div class="mHeader mB">B</div>
+    <div class="mCell" id="mb-1">1</div><div class="mCell" id="mb-2">2</div><div class="mCell" id="mb-3">3</div><div class="mCell" id="mb-4">4</div><div class="mCell" id="mb-5">5</div><div class="mCell" id="mb-6">6</div><div class="mCell" id="mb-7">7</div><div class="mCell" id="mb-8">8</div><div class="mCell" id="mb-9">9</div><div class="mCell" id="mb-10">10</div><div class="mCell" id="mb-11">11</div><div class="mCell" id="mb-12">12</div><div class="mCell" id="mb-13">13</div><div class="mCell" id="mb-14">14</div><div class="mCell" id="mb-15">15</div>
+    <!-- Row I -->
+    <div class="mHeader mI">I</div>
+    <div class="mCell" id="mb-16">16</div><div class="mCell" id="mb-17">17</div><div class="mCell" id="mb-18">18</div><div class="mCell" id="mb-19">19</div><div class="mCell" id="mb-20">20</div><div class="mCell" id="mb-21">21</div><div class="mCell" id="mb-22">22</div><div class="mCell" id="mb-23">23</div><div class="mCell" id="mb-24">24</div><div class="mCell" id="mb-25">25</div><div class="mCell" id="mb-26">26</div><div class="mCell" id="mb-27">27</div><div class="mCell" id="mb-28">28</div><div class="mCell" id="mb-29">29</div><div class="mCell" id="mb-30">30</div>
+    <!-- Row N -->
+    <div class="mHeader mN">N</div>
+    <div class="mCell" id="mb-31">31</div><div class="mCell" id="mb-32">32</div><div class="mCell" id="mb-33">33</div><div class="mCell" id="mb-34">34</div><div class="mCell" id="mb-35">35</div><div class="mCell" id="mb-36">36</div><div class="mCell" id="mb-37">37</div><div class="mCell" id="mb-38">38</div><div class="mCell" id="mb-39">39</div><div class="mCell" id="mb-40">40</div><div class="mCell" id="mb-41">41</div><div class="mCell" id="mb-42">42</div><div class="mCell" id="mb-43">43</div><div class="mCell" id="mb-44">44</div><div class="mCell" id="mb-45">45</div>
+    <!-- Row G -->
+    <div class="mHeader mG">G</div>
+    <div class="mCell" id="mb-46">46</div><div class="mCell" id="mb-47">47</div><div class="mCell" id="mb-48">48</div><div class="mCell" id="mb-49">49</div><div class="mCell" id="mb-50">50</div><div class="mCell" id="mb-51">51</div><div class="mCell" id="mb-52">52</div><div class="mCell" id="mb-53">53</div><div class="mCell" id="mb-54">54</div><div class="mCell" id="mb-55">55</div><div class="mCell" id="mb-56">56</div><div class="mCell" id="mb-57">57</div><div class="mCell" id="mb-58">58</div><div class="mCell" id="mb-59">59</div><div class="mCell" id="mb-60">60</div>
+    <!-- Row O -->
+    <div class="mHeader mO">O</div>
+    <div class="mCell" id="mb-61">61</div><div class="mCell" id="mb-62">62</div><div class="mCell" id="mb-63">63</div><div class="mCell" id="mb-64">64</div><div class="mCell" id="mb-65">65</div><div class="mCell" id="mb-66">66</div><div class="mCell" id="mb-67">67</div><div class="mCell" id="mb-68">68</div><div class="mCell" id="mb-69">69</div><div class="mCell" id="mb-70">70</div><div class="mCell" id="mb-71">71</div><div class="mCell" id="mb-72">72</div><div class="mCell" id="mb-73">73</div><div class="mCell" id="mb-74">74</div><div class="mCell" id="mb-75">75</div>
+  </div>
+
+  <!-- OPERATOR CONTROLS -->
+  <div class="controls">
+    <button id="tvPlayPauseBtn" class="btnGreen">▶ ጀምር (Start)</button>
+    <button id="tvNextBtn" class="btnAction" style="justify-content:center;">⏭ ቀጣይ</button>
+    <button id="tvVerifyOpenBtn" class="btnPrimary" style="background:#ffd343;color:#071521;">🚨 ቢንጎ!</button>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:8px;">
+    <button id="tvVoiceToggle" class="btnAction" style="flex:1;justify-content:center;font-size:13px;">🔊 ድምጽ: በርቷል</button>
+    <button id="tvEndGameBtn" class="btnAction" style="flex:1;justify-content:center;font-size:13px;color:var(--danger);">🛑 ጨዋታ ጨርስ</button>
+  </div>
+</section>
+
+<!-- 5. VERIFICATION MODAL -->
+<div id="verifyModal" class="modalOverlay">
+  <div class="modalContent">
+    <h3 style="color:var(--accent);margin-bottom:8px;">🔍 ቢንጎ ማረጋገጫ (Verify Claim)</h3>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">የተጫዋቹን የካርቴላ ቁጥር (1-500) ያስገቡ:</p>
+    <div style="display:flex;gap:8px;margin-bottom:12px;">
+      <input id="claimCardNum" type="number" min="1" max="500" placeholder="ለምሳሌ: 45" style="margin-bottom:0;">
+      <button id="btnDoVerify" class="btnPrimary" style="width:auto;padding:0 20px;">አረጋግጥ</button>
+    </div>
+    <div id="claimResultBox" style="display:none;padding:12px;border-radius:12px;margin-bottom:12px;font-size:14px;text-align:center;"></div>
+    <div id="claimCardDisplay" class="cardViewGrid"></div>
+    <button class="btnAction" style="justify-content:center;margin-top:10px;" onclick="closeModal()">ዝጋ (Close)</button>
+  </div>
+</div>
+
+<!-- 6. 500 CARTELAS VIEWER -->
 <section id="cardScreen" class="screen">
-
-<button class="btn secondary back"
- data-am="← ተመለስ"
- data-om="← Deebi'i"></button>
-
-<div class="panel">
-
-<h2 id="cardTitle">CARTELA 001</h2>
-
-<form id="cardForm">
-
-<label for="cardNumber"
- data-am="የካርቴላ ቁጥር (1–500)"
- data-om="Lakkoofsa kaartellaa (1–500)">
-</label>
-
-<div class="row">
-
-<input id="cardNumber"
- type="number"
- min="1"
- max="500"
- step="1"
- value="1"
- required>
-
-<button class="btn gold" type="submit">
-🔍
-</button>
-
-</div>
-
-</form>
-
-<div id="cardGrid" class="cardgrid"></div>
-
-<div class="row">
-
-<button class="btn secondary" id="previousCard">
-◀
-</button>
-
-<button class="btn secondary" id="nextCard">
-▶
-</button>
-
-</div>
-
-<div class="row">
-
-<button class="btn secondary" id="previousPage">
-◀
-</button>
-
-<strong id="pageTitle">001–100</strong>
-
-<button class="btn secondary" id="nextPage">
-▶
-</button>
-
-</div>
-
-<div id="numberGrid" class="numbergrid"></div>
-
-</div>
-
+  <button class="btnBack" onclick="showScreen('homeScreen')">← ተመለስ</button>
+  <div class="panel">
+    <h3 id="cvTitle" style="color:var(--accent);margin-bottom:10px;">🎫 CARTELA 001</h3>
+    <div style="display:flex;gap:8px;margin-bottom:12px;">
+      <input id="cartelaNumInput" type="number" min="1" max="500" value="1" style="margin-bottom:0;">
+      <button id="btnLoadSingleCard" class="btnPrimary" style="width:auto;padding:0 18px;">እይ</button>
+    </div>
+    <div id="singleCardGrid" class="cardViewGrid"></div>
+  </div>
 </section>
 
-<!-- AGENTS -->
-
-<section id="agentScreen" class="screen">
-
-<button class="btn secondary back"
- data-am="← ተመለስ"
- data-om="← Deebi'i"></button>
-
-<div class="panel">
-
-<h2 data-am="👥 ወኪሎች"
- data-om="👥 Bakka bu'oota"></h2>
-
-<div id="agentList"></div>
-
-</div>
-
+<!-- 7. THEMES SCREEN -->
+<section id="themeScreen" class="screen">
+  <button class="btnBack" onclick="showScreen('homeScreen')">← ተመለስ</button>
+  <div class="panel">
+    <h3 style="color:var(--accent);margin-bottom:14px;">🎨 ገጽታ ይምረጡ (Select Theme)</h3>
+    <div class="grid2">
+      <button class="btnAction" onclick="setTheme('navy')">🔵 Royal Navy</button>
+      <button class="btnAction" onclick="setTheme('green')">🟢 Royal Green</button>
+      <button class="btnAction" onclick="setTheme('purple')">🟣 Neon Purple</button>
+      <button class="btnAction" onclick="setTheme('ethiopia')">🇪🇹 Ethiopian Pride</button>
+    </div>
+  </div>
 </section>
 
-<!-- HISTORY -->
-
-<section id="historyScreen" class="screen">
-
-<button class="btn secondary back"
- data-am="← ተመለስ"
- data-om="← Deebi'i"></button>
-
-<div class="panel">
-
-<h2 data-am="📋 የሙከራ ጨዋታዎች"
- data-om="📋 Taphoota yaalii"></h2>
-
-<div id="gameList"></div>
-
-</div>
-
+<!-- 8. PLACEHOLDER LIST SCREENS (AGENTS, HISTORY, RULES) -->
+<section id="listScreen" class="screen">
+  <button class="btnBack" onclick="showScreen('homeScreen')">← ተመለስ</button>
+  <div class="panel">
+    <h3 id="listScreenTitle" style="color:var(--accent);margin-bottom:12px;">ዝርዝር</h3>
+    <div id="listScreenContent" style="color:var(--muted);font-size:14px;">መረጃው በመጫን ላይ...</div>
+  </div>
 </section>
 
-<!-- RULES -->
-
-<section id="ruleScreen" class="screen">
-
-<button class="btn secondary back"
- data-am="← ተመለስ"
- data-om="← Deebi'i"></button>
-
-<div class="panel">
-
-<h2 data-am="🏆 የጨዋታ ደንቦች"
- data-om="🏆 Seerota taphaa"></h2>
-
-<div id="ruleList"></div>
-
-</div>
-
-</section>
-
-<div class="footer">
-BEKA BINGO · V2.1<br>
-Cloud Development Edition
-</div>
-
-</div>
+</main>
 
 <script>
-
-"use strict";
-
-// ====================================
-// SUPABASE PUBLIC CONNECTION
-// ====================================
-
-const SUPABASE_URL =
-"https://ekgfyeffushthcsmgkzo.supabase.co";
-
-const SUPABASE_KEY =
-"sb_publishable_Cw0l3RsityCjI3fUj_N2Fg_MCrkx32T";
-
-// ====================================
+/* SUPABASE CONFIG */
+const SUPABASE_URL = "https://ekgfyeffushthcsmgkzo.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Cw0l3RsityCjI3fUj_N2Fg_MCrkx32T";
 
 const $ = id => document.getElementById(id);
-
 let cloud = null;
-let profile = null;
-let language = "am";
-let theme = "navy";
-let cardNumber = 1;
-let cardPage = 0;
-let requestNumber = 0;
-let sessionVersion = 0;
-
-const telegram = window.Telegram?.WebApp;
-
-try{
-  telegram?.ready();
-  telegram?.expand();
-}catch(e){}
-
-function tr(am,om){
-  return language === "om" ? om : am;
-}
-
-function readPreference(key,fallback){
-  try{
-    return localStorage.getItem(key) || fallback;
-  }catch(e){
-    return fallback;
-  }
-}
-
-function savePreference(key,value){
-  try{
-    localStorage.setItem(key,value);
-  }catch(e){}
-}
-
-function showMessage(text,ok=false){
-  $("message").textContent = text;
-  $("message").className =
-    "visible" + (ok ? " ok" : "");
-
-  $("message").scrollIntoView({
-    behavior:"smooth",
-    block:"nearest"
-  });
-}
-
-function clearMessage(){
-  $("message").className = "";
-  $("message").textContent = "";
-}
-
-function screen(id){
-
-  if(id !== "loginScreen" && !profile){
-    return;
-  }
-
-  clearMessage();
-
-  document.querySelectorAll(".screen")
-    .forEach(el=>{
-      el.classList.toggle("active",el.id===id);
-    });
-
-  window.scrollTo(0,0);
-}
-
-function applyLanguage(){
-
-  document.documentElement.lang = language;
-
-  $("language").value = language;
-
-  document.querySelectorAll("[data-am]")
-    .forEach(el=>{
-      el.textContent = el.dataset[language];
-    });
-
-  updatePasswordLabel();
-
-  if(profile){
-    paintIdentity();
-  }
-}
-
-function updatePasswordLabel(){
-
-  const hidden = $("password").type === "password";
-
-  $("showPass").textContent = hidden
-    ? tr(
-        "👁 የይለፍ ቃል አሳይ",
-        "👁 Jecha darbii agarsiisi"
-      )
-    : tr(
-        "🙈 የይለፍ ቃል ደብቅ",
-        "🙈 Jecha darbii dhoksi"
-      );
-}
-
-function applyTheme(value){
-
-  const supported = [
-    "navy","green","purple","ethiopia"
-  ];
-
-  theme = supported.includes(value)
-    ? value : "navy";
-
-  document.body.dataset.theme = theme;
-
-  document.querySelectorAll(".themebox")
-    .forEach(el=>{
-      el.classList.toggle(
-        "selected",
-        el.dataset.choice === theme
-      );
-    });
-}
-
-function createCloud(){
-
-  if(!window.supabase){
-    throw new Error(
-      "Supabase library unavailable. Check internet."
-    );
-  }
-
-  if(
-    !SUPABASE_KEY ||
-    SUPABASE_KEY.includes("PASTE_")
-  ){
-    throw new Error(
-      "Add your Supabase public key before login."
-    );
-  }
-
-  if(SUPABASE_KEY.startsWith("sb_secret_")){
-    throw new Error(
-      "Secret keys must never be used here."
-    );
-  }
-
-  if(SUPABASE_KEY.startsWith("eyJ")){
-    try{
-
-      let part = SUPABASE_KEY.split(".")[1]
-        .replace(/-/g,"+")
-        .replace(/_/g,"/");
-
-      const info = JSON.parse(
-        atob(part.padEnd(
-          Math.ceil(part.length/4)*4,"="
-        ))
-      );
-
-      if(info.role !== "anon"){
-        throw new Error();
-      }
-
-    }catch(e){
-      throw new Error(
-        "Use only your public anon key."
-      );
-    }
-  }else if(
-    !SUPABASE_KEY.startsWith("sb_publishable_")
-  ){
-    throw new Error(
-      "Use a Supabase publishable or anon key."
-    );
-  }
-
-  return window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY,
-    {
-      auth:{
-        persistSession:false,
-        autoRefreshToken:true,
-        detectSessionInUrl:false
-      }
-    }
-  );
-}
-
-async function login(event){
-
-  event.preventDefault();
-  clearMessage();
-
-  $("loginBtn").disabled = true;
-
-  try{
-
-    cloud = createCloud();
-
-    const email = $("email").value.trim();
-    const password = $("password").value;
-
-    const {data,error} =
-      await cloud.auth.signInWithPassword({
-        email,password
-      });
-
-    $("password").value = "";
-
-    if(error){
-      throw error;
-    }
-
-    const result = await cloud
-      .from("profiles")
-      .select(
-        "id,user_code,role,full_name,is_active"
-      )
-      .eq("id",data.user.id)
-      .single();
-
-    if(result.error){
-      throw result.error;
-    }
-
-    if(!result.data.is_active){
-      throw new Error(
-        tr(
-          "ይህ መለያ ታግዷል።",
-          "Herregni kun uggurameera."
-        )
-      );
-    }
-
-    profile = result.data;
-    sessionVersion++;
-
-    paintIdentity();
-
-    screen("homeScreen");
-
-    await refreshStats();
-
-  }catch(error){
-
-    if(!profile && cloud){
-      try{
-        await cloud.auth.signOut({
-          scope:"local"
-        });
-      }catch(e){}
-
-      cloud = null;
-    }
-
-    showMessage(
-      error.message || "Login failed"
-    );
-
-  }finally{
-
-    $("password").value = "";
-    $("loginBtn").disabled = false;
-
-  }
-}
-
-function paintIdentity(){
-
-  if(!profile) return;
-
-  const titles = {
-
-    owner:tr(
-      "👑 የባለቤት ዳሽቦርድ",
-      "👑 Gabatee abbaa qabeenyaa"
-    ),
-
-    agent:tr(
-      "🏪 የወኪል ዳሽቦርድ",
-      "🏪 Gabatee bakka bu'aa"
-    ),
-
-    player:tr(
-      "🎱 የተጫዋች መለያ",
-      "🎱 Herrega taphataa"
-    )
-  };
-
-  $("roleTitle").textContent =
-    titles[profile.role] || profile.role;
-
-  $("userCode").textContent =
-    profile.user_code +
-    (profile.full_name
-      ? " · " + profile.full_name
-      : "");
-
-  $("connection").textContent =
-    tr(
-      "🟢 ክላውድ ገብቷል",
-      "🟢 Cloud keessa seename"
-    );
-
-  const owner = profile.role === "owner";
-
-  $("ownerStats").classList.toggle(
-    "hidden",!owner
-  );
-
-  document.querySelectorAll(".ownerOnly")
-    .forEach(el=>{
-      el.classList.toggle("hidden",!owner);
-    });
-}
-
-async function refreshStats(){
-
-  if(!profile || !cloud) return;
-
-  const version = sessionVersion;
-
-  try{
-
-    const current = await cloud
-      .from("profiles")
-      .select(
-        "id,user_code,role,full_name,is_active"
-      )
-      .eq("id",profile.id)
-      .single();
-
-    if(version !== sessionVersion) return;
-
-    if(current.error){
-      throw current.error;
-    }
-
-    if(!current.data.is_active){
-      await logout();
-      return;
-    }
-
-    profile = current.data;
-    paintIdentity();
-
-    if(profile.role !== "owner") return;
-
-    const results = await Promise.all([
-
-      cloud.from("agents")
-        .select("id",{
-          count:"exact",head:true
-        }),
-
-      cloud.from("agents")
-        .select("id",{
-          count:"exact",head:true
-        })
-        .eq("status","active"),
-
-      cloud.from("agents")
-        .select("id",{
-          count:"exact",head:true
-        })
-        .eq("status","suspended"),
-
-      cloud.from("tv_test_games")
-        .select("id",{
-          count:"exact",head:true
-        })
-        .eq("status","live")
-
-    ]);
-
-    if(version !== sessionVersion) return;
-
-    for(const result of results){
-      if(result.error) throw result.error;
-    }
-
-    $("agentCount").textContent =
-      results[0].count;
-
-    $("activeCount").textContent =
-      results[1].count;
-
-    $("blockedCount").textContent =
-      results[2].count;
-
-    $("liveCount").textContent =
-      results[3].count;
-
-  }catch(error){
-
-    if(version !== sessionVersion) return;
-
-    $("connection").textContent =
-      "⚠ " + tr(
-        "ማደስ አልተሳካም",
-        "Haaromsuun hin milkoofne"
-      ) ;
-
-    showMessage(error.message);
-  }
-}
-
-/* BEKA BINGO V2.1 REPAIR */
-
-(function(){
-
-const el = id => document.getElementById(id);
-
-function bind(id,fn){
-  const button = el(id);
-  if(button) button.onclick = fn;
-}
-
-function go(id){
-  document.querySelectorAll(".screen").forEach(s=>{
-    s.classList.remove("active");
-  });
-
-  const target = el(id);
-  if(target) target.classList.add("active");
-
-  window.scrollTo(0,0);
-}
-
-function notify(text){
-  const box = el("message");
-
-  if(box){
-    box.textContent = text;
-    box.hidden = false;
-    box.style.display = "block";
-  }else{
-    alert(text);
-  }
-}
-
-function translate(am,om){
-  return language === "om" ? om : am;
-}
-
-function setText(id,text){
-  if(el(id)) el(id).textContent = text;
-}
-
-/* LANGUAGE */
-
-function repairLanguage(){
-
-  document.documentElement.lang = language;
-
-  document.querySelectorAll(
-    "[data-am][data-om]"
-  ).forEach(node=>{
-
-    const text = node.getAttribute(
-      "data-" + language
-    );
-
-    if(node.tagName === "INPUT"){
-      node.placeholder = text;
-    }else{
-      node.textContent = text;
-    }
-
-  });
-
-  if(el("email")){
-    el("email").placeholder = translate(
-      "ኢሜይል",
-      "Imeelii"
-    );
-  }
-
-  if(el("password")){
-    el("password").placeholder = translate(
-      "የይለፍ ቃል",
-      "Jecha icciitii"
-    );
-  }
-
-  setText("loginBtn",translate(
-    "🔐 ግባ",
-    "🔐 Seeni"
-  ));
-
-  setText("showPass",translate(
-    "👁 የይለፍ ቃል አሳይ",
-    "👁 Jecha icciitii agarsiisi"
-  ));
-
-  setText("openCards",translate(
-    "🎫 500 ካርቴላዎች",
-    "🎫 Karteelaa 500"
-  ));
-
-  setText("openAgents",translate(
-    "👥 ወኪሎች",
-    "👥 Bakka bu'oota"
-  ));
-
-  setText("openHistory",translate(
-    "📋 የጨዋታ ታሪክ",
-    "📋 Seenaa taphaa"
-  ));
-
-  setText("openRules",translate(
-    "⚙ የጨዋታ ህጎች",
-    "⚙ Seera taphaa"
-  ));
-
-  setText("openThemes",translate(
-    "🎨 ገጽታ",
-    "🎨 Bifa"
-  ));
-
-  setText("refreshBtn",translate(
-    "🔄 አድስ",
-    "🔄 Haaromsi"
-  ));
-
-  setText("logoutBtn",translate(
-    "🚪 ውጣ",
-    "🚪 Ba'i"
-  ));
-
-  setText("fullScreenBtn",translate(
-    "⛶ ሙሉ ማያ",
-    "⛶ Iskiriinii guutuu"
-  ));
-
-  document.querySelectorAll(".back").forEach(b=>{
-    b.textContent = translate(
-      "← ተመለስ",
-      "← Deebi'i"
-    );
-  });
-
-  if(profile && typeof paintIdentity === "function"){
-    paintIdentity();
-  }
-
-}
-
-/* CARTELA DISPLAY */
-
-let currentCard = 1;
-let currentPage = 0;
-let cardRequest = 0;
-
-function formatNumber(n){
-  return String(n).padStart(3,"0");
-}
-
-async function displayCard(n){
-
-  n = Number(n);
-
-  if(!Number.isInteger(n) || n<1 || n>500){
-    notify(translate(
-      "ከ 1 እስከ 500 ያስገቡ",
-      "1 hanga 500 galchi"
-    ));
-    return;
-  }
-
-  if(!cloud || !profile) return;
-
-  const request = ++cardRequest;
-  const version = sessionVersion;
-
-  currentCard = n;
-  currentPage = Math.floor((n-1)/100);
-
-  setText("cardTitle",
-    "🎫 CARTELA " + formatNumber(n)
-  );
-
-  if(el("cardNumber")){
-    el("cardNumber").value = formatNumber(n);
-  }
-
-  const grid = el("cardGrid");
-  if(!grid) return;
-
-  grid.replaceChildren();
-
-  const loading = document.createElement("div");
-  loading.textContent = "⏳";
-  grid.appendChild(loading);
-
-  renderCardButtons();
-
-  try{
-
-    const {data,error} = await cloud.rpc(
-      "beka_cartela",
-      {p_number:n}
-    );
-
-    if(request !== cardRequest ||
-       version !== sessionVersion ||
-       !profile) return;
-
-    if(error) throw error;
-
-    if(!Array.isArray(data) || data.length !== 25){
-      throw new Error("Invalid cartela data");
-    }
-
-    grid.replaceChildren();
-
-    grid.style.display = "grid";
-    grid.style.gridTemplateColumns = "repeat(5,1fr)";
-    grid.style.gap = "5px";
-
-    const letters = ["B","I","N","G","O"];
-
-    const colors = [
-      "#1764bf",
-      "#c22b47",
-      "#087844",
-      "#9b6600",
-      "#743bbb"
-    ];
-
-    letters.forEach((letter,i)=>{
-
-      const head = document.createElement("div");
-
-      head.textContent = letter;
-      head.style.background = colors[i];
-      head.style.color = "white";
-      head.style.padding = "12px 0";
-      head.style.textAlign = "center";
-      head.style.fontSize = "24px";
-      head.style.fontWeight = "bold";
-      head.style.borderRadius = "8px";
-
-      grid.appendChild(head);
-
-    });
-
-    data.forEach(value=>{
-
-      const cell = document.createElement("div");
-
-      cell.textContent = value === 0 ? "★" : value;
-
-      cell.style.background =
-        value === 0 ? "#ffd343" : "#ffffff";
-
-      cell.style.color = "#071521";
-      cell.style.padding = "15px 0";
-      cell.style.textAlign = "center";
-      cell.style.fontWeight = "bold";
-      cell.style.fontSize = "21px";
-      cell.style.borderRadius = "8px";
-
-      grid.appendChild(cell);
-
-    });
-
-  }catch(error){
-
-    if(request !== cardRequest ||
-       version !== sessionVersion) return;
-
-    grid.replaceChildren();
-    notify(error.message);
-
-  }
-
-}
-
-/* 500 CARTELA SELECTOR */
-
-function renderCardButtons(){
-
-  const grid = el("numberGrid");
-
-  if(!grid) return;
-
-  grid.replaceChildren();
-
-  grid.style.display = "grid";
-  grid.style.gridTemplateColumns = "repeat(5,1fr)";
-  grid.style.gap = "5px";
-
-  const first = currentPage*100+1;
-  const last = Math.min(first+99,500);
-
-  setText("pageTitle",
-    formatNumber(first)+" - "+formatNumber(last)
-  );
-
-  for(let n=first;n<=last;n++){
-
-    const button = document.createElement("button");
-
-    button.type = "button";
-    button.textContent = formatNumber(n);
-
-    button.style.padding = "10px 2px";
-    button.style.fontSize = "14px";
-    button.style.borderRadius = "8px";
-
-    if(n === currentCard){
-      button.style.background = "#ffd343";
-      button.style.color = "#071521";
-    }
-
-    button.onclick = ()=>displayCard(n);
-
-    grid.appendChild(button);
-
-  }
-
-}
-
-/* LIST DISPLAY */
-
-function addEntry(container,title,details){
-
-  const box = document.createElement("div");
-
-  box.style.background = "var(--panel2)";
-  box.style.padding = "15px";
-  box.style.marginBottom = "10px";
-  box.style.borderRadius = "14px";
-
-  const heading = document.createElement("strong");
-
-  heading.textContent = title;
-  heading.style.color = "var(--accent)";
-
-  const info = document.createElement("div");
-
-  info.textContent = details;
-  info.style.marginTop = "8px";
-  info.style.whiteSpace = "pre-line";
-
-  box.append(heading,info);
-  container.appendChild(box);
-
-}
-
-/* AGENT LIST */
-
-async function displayAgents(){
-
-  if(!profile || profile.role !== "owner") return;
-
-  go("agentScreen");
-
-  const list = el("agentList");
-  if(!list) return;
-
-  list.textContent = "⏳ Loading...";
-
-  const version = sessionVersion;
-
-  try{
-
-    const {data,error} = await cloud
-      .from("agents")
-      .select("agent_code,shop_name,status,billing_mode")
-      .order("created_at",{ascending:false})
-      .limit(100);
-
-    if(version !== sessionVersion) return;
-
-    if(error) throw error;
-
-    list.replaceChildren();
-
-    if(!data.length){
-
-      list.textContent = translate(
-        "እስካሁን ወኪል የለም",
-        "Ammaaf bakka bu'aan hin jiru"
-      );
-
-      return;
-    }
-
-    data.forEach(a=>{
-
-      addEntry(
-        list,
-        "🏪 "+a.shop_name,
-        a.agent_code+
-        "\nStatus: "+a.status+
-        "\nBilling: "+a.billing_mode
-      );
-
-    });
-
-  }catch(error){
-
-    if(version === sessionVersion){
-      list.textContent = error.message;
-    }
-
-  }
-
-}
-
-/* GAME HISTORY */
-
-async function displayHistory(){
-
-  if(!profile) return;
-
-  go("historyScreen");
-
-  const list = el("gameList");
-
-  if(!list) return;
-
-  list.textContent = "⏳ Loading...";
-
-  const version = sessionVersion;
-
-  try{
-
-    const {data,error} = await cloud
-      .from("tv_test_games")
-      .select(
-        "id,game_mode,status,current_stage,cartelas,drawn_numbers,created_at"
-      )
-      .order("created_at",{ascending:false})
-      .limit(50);
-
-    if(version !== sessionVersion) return;
-
-    if(error) throw error;
-
-    list.replaceChildren();
-
-    if(!data.length){
-
-      list.textContent = translate(
-        "የጨዋታ ታሪክ የለም",
-        "Seenaan taphaa hin jiru"
-      );
-
-      return;
-    }
-
-    data.forEach(g=>{
-
-      addEntry(
-        list,
-        "🎱 "+g.game_mode.toUpperCase(),
-        "ID: "+g.id.slice(0,8)+
-        "\nStatus: "+g.status+
-        "\nStage: "+g.current_stage+
-        "\nCartelas: "+g.cartelas.length+
-        "\nCalls: "+g.drawn_numbers.length+
-        "\n"+new Date(g.created_at).toLocaleString()
-      );
-
-    });
-
-  }catch(error){
-
-    if(version === sessionVersion){
-      list.textContent = error.message;
-    }
-
-  }
-
-}
-
-/* GAME RULES */
-
-async function displayRules(){
-
-  if(!profile || profile.role !== "owner") return;
-
-  go("ruleScreen");
-
-  const list = el("ruleList");
-
-  if(!list) return;
-
-  list.textContent = "⏳ Loading...";
-
-  const version = sessionVersion;
-
-  try{
-
-    const {data,error} = await cloud
-      .from("tv_test_rules")
-      .select("*")
-      .eq("id",1)
-      .single();
-
-    if(version !== sessionVersion) return;
-
-    if(error) throw error;
-
-    list.replaceChildren();
-
-    const yes = value=>value ? "✅ ON" : "❌ OFF";
-
-    const rules = [
-
-      ["🎱 Normal Bingo",
-        yes(data.normal_mode_enabled)],
-
-      ["🏠 Full House",
-        yes(data.full_house_mode_enabled)],
-
-      ["🏆 Multi-stage",
-        yes(data.multi_stage_mode_enabled)],
-
-      ["Default mode",
-        data.default_game_mode],
-
-      ["Horizontal",
-        yes(data.horizontal_enabled)],
-
-      ["Vertical",
-        yes(data.vertical_enabled)],
-
-      ["Diagonal",
-        yes(data.diagonal_enabled)],
-
-      ["Four corners",
-        yes(data.corners_enabled)],
-
-      ["Full House pattern",
-        yes(data.full_house_enabled)],
-
-      ["Winner rule",
-        data.winner_mode],
-
-      ["Claim waiting time",
-        data.claim_seconds+" seconds"],
-
-      ["Repeat winner",
-        yes(data.allow_repeat_test_winner)],
-
-      ["🔊 Winner announcement",
-        yes(data.winner_voice)],
-
-      ["💰 Prize announcement",
-        yes(data.prize_voice)],
-
-      ["🎵 Victory music",
-        yes(data.victory_music)],
-
-      ["🎉 Confetti",
-        yes(data.confetti_enabled)]
-
-    ];
-
-    rules.forEach(r=>{
-      addEntry(list,r[0],r[1]);
-    });
-
-  }catch(error){
-
-    if(version === sessionVersion){
-      list.textContent = error.message;
-    }
-
-  }
-
-}
-
-/* LOGOUT */
-
-async function repairLogout(){
-
-  sessionVersion++;
-  cardRequest++;
-
-  profile = null;
-
-  const form = el("loginForm");
-
-  if(form) form.reset();
-
-  [
-    "agentList",
-    "gameList",
-    "ruleList",
-    "cardGrid",
-    "numberGrid",
-    "userCode",
-    "roleTitle",
-    "agentCount",
-    "activeCount",
-    "blockedCount",
-    "liveCount"
-  ].forEach(id=>{
-
-    if(el(id)) el(id).replaceChildren();
-
-  });
-
-  if(el("password")){
-    el("password").type = "password";
-  }
-
-  if(el("message")){
-    el("message").textContent = "";
-    el("message").style.display = "none";
-  }
-
-  go("loginScreen");
-
-  if(cloud){
-
-    try{
-      await cloud.auth.signOut({scope:"local"});
-    }catch(error){
-      notify(error.message);
-    }
-
-  }
-
-}
-
-/* START APPLICATION */
-
-function startRepair(){
-
-  try{
-
-    try{
-
-      language =
-        localStorage.getItem("beka21_language")
-        || "am";
-
-      theme =
-        localStorage.getItem("beka21_theme")
-        || "navy";
-
-    }catch(error){
-
-      language = "am";
-      theme = "navy";
-
-    }
-
-    document.body.dataset.theme = theme;
-
-    repairLanguage();
-
-    go("loginScreen");
-
-    /* LANGUAGE SELECTOR */
-
-    const languageMenu =
-      el("language") ||
-      el("lang") ||
-      el("languageSelect") ||
-      el("langSelect") ||
-      document.querySelector(
-        'select:has(option[value="am"])'
-      );
-
-    if(languageMenu){
-
-      languageMenu.value = language;
-
-      languageMenu.onchange = function(){
-
-        language = this.value;
-
-        try{
-          localStorage.setItem(
-            "beka21_language",
-            language
-          );
-        }catch(error){}
-
-        repairLanguage();
-
-      };
-
-    }
-
-    /* PASSWORD VISIBILITY */
-
-    bind("showPass",function(){
-
-      const password = el("password");
-
-      if(!password) return;
-
-      const visible = password.type === "text";
-
-      password.type = visible ? "password" : "text";
-
-      this.textContent = visible
-        ? translate(
-          "👁 የይለፍ ቃል አሳይ",
-          "👁 Jecha icciitii agarsiisi"
-        )
-        : translate(
-          "🙈 ደብቅ",
-          "🙈 Dhoksii"
-        );
-
-    });
-
-    /* LOGIN */
-
-    const form = el("loginForm");
-
-    if(!form){
-      throw new Error("Login form not found");
-    }
-
-    form.onsubmit = async function(event){
-
-      event.preventDefault();
-
-      try{
-
-        if(!cloud){
-          throw new Error("Supabase is not initialized");
-        }
-
-        if(typeof login !== "function"){
-          throw new Error("Login function is missing");
-        }
-
-        await login(event);
-
-      }catch(error){
-
-        notify(error.message);
-
-      }
-
-    };
-
-    /* DASHBOARD BUTTONS */
-
-    bind("openCards",()=>{
-
-      if(!profile) return;
-
-      go("cardScreen");
-      displayCard(currentCard);
-
-    });
-
-    bind("openAgents",displayAgents);
-    bind("openHistory",displayHistory);
-    bind("openRules",displayRules);
-
-    bind("openThemes",()=>{
-      go("themeScreen");
-    });
-
-    bind("refreshBtn",()=>{
-
-      if(profile) refreshStats();
-
-    });
-
-    bind("logoutBtn",repairLogout);
-
-    /* CARTELA BUTTONS */
-
-    bind("previousCard",()=>{
-      displayCard(Math.max(1,currentCard-1));
-    });
-
-    bind("nextCard",()=>{
-      displayCard(Math.min(500,currentCard+1));
-    });
-
-    bind("previousPage",()=>{
-
-      currentPage = Math.max(0,currentPage-1);
-      renderCardButtons();
-
-    });
-
-    bind("nextPage",()=>{
-
-      currentPage = Math.min(4,currentPage+1);
-      renderCardButtons();
-
-    });
-
-    if(el("cardForm")){
-
-      el("cardForm").onsubmit = function(event){
-
-        event.preventDefault();
-
-        displayCard(el("cardNumber").value);
-
-      };
-
-    }
-
-    /* THEMES */
-
-    document.querySelectorAll(
-      "[data-choice]"
-    ).forEach(button=>{
-
-      button.onclick = function(){
-
-        theme = this.dataset.choice;
-
-        document.body.dataset.theme = theme;
-
-        try{
-          localStorage.setItem(
-            "beka21_theme",
-            theme
-          );
-        }catch(error){}
-
-        if(typeof applyTheme === "function"){
-          applyTheme(theme);
-        }
-
-      };
-
-    });
-
-    /* BACK BUTTONS */
-
-    document.querySelectorAll(".back").forEach(b=>{
-
-      b.onclick = function(){
-
-        go(profile ? "homeScreen" : "loginScreen");
-
-      };
-
-    });
-
-    /* FULL SCREEN */
-
-    bind("fullScreenBtn",async()=>{
-
-      try{
-
-        if(document.fullscreenElement){
-
-          await document.exitFullscreen();
-
-        }else{
-
-          await document.documentElement
-            .requestFullscreen();
-
-        }
-
-      }catch(error){
-
-        window.Telegram?.WebApp?.expand();
-
-      }
-
-    });
-
-    /* CLOUD INITIALIZATION */
-
-    if(typeof createCloud !== "function"){
-      throw new Error("Cloud setup function is missing");
-    }
-
-    const initializedClient = createCloud();
-
-    if(initializedClient &&
-       typeof initializedClient.from === "function"){
-
-      cloud = initializedClient;
-
-    }
-
-    if(!cloud){
-      throw new Error(
-        "Cloud initialization failed. Check the Supabase configuration."
-      );
-    }
-
-    console.log("Beka Bingo V2.1 initialized");
-
-  }catch(error){
-
-    notify("⚠ "+error.message);
-
-  }
-
-}
-
-if(document.readyState === "loading"){
-
-  document.addEventListener(
-    "DOMContentLoaded",
-    startRepair
-  );
-
-}else{
-
-  startRepair();
-
-}
-
-})();
-
-</script>
-</body>
-</html>
+let currentProfile = null;
+let currentLanguage = "am";
+
+/* LIVE TV GAME STATE */
+let tvState = {
+  gameId: null,
+  mo
