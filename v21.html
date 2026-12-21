@@ -513,3 +513,113 @@ window.addEventListener("DOMContentLoaded", init);
 </script>
 </body>
 </html>
+<script>
+(function () {
+  let busy = false;
+  const btn = $("tvPlayPauseBtn");
+
+  async function control(action) {
+    const { error } = await cloud.rpc("tv_test_control",
+      { p_game_id: tvState.gameId, p_action: action });
+    if (error) throw error;
+  }
+  async function status() {
+    const { data, error } = await cloud.from("tv_test_games")
+      .select("status").eq("id", tvState.gameId).single();
+    if (error) throw error;
+    return data.status;
+  }
+  async function makeLive() {
+    const s = await status();
+    if (s === "locked") await control("start");
+    else if (s === "paused") await control("resume");
+    else if (s !== "live") throw new Error("Game is " + s);
+  }
+  async function drawOne() {
+    const { data, error } = await cloud.rpc("tv_test_draw",
+      { p_game_id: tvState.gameId });
+    if (error) throw error;
+    if (data) {
+      tvState.drawn.push(data);
+      updateBoardWithBall(data);
+    }
+  }
+  function stopped() {
+    clearTimeout(tvState.timer);
+    tvState.isRunning = false;
+    btn.textContent = "▶ ጀምር (Start)";
+    btn.className = "btnGreen";
+  }
+  function loop() {
+    clearTimeout(tvState.timer);
+    tvState.timer = setTimeout(async () => {
+      if (!tvState.isRunning) return;
+      try {
+        await drawOne();
+        if (tvState.drawn.length >= 75) stopped();
+        else if (tvState.isRunning) loop();
+      } catch (e) {
+        if (tvState.isRunning) {
+          stopped();
+          showMsg("⚠ " + e.message);
+        }
+      }
+    }, 3000);
+  }
+  async function playPause() {
+    if (busy) return;
+    busy = true;
+    try {
+      if (tvState.isRunning) {
+        stopped();
+        await control("pause");
+      } else {
+        audioCtx.resume();
+        if (tvState.voice && window.speechSynthesis) {
+          speechSynthesis.speak(new SpeechSynthesisUtterance("Start"));
+        }
+        await makeLive();
+        tvState.isRunning = true;
+        btn.textContent = "⏸ አቁም (Pause)";
+        btn.className = "btnRed";
+        loop();
+      }
+    } catch (e) {
+      stopped();
+      showMsg("⚠ " + e.message);
+    }
+    busy = false;
+  }
+  async function nextBall() {
+    if (busy || tvState.isRunning) return;
+    busy = true;
+    try {
+      audioCtx.resume();
+      await makeLive();
+      await drawOne();
+      await control("pause");
+    } catch (e) { showMsg("⚠ " + e.message); }
+    busy = false;
+  }
+  async function endGame() {
+    if (!confirm("ጨዋታውን መጨረስ ይፈልጋሉ?")) return;
+    stopped();
+    try {
+      await control(await status() === "locked" ? "cancel" : "finish");
+      activeGame = null;
+      showScreen("homeScreen");
+      loadStats();
+      checkActiveGame();
+    } catch (e) { showMsg("⚠ " + e.message); }
+  }
+
+  togglePlayPause = playPause;
+  window.addEventListener("DOMContentLoaded", () => {
+    btn.onclick = playPause;
+    $("tvNextBtn").onclick = nextBall;
+    $("tvEndGameBtn").onclick = endGame;
+    $("btnLockAndStart").addEventListener("click", stopped);
+  });
+})();
+/* END OF FIX */
+  </script>
