@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+
+<title>Beka Bingo | Password Recovery</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+
+<style>
+*{
+box-sizing:border-box;
+}
+
+body{
+margin:0;
+background:#071521;
+color:#f5f7ff;
+font-family:Arial,sans-serif;
+min-height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+padding:20px;
+}
+
+main{
+width:100%;
+max-width:450px;
+text-align:center;
+}
+
+.logo{
+font-size:66px;
+margin:15px;
+}
+
+h1{
+color:#ffd343;
+font-size:32px;
+margin:10px 0;
+}
+
+h2{
+font-size:21px;
+}
+
+p{
+color:#b2c4d7;
+line-height:1.6;
+}
+
+.panel{
+background:#11273b;
+border:1px solid #29465e;
+border-radius:24px;
+padding:22px;
+margin-top:22px;
+}
+
+input,button,select{
+width:100%;
+padding:16px;
+border-radius:14px;
+font-size:16px;
+margin:8px 0;
+}
+
+input,select{
+background:#071521;
+color:white;
+border:1px solid #395a76;
+}
+
+button{
+background:#ffd343;
+color:#071521;
+border:none;
+font-weight:bold;
+cursor:pointer;
+}
+
+button:disabled{
+opacity:.5;
+}
+
+select{
+width:auto;
+}
+
+a{
+display:block;
+color:#ffd343;
+text-decoration:none;
+margin:25px 0;
+font-size:17px;
+}
+
+#message{
+color:#10d58a;
+font-size:16px;
+overflow-wrap:anywhere;
+line-height:1.6;
+margin:15px 0;
+}
+
+footer{
+color:#8198ad;
+font-size:12px;
+margin-top:25px;
+}
+
+[hidden]{
+display:none!important;
+}
+</style>
+</head>
+
+<body>
+
+<main>
+
+<select id="language">
+<option value="am">አማርኛ</option>
+<option value="om">Afaan Oromoo</option>
+</select>
+
+<div class="logo">🎱</div>
+
+<h1>BEKA BINGO</h1>
+<h2>በቃ ቢንጎ</h2>
+
+<div class="panel">
+
+<h2 id="title">🔐 የይለፍ ቃል ማደስ</h2>
+
+<div id="message" role="status"></div>
+
+<form id="requestForm" hidden>
+
+<p id="description"></p>
+
+<input
+id="email"
+type="email"
+autocomplete="email"
+required>
+
+<button id="sendBtn" type="submit">
+Send recovery email
+</button>
+
+</form>
+
+<form id="resetForm" hidden>
+
+<p id="instruction"></p>
+
+<input
+id="password"
+type="password"
+autocomplete="new-password"
+minlength="12"
+required>
+
+<input
+id="confirm"
+type="password"
+autocomplete="new-password"
+minlength="12"
+required>
+
+<button id="saveBtn" type="submit">
+Save password
+</button>
+
+</form>
+
+<a href="./v21.html" id="back">
+← Back to Login
+</a>
+
+</div>
+
+<footer>
+BEKA BINGO · CLOUD V2.1
+</footer>
+
+</main>
+
+<script>
+
+const URL_DB =
+"https://ekgfyeffushthcsmgkzo.supabase.co";
+
+const PUBLIC_KEY =
+"sb_publishable_Cw0l3RsityCjI3fUj_N2Fg_MCrkx32T";
+
+const RESET_URL =
+"https://beka02w.github.io/beka-bingo/reset.html";
+
+const $ = id => document.getElementById(id);
+
+let client;
+let recoveryReady = false;
+
+function tr(am,om){
+return $("language").value === "om" ? om : am;
+}
+
+function translate(){
+
+document.documentElement.lang =
+$("language").value;
+
+$("title").textContent = tr(
+"🔐 የይለፍ ቃል ማደስ",
+"🔐 Jecha icciitii haaromsi"
+);
+
+$("description").textContent = tr(
+"የተመዘገቡበትን ኢሜይል ያስገቡ።",
+"Imeelii itti galmooftan galchaa."
+);
+
+$("email").placeholder = tr(
+"ኢሜይል",
+"Imeelii"
+);
+
+$("sendBtn").textContent = tr(
+"📧 የማደሻ ሊንክ ላክ",
+"📧 Geessituu haaromsaa ergi"
+);
+
+$("instruction").textContent = tr(
+"ቢያንስ 12 ቁምፊ ያለው አዲስ የይለፍ ቃል ያስገቡ።",
+"Jecha icciitii haaraa yoo xiqqaate qubee 12 qabu galchaa."
+);
+
+$("password").placeholder = tr(
+"አዲስ የይለፍ ቃል",
+"Jecha icciitii haaraa"
+);
+
+$("confirm").placeholder = tr(
+"የይለፍ ቃሉን ያረጋግጡ",
+"Jecha icciitii mirkaneessi"
+);
+
+$("saveBtn").textContent = tr(
+"💾 የይለፍ ቃል አስቀምጥ",
+"💾 Jecha icciitii ol kaa'i"
+);
+
+$("back").textContent = tr(
+"← ወደ መግቢያ ተመለስ",
+"← Gara seensaatti deebi'i"
+);
+
+}
+
+function message(text,error=false){
+
+$("message").textContent = text;
+
+$("message").style.color =
+error ? "#ff9292" : "#10d58a";
+
+}
+
+$("language").onchange = translate;
+
+translate();
+
+/* REQUEST RECOVERY EMAIL */
+
+$("requestForm").onsubmit = async event=>{
+
+event.preventDefault();
+
+if(!client) return;
+
+$("sendBtn").disabled = true;
+
+message("⏳");
+
+try{
+
+const email = $("email").value.trim();
+
+const {error} =
+await client.auth.resetPasswordForEmail(
+email,
+{redirectTo:RESET_URL}
+);
+
+if(error) throw error;
+
+message(tr(
+"✅ ኢሜይሉ የተመዘገበ ከሆነ የማደሻ ሊንክ ይደርስዎታል። ኢሜይልዎን ያረጋግጡ።",
+"✅ Imeeliin galmaa'e yoo ta'e geessituun isiniif ergama. Imeelii keessan ilaalaa."
+));
+
+$("requestForm").hidden = true;
+
+}catch(error){
+
+message("⚠ "+error.message,true);
+
+$("sendBtn").disabled = false;
+
+}
+
+};
+
+/* SAVE NEW PASSWORD */
+
+$("resetForm").onsubmit = async event=>{
+
+event.preventDefault();
+
+if(!client || !recoveryReady) return;
+
+const password = $("password").value;
+const confirm = $("confirm").value;
+
+if(password !== confirm){
+
+message(tr(
+"❌ የይለፍ ቃሎቹ አይመሳሰሉም።",
+"❌ Jechoonni icciitii wal hin fakkaatan."
+),true);
+
+return;
+}
+
+if(password.length < 12){
+
+message(tr(
+"ቢያንስ 12 ቁምፊ ያስፈልጋል።",
+"Yoo xiqqaate qubee 12 barbaachisa."
+),true);
+
+return;
+}
+
+$("saveBtn").disabled = true;
+
+message("⏳");
+
+try{
+
+const {error} =
+await client.auth.updateUser({
+password:password
+});
+
+if(error) throw error;
+
+recoveryReady = false;
+
+$("resetForm").reset();
+$("resetForm").hidden = true;
+
+message(tr(
+"✅ የይለፍ ቃልዎ ተቀይሯል። አሁን መግባት ይችላሉ።",
+"✅ Jechi icciitii keessan jijjiirameera. Amma seenuu dandeessu."
+));
+
+try{
+await client.auth.signOut({scope:"local"});
+}catch(e){}
+
+}catch(error){
+
+message("⚠ "+error.message,true);
+
+$("saveBtn").disabled = false;
+
+}
+
+};
+
+/* INITIALIZE SUPABASE */
+
+async function initialize(){
+
+try{
+
+if(!window.supabase){
+throw new Error("Supabase library failed to load.");
+}
+
+const params =
+new URLSearchParams(location.search);
+
+const fragment =
+new URLSearchParams(location.hash.slice(1));
+
+const code = params.get("code");
+
+const failed =
+params.has("error") ||
+fragment.has("error");
+
+if(location.search || location.hash){
+
+history.replaceState(
+null,
+"",
+location.pathname
+);
+
+}
+
+/* Keep recovery session in memory.
+Only the PKCE verifier survives navigation. */
+
+const memory = new Map();
+
+const storage = {
+
+getItem(key){
+
+if(key.endsWith("-code-verifier")){
+return localStorage.getItem(key);
+}
+
+return memory.get(key) ?? null;
+
+},
+
+setItem(key,value){
+
+if(key.endsWith("-code-verifier")){
+localStorage.setItem(key,value);
+}else{
+memory.set(key,value);
+}
+
+},
+
+removeItem(key){
+
+if(key.endsWith("-code-verifier")){
+localStorage.removeItem(key);
+}
+
+memory.delete(key);
+
+}
+
+};
+
+client = window.supabase.createClient(
+URL_DB,
+PUBLIC_KEY,
+{
+auth:{
+flowType:"pkce",
+storageKey:"beka-recovery-v21",
+storage:storage,
+persistSession:true,
+detectSessionInUrl:false,
+autoRefreshToken:false
+}
+}
+);
+
+if(failed){
+
+message(tr(
+"⚠ ሊንኩ ጊዜው አልፏል ወይም ትክክል አይደለም።",
+"⚠ Geessituun yeroo isaa darbeera ykn sirrii miti."
+),true);
+
+$("requestForm").hidden = false;
+return;
+
+}
+
+if(code){
+
+message("⏳ Verifying recovery link...");
+
+const {data,error} =
+await client.auth.exchangeCodeForSession(code);
+
+if(error) throw error;
+
+if(!data.session){
+throw new Error("Recovery session unavailable.");
+}
+
+recoveryReady = true;
+
+$("requestForm").hidden = true;
+$("resetForm").hidden = false;
+
+message(tr(
+"✅ ኢሜይልዎ ተረጋግጧል።",
+"✅ Imeeliin keessan mirkanaa'eera."
+));
+
+}else{
+
+$("requestForm").hidden = false;
+
+}
+
+}catch(error){
+
+message("⚠ "+error.message,true);
+
+if(client){
+$("requestForm").hidden = false;
+}
+
+}
+
+}
+
+initialize();
+
+</script>
+</body>
+</html>
