@@ -1260,4 +1260,926 @@ async function refreshStats(){
       "⚠ " + tr(
         "ማደስ አልተሳካም",
         "Haaromsuun hin milkoofne"
+      ) ;
+
+    showMessage(error.message);
+  }
+}
+
+/* BEKA BINGO V2.1 REPAIR */
+
+(function(){
+
+const el = id => document.getElementById(id);
+
+function bind(id,fn){
+  const button = el(id);
+  if(button) button.onclick = fn;
+}
+
+function go(id){
+  document.querySelectorAll(".screen").forEach(s=>{
+    s.classList.remove("active");
+  });
+
+  const target = el(id);
+  if(target) target.classList.add("active");
+
+  window.scrollTo(0,0);
+}
+
+function notify(text){
+  const box = el("message");
+
+  if(box){
+    box.textContent = text;
+    box.hidden = false;
+    box.style.display = "block";
+  }else{
+    alert(text);
+  }
+}
+
+function translate(am,om){
+  return language === "om" ? om : am;
+}
+
+function setText(id,text){
+  if(el(id)) el(id).textContent = text;
+}
+
+/* LANGUAGE */
+
+function repairLanguage(){
+
+  document.documentElement.lang = language;
+
+  document.querySelectorAll(
+    "[data-am][data-om]"
+  ).forEach(node=>{
+
+    const text = node.getAttribute(
+      "data-" + language
+    );
+
+    if(node.tagName === "INPUT"){
+      node.placeholder = text;
+    }else{
+      node.textContent = text;
+    }
+
+  });
+
+  if(el("email")){
+    el("email").placeholder = translate(
+      "ኢሜይል",
+      "Imeelii"
+    );
+  }
+
+  if(el("password")){
+    el("password").placeholder = translate(
+      "የይለፍ ቃል",
+      "Jecha icciitii"
+    );
+  }
+
+  setText("loginBtn",translate(
+    "🔐 ግባ",
+    "🔐 Seeni"
+  ));
+
+  setText("showPass",translate(
+    "👁 የይለፍ ቃል አሳይ",
+    "👁 Jecha icciitii agarsiisi"
+  ));
+
+  setText("openCards",translate(
+    "🎫 500 ካርቴላዎች",
+    "🎫 Karteelaa 500"
+  ));
+
+  setText("openAgents",translate(
+    "👥 ወኪሎች",
+    "👥 Bakka bu'oota"
+  ));
+
+  setText("openHistory",translate(
+    "📋 የጨዋታ ታሪክ",
+    "📋 Seenaa taphaa"
+  ));
+
+  setText("openRules",translate(
+    "⚙ የጨዋታ ህጎች",
+    "⚙ Seera taphaa"
+  ));
+
+  setText("openThemes",translate(
+    "🎨 ገጽታ",
+    "🎨 Bifa"
+  ));
+
+  setText("refreshBtn",translate(
+    "🔄 አድስ",
+    "🔄 Haaromsi"
+  ));
+
+  setText("logoutBtn",translate(
+    "🚪 ውጣ",
+    "🚪 Ba'i"
+  ));
+
+  setText("fullScreenBtn",translate(
+    "⛶ ሙሉ ማያ",
+    "⛶ Iskiriinii guutuu"
+  ));
+
+  document.querySelectorAll(".back").forEach(b=>{
+    b.textContent = translate(
+      "← ተመለስ",
+      "← Deebi'i"
+    );
+  });
+
+  if(profile && typeof paintIdentity === "function"){
+    paintIdentity();
+  }
+
+}
+
+/* CARTELA DISPLAY */
+
+let currentCard = 1;
+let currentPage = 0;
+let cardRequest = 0;
+
+function formatNumber(n){
+  return String(n).padStart(3,"0");
+}
+
+async function displayCard(n){
+
+  n = Number(n);
+
+  if(!Number.isInteger(n) || n<1 || n>500){
+    notify(translate(
+      "ከ 1 እስከ 500 ያስገቡ",
+      "1 hanga 500 galchi"
+    ));
+    return;
+  }
+
+  if(!cloud || !profile) return;
+
+  const request = ++cardRequest;
+  const version = sessionVersion;
+
+  currentCard = n;
+  currentPage = Math.floor((n-1)/100);
+
+  setText("cardTitle",
+    "🎫 CARTELA " + formatNumber(n)
+  );
+
+  if(el("cardNumber")){
+    el("cardNumber").value = formatNumber(n);
+  }
+
+  const grid = el("cardGrid");
+  if(!grid) return;
+
+  grid.replaceChildren();
+
+  const loading = document.createElement("div");
+  loading.textContent = "⏳";
+  grid.appendChild(loading);
+
+  renderCardButtons();
+
+  try{
+
+    const {data,error} = await cloud.rpc(
+      "beka_cartela",
+      {p_number:n}
+    );
+
+    if(request !== cardRequest ||
+       version !== sessionVersion ||
+       !profile) return;
+
+    if(error) throw error;
+
+    if(!Array.isArray(data) || data.length !== 25){
+      throw new Error("Invalid cartela data");
+    }
+
+    grid.replaceChildren();
+
+    grid.style.display = "grid";
+    grid.style.gridTemplateColumns = "repeat(5,1fr)";
+    grid.style.gap = "5px";
+
+    const letters = ["B","I","N","G","O"];
+
+    const colors = [
+      "#1764bf",
+      "#c22b47",
+      "#087844",
+      "#9b6600",
+      "#743bbb"
+    ];
+
+    letters.forEach((letter,i)=>{
+
+      const head = document.createElement("div");
+
+      head.textContent = letter;
+      head.style.background = colors[i];
+      head.style.color = "white";
+      head.style.padding = "12px 0";
+      head.style.textAlign = "center";
+      head.style.fontSize = "24px";
+      head.style.fontWeight = "bold";
+      head.style.borderRadius = "8px";
+
+      grid.appendChild(head);
+
+    });
+
+    data.forEach(value=>{
+
+      const cell = document.createElement("div");
+
+      cell.textContent = value === 0 ? "★" : value;
+
+      cell.style.background =
+        value === 0 ? "#ffd343" : "#ffffff";
+
+      cell.style.color = "#071521";
+      cell.style.padding = "15px 0";
+      cell.style.textAlign = "center";
+      cell.style.fontWeight = "bold";
+      cell.style.fontSize = "21px";
+      cell.style.borderRadius = "8px";
+
+      grid.appendChild(cell);
+
+    });
+
+  }catch(error){
+
+    if(request !== cardRequest ||
+       version !== sessionVersion) return;
+
+    grid.replaceChildren();
+    notify(error.message);
+
+  }
+
+}
+
+/* 500 CARTELA SELECTOR */
+
+function renderCardButtons(){
+
+  const grid = el("numberGrid");
+
+  if(!grid) return;
+
+  grid.replaceChildren();
+
+  grid.style.display = "grid";
+  grid.style.gridTemplateColumns = "repeat(5,1fr)";
+  grid.style.gap = "5px";
+
+  const first = currentPage*100+1;
+  const last = Math.min(first+99,500);
+
+  setText("pageTitle",
+    formatNumber(first)+" - "+formatNumber(last)
+  );
+
+  for(let n=first;n<=last;n++){
+
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.textContent = formatNumber(n);
+
+    button.style.padding = "10px 2px";
+    button.style.fontSize = "14px";
+    button.style.borderRadius = "8px";
+
+    if(n === currentCard){
+      button.style.background = "#ffd343";
+      button.style.color = "#071521";
+    }
+
+    button.onclick = ()=>displayCard(n);
+
+    grid.appendChild(button);
+
+  }
+
+}
+
+/* LIST DISPLAY */
+
+function addEntry(container,title,details){
+
+  const box = document.createElement("div");
+
+  box.style.background = "var(--panel2)";
+  box.style.padding = "15px";
+  box.style.marginBottom = "10px";
+  box.style.borderRadius = "14px";
+
+  const heading = document.createElement("strong");
+
+  heading.textContent = title;
+  heading.style.color = "var(--accent)";
+
+  const info = document.createElement("div");
+
+  info.textContent = details;
+  info.style.marginTop = "8px";
+  info.style.whiteSpace = "pre-line";
+
+  box.append(heading,info);
+  container.appendChild(box);
+
+}
+
+/* AGENT LIST */
+
+async function displayAgents(){
+
+  if(!profile || profile.role !== "owner") return;
+
+  go("agentScreen");
+
+  const list = el("agentList");
+  if(!list) return;
+
+  list.textContent = "⏳ Loading...";
+
+  const version = sessionVersion;
+
+  try{
+
+    const {data,error} = await cloud
+      .from("agents")
+      .select("agent_code,shop_name,status,billing_mode")
+      .order("created_at",{ascending:false})
+      .limit(100);
+
+    if(version !== sessionVersion) return;
+
+    if(error) throw error;
+
+    list.replaceChildren();
+
+    if(!data.length){
+
+      list.textContent = translate(
+        "እስካሁን ወኪል የለም",
+        "Ammaaf bakka bu'aan hin jiru"
+      );
+
+      return;
+    }
+
+    data.forEach(a=>{
+
+      addEntry(
+        list,
+        "🏪 "+a.shop_name,
+        a.agent_code+
+        "\nStatus: "+a.status+
+        "\nBilling: "+a.billing_mode
+      );
+
+    });
+
+  }catch(error){
+
+    if(version === sessionVersion){
+      list.textContent = error.message;
+    }
+
+  }
+
+}
+
+/* GAME HISTORY */
+
+async function displayHistory(){
+
+  if(!profile) return;
+
+  go("historyScreen");
+
+  const list = el("gameList");
+
+  if(!list) return;
+
+  list.textContent = "⏳ Loading...";
+
+  const version = sessionVersion;
+
+  try{
+
+    const {data,error} = await cloud
+      .from("tv_test_games")
+      .select(
+        "id,game_mode,status,current_stage,cartelas,drawn_numbers,created_at"
       )
+      .order("created_at",{ascending:false})
+      .limit(50);
+
+    if(version !== sessionVersion) return;
+
+    if(error) throw error;
+
+    list.replaceChildren();
+
+    if(!data.length){
+
+      list.textContent = translate(
+        "የጨዋታ ታሪክ የለም",
+        "Seenaan taphaa hin jiru"
+      );
+
+      return;
+    }
+
+    data.forEach(g=>{
+
+      addEntry(
+        list,
+        "🎱 "+g.game_mode.toUpperCase(),
+        "ID: "+g.id.slice(0,8)+
+        "\nStatus: "+g.status+
+        "\nStage: "+g.current_stage+
+        "\nCartelas: "+g.cartelas.length+
+        "\nCalls: "+g.drawn_numbers.length+
+        "\n"+new Date(g.created_at).toLocaleString()
+      );
+
+    });
+
+  }catch(error){
+
+    if(version === sessionVersion){
+      list.textContent = error.message;
+    }
+
+  }
+
+}
+
+/* GAME RULES */
+
+async function displayRules(){
+
+  if(!profile || profile.role !== "owner") return;
+
+  go("ruleScreen");
+
+  const list = el("ruleList");
+
+  if(!list) return;
+
+  list.textContent = "⏳ Loading...";
+
+  const version = sessionVersion;
+
+  try{
+
+    const {data,error} = await cloud
+      .from("tv_test_rules")
+      .select("*")
+      .eq("id",1)
+      .single();
+
+    if(version !== sessionVersion) return;
+
+    if(error) throw error;
+
+    list.replaceChildren();
+
+    const yes = value=>value ? "✅ ON" : "❌ OFF";
+
+    const rules = [
+
+      ["🎱 Normal Bingo",
+        yes(data.normal_mode_enabled)],
+
+      ["🏠 Full House",
+        yes(data.full_house_mode_enabled)],
+
+      ["🏆 Multi-stage",
+        yes(data.multi_stage_mode_enabled)],
+
+      ["Default mode",
+        data.default_game_mode],
+
+      ["Horizontal",
+        yes(data.horizontal_enabled)],
+
+      ["Vertical",
+        yes(data.vertical_enabled)],
+
+      ["Diagonal",
+        yes(data.diagonal_enabled)],
+
+      ["Four corners",
+        yes(data.corners_enabled)],
+
+      ["Full House pattern",
+        yes(data.full_house_enabled)],
+
+      ["Winner rule",
+        data.winner_mode],
+
+      ["Claim waiting time",
+        data.claim_seconds+" seconds"],
+
+      ["Repeat winner",
+        yes(data.allow_repeat_test_winner)],
+
+      ["🔊 Winner announcement",
+        yes(data.winner_voice)],
+
+      ["💰 Prize announcement",
+        yes(data.prize_voice)],
+
+      ["🎵 Victory music",
+        yes(data.victory_music)],
+
+      ["🎉 Confetti",
+        yes(data.confetti_enabled)]
+
+    ];
+
+    rules.forEach(r=>{
+      addEntry(list,r[0],r[1]);
+    });
+
+  }catch(error){
+
+    if(version === sessionVersion){
+      list.textContent = error.message;
+    }
+
+  }
+
+}
+
+/* LOGOUT */
+
+async function repairLogout(){
+
+  sessionVersion++;
+  cardRequest++;
+
+  profile = null;
+
+  const form = el("loginForm");
+
+  if(form) form.reset();
+
+  [
+    "agentList",
+    "gameList",
+    "ruleList",
+    "cardGrid",
+    "numberGrid",
+    "userCode",
+    "roleTitle",
+    "agentCount",
+    "activeCount",
+    "blockedCount",
+    "liveCount"
+  ].forEach(id=>{
+
+    if(el(id)) el(id).replaceChildren();
+
+  });
+
+  if(el("password")){
+    el("password").type = "password";
+  }
+
+  if(el("message")){
+    el("message").textContent = "";
+    el("message").style.display = "none";
+  }
+
+  go("loginScreen");
+
+  if(cloud){
+
+    try{
+      await cloud.auth.signOut({scope:"local"});
+    }catch(error){
+      notify(error.message);
+    }
+
+  }
+
+}
+
+/* START APPLICATION */
+
+function startRepair(){
+
+  try{
+
+    try{
+
+      language =
+        localStorage.getItem("beka21_language")
+        || "am";
+
+      theme =
+        localStorage.getItem("beka21_theme")
+        || "navy";
+
+    }catch(error){
+
+      language = "am";
+      theme = "navy";
+
+    }
+
+    document.body.dataset.theme = theme;
+
+    repairLanguage();
+
+    go("loginScreen");
+
+    /* LANGUAGE SELECTOR */
+
+    const languageMenu =
+      el("language") ||
+      el("lang") ||
+      el("languageSelect") ||
+      el("langSelect") ||
+      document.querySelector(
+        'select:has(option[value="am"])'
+      );
+
+    if(languageMenu){
+
+      languageMenu.value = language;
+
+      languageMenu.onchange = function(){
+
+        language = this.value;
+
+        try{
+          localStorage.setItem(
+            "beka21_language",
+            language
+          );
+        }catch(error){}
+
+        repairLanguage();
+
+      };
+
+    }
+
+    /* PASSWORD VISIBILITY */
+
+    bind("showPass",function(){
+
+      const password = el("password");
+
+      if(!password) return;
+
+      const visible = password.type === "text";
+
+      password.type = visible ? "password" : "text";
+
+      this.textContent = visible
+        ? translate(
+          "👁 የይለፍ ቃል አሳይ",
+          "👁 Jecha icciitii agarsiisi"
+        )
+        : translate(
+          "🙈 ደብቅ",
+          "🙈 Dhoksii"
+        );
+
+    });
+
+    /* LOGIN */
+
+    const form = el("loginForm");
+
+    if(!form){
+      throw new Error("Login form not found");
+    }
+
+    form.onsubmit = async function(event){
+
+      event.preventDefault();
+
+      try{
+
+        if(!cloud){
+          throw new Error("Supabase is not initialized");
+        }
+
+        if(typeof login !== "function"){
+          throw new Error("Login function is missing");
+        }
+
+        await login(event);
+
+      }catch(error){
+
+        notify(error.message);
+
+      }
+
+    };
+
+    /* DASHBOARD BUTTONS */
+
+    bind("openCards",()=>{
+
+      if(!profile) return;
+
+      go("cardScreen");
+      displayCard(currentCard);
+
+    });
+
+    bind("openAgents",displayAgents);
+    bind("openHistory",displayHistory);
+    bind("openRules",displayRules);
+
+    bind("openThemes",()=>{
+      go("themeScreen");
+    });
+
+    bind("refreshBtn",()=>{
+
+      if(profile) refreshStats();
+
+    });
+
+    bind("logoutBtn",repairLogout);
+
+    /* CARTELA BUTTONS */
+
+    bind("previousCard",()=>{
+      displayCard(Math.max(1,currentCard-1));
+    });
+
+    bind("nextCard",()=>{
+      displayCard(Math.min(500,currentCard+1));
+    });
+
+    bind("previousPage",()=>{
+
+      currentPage = Math.max(0,currentPage-1);
+      renderCardButtons();
+
+    });
+
+    bind("nextPage",()=>{
+
+      currentPage = Math.min(4,currentPage+1);
+      renderCardButtons();
+
+    });
+
+    if(el("cardForm")){
+
+      el("cardForm").onsubmit = function(event){
+
+        event.preventDefault();
+
+        displayCard(el("cardNumber").value);
+
+      };
+
+    }
+
+    /* THEMES */
+
+    document.querySelectorAll(
+      "[data-choice]"
+    ).forEach(button=>{
+
+      button.onclick = function(){
+
+        theme = this.dataset.choice;
+
+        document.body.dataset.theme = theme;
+
+        try{
+          localStorage.setItem(
+            "beka21_theme",
+            theme
+          );
+        }catch(error){}
+
+        if(typeof applyTheme === "function"){
+          applyTheme(theme);
+        }
+
+      };
+
+    });
+
+    /* BACK BUTTONS */
+
+    document.querySelectorAll(".back").forEach(b=>{
+
+      b.onclick = function(){
+
+        go(profile ? "homeScreen" : "loginScreen");
+
+      };
+
+    });
+
+    /* FULL SCREEN */
+
+    bind("fullScreenBtn",async()=>{
+
+      try{
+
+        if(document.fullscreenElement){
+
+          await document.exitFullscreen();
+
+        }else{
+
+          await document.documentElement
+            .requestFullscreen();
+
+        }
+
+      }catch(error){
+
+        window.Telegram?.WebApp?.expand();
+
+      }
+
+    });
+
+    /* CLOUD INITIALIZATION */
+
+    if(typeof createCloud !== "function"){
+      throw new Error("Cloud setup function is missing");
+    }
+
+    const initializedClient = createCloud();
+
+    if(initializedClient &&
+       typeof initializedClient.from === "function"){
+
+      cloud = initializedClient;
+
+    }
+
+    if(!cloud){
+      throw new Error(
+        "Cloud initialization failed. Check the Supabase configuration."
+      );
+    }
+
+    console.log("Beka Bingo V2.1 initialized");
+
+  }catch(error){
+
+    notify("⚠ "+error.message);
+
+  }
+
+}
+
+if(document.readyState === "loading"){
+
+  document.addEventListener(
+    "DOMContentLoaded",
+    startRepair
+  );
+
+}else{
+
+  startRepair();
+
+}
+
+})();
+
+</script>
+</body>
+</html>
