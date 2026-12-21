@@ -4,26 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="referrer" content="no-referrer">
-<title>Beka Bingo | በቃ ቢንጎ V2.1 Cloud</title>
+<title>Beka Bingo | በቃ ቢንጎ V2.1</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <style>
 :root{
-  --bg:#071521;
-  --panel:#11273b;
-  --panel2:#19364e;
-  --accent:#ffd343;
-  --primary:#10d58a;
-  --danger:#ff4d4d;
-  --text:#f5f7ff;
-  --muted:#b2c4d7;
-  --border:#29465e;
-  --bColor:#1764bf;
-  --iColor:#c22b47;
-  --nColor:#087844;
-  --gColor:#d97706;
-  --oColor:#7c3aed;
+  --bg:#071521;--panel:#11273b;--panel2:#19364e;--accent:#ffd343;--primary:#10d58a;--danger:#ff4d4d;
+  --text:#f5f7ff;--muted:#b2c4d7;--border:#29465e;
+  --bColor:#1764bf;--iColor:#c22b47;--nColor:#087844;--gColor:#d97706;--oColor:#7c3aed;
 }
-
 body[data-theme="green"]{--bg:#041b13;--panel:#0a2d21;--panel2:#124232;--accent:#ffd343;--border:#1c5943;}
 body[data-theme="purple"]{--bg:#100824;--panel:#1c103a;--panel2:#281852;--accent:#ffd343;--border:#3e267d;}
 body[data-theme="ethiopia"]{--bg:#0c140c;--panel:#142414;--panel2:#1e361e;--accent:#ffd343;--border:#2f542f;}
@@ -32,72 +20,70 @@ body[data-theme="ethiopia"]{--bg:#0c140c;--panel:#142414;--panel2:#1e361e;--acce
 body{background:var(--bg);color:var(--text);min-height:100vh;padding:12px;display:flex;justify-content:center;}
 main{width:100%;max-width:850px;}
 
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding:4px 0;}
-.brand{font-size:22px;font-weight:900;color:var(--accent);letter-spacing:1px;display:flex;align-items:center;gap:8px;}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding:4px 0;}
+.brand{font-size:22px;font-weight:900;color:var(--accent);display:flex;align-items:center;gap:8px;}
 select,button,input{border-radius:12px;font-size:15px;}
 select{background:var(--panel);color:var(--text);border:1px solid var(--border);padding:8px 12px;}
 
 .screen{display:none;}
 .screen.active{display:block;}
 
-.panel{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:18px;margin-bottom:14px;}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:18px;margin-bottom:12px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
 .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;}
 
-.stat{background:var(--panel2);padding:14px;border-radius:14px;text-align:center;}
-.stat .val{font-size:26px;font-weight:900;color:var(--accent);margin-top:4px;}
-.stat .lbl{font-size:12px;color:var(--muted);}
+.stat{background:var(--panel2);padding:12px;border-radius:14px;text-align:center;}
+.stat .val{font-size:24px;font-weight:900;color:var(--accent);margin-top:2px;}
+.stat .lbl{font-size:11px;color:var(--muted);}
 
-button{cursor:pointer;font-weight:bold;border:none;padding:14px;transition:.15s;}
+button{cursor:pointer;font-weight:bold;border:none;padding:13px;transition:.15s;}
 button:active{transform:scale(0.98);}
 .btnPrimary{background:var(--accent);color:#071521;width:100%;}
 .btnAction{background:var(--panel2);color:var(--text);border:1px solid var(--border);width:100%;text-align:left;display:flex;align-items:center;gap:10px;}
 .btnGreen{background:var(--primary);color:#041b13;}
 .btnRed{background:var(--danger);color:#fff;}
-.btnBack{background:transparent;color:var(--muted);border:1px solid var(--border);padding:8px 14px;display:inline-block;margin-bottom:12px;}
+.btnBack{background:transparent;color:var(--muted);border:1px solid var(--border);padding:7px 12px;display:inline-block;margin-bottom:12px;font-size:13px;}
 
 input[type="text"],input[type="email"],input[type="password"],input[type="number"]{
-  width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border);padding:14px;margin-bottom:10px;
+  width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border);padding:13px;margin-bottom:10px;
 }
 
 #message{background:#ff4d4d22;border:1px solid var(--danger);color:#ff9292;padding:12px;border-radius:12px;margin-bottom:12px;display:none;font-size:14px;}
+.activeGameAlert{background:#ffd3431a;border:1px solid var(--accent);padding:14px;border-radius:14px;margin-bottom:14px;}
 
-/* TV GAME SPECIFIC STYLES */
-.tvHeader{display:flex;justify-content:space-between;align-items:center;background:var(--panel2);padding:14px 18px;border-radius:16px;margin-bottom:12px;}
-.derashBox{background:linear-gradient(135deg,#d97706,#ffd343);color:#071521;padding:10px 18px;border-radius:14px;text-align:center;}
-.derashBox .amount{font-size:28px;font-weight:900;}
+/* TV GAME SPECIFIC */
+.tvHeader{display:flex;justify-content:space-between;align-items:center;background:var(--panel2);padding:12px 16px;border-radius:16px;margin-bottom:10px;}
+.derashBox{background:linear-gradient(135deg,#d97706,#ffd343);color:#071521;padding:8px 16px;border-radius:14px;text-align:center;}
+.derashBox .amount{font-size:26px;font-weight:900;}
 .derashBox .label{font-size:11px;font-weight:900;letter-spacing:1px;text-transform:uppercase;}
 
-.callStage{display:flex;gap:12px;align-items:center;margin-bottom:12px;}
-.bigBall{width:110px;height:110px;border-radius:50%;background:#ffffff;color:#071521;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 25px rgba(255,211,67,0.4);border:4px solid var(--accent);flex-shrink:0;}
-.bigBall .ballLetter{font-size:22px;font-weight:900;}
-.bigBall .ballNum{font-size:42px;font-weight:900;line-height:1;}
+.callStage{display:flex;gap:10px;align-items:center;margin-bottom:10px;}
+.bigBall{width:100px;height:100px;border-radius:50%;background:#fff;color:#071521;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 25px rgba(255,211,67,0.4);border:4px solid var(--accent);flex-shrink:0;}
+.bigBall .ballLetter{font-size:20px;font-weight:900;}
+.bigBall .ballNum{font-size:38px;font-weight:900;line-height:1;}
 
-.recentCalls{display:flex;gap:6px;overflow-x:auto;padding:8px 0;flex-grow:1;}
-.miniBall{width:42px;height:42px;border-radius:50%;background:var(--panel2);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:15px;flex-shrink:0;}
+.recentCalls{display:flex;gap:6px;overflow-x:auto;padding:6px 0;flex-grow:1;}
+.miniBall{width:38px;height:38px;border-radius:50%;background:var(--panel2);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:14px;flex-shrink:0;}
 
-.masterBoard{display:grid;grid-template-columns:36px repeat(15,1fr);gap:3px;background:#030b12;padding:8px;border-radius:14px;overflow-x:auto;}
-.mHeader{font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;border-radius:4px;color:#fff;}
-.mB{background:var(--bColor);}
-.mI{background:var(--iColor);}
-.mN{background:var(--nColor);}
-.mG{background:var(--gColor);}
-.mO{background:var(--oColor);}
+.masterBoard{display:grid;grid-template-columns:32px repeat(15,1fr);gap:2px;background:#030b12;padding:6px;border-radius:12px;overflow-x:auto;}
+.mHeader{font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center;border-radius:3px;color:#fff;}
+.mB{background:var(--bColor);}.mI{background:var(--iColor);}.mN{background:var(--nColor);}.mG{background:var(--gColor);}.mO{background:var(--oColor);}
+.mCell{background:#0e1e2d;color:#4f6a85;font-size:12px;font-weight:bold;display:flex;align-items:center;justify-content:center;padding:6px 0;border-radius:3px;}
+.mCell.called{background:var(--accent);color:#071521;box-shadow:0 0 8px #ffd343;}
 
-.mCell{background:#0e1e2d;color:#4f6a85;font-size:13px;font-weight:bold;display:flex;align-items:center;justify-content:center;padding:7px 0;border-radius:4px;}
-.mCell.called{background:var(--accent);color:#071521;box-shadow:0 0 10px #ffd343;}
+.controls{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin-top:10px;}
 
-.controls{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin-top:12px;}
+/* MODAL & CARTELA */
+.modalOverlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);display:none;align-items:center;justify-content:center;padding:14px;z-index:99;}
+.modalContent{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:18px;width:100%;max-width:440px;}
 
-/* MODAL */
-.modalOverlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);display:none;align-items:center;justify-content:center;padding:16px;z-index:99;}
-.modalContent{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:22px;width:100%;max-width:440px;}
-
-.cardViewGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:12px 0;}
-.cvCell{background:#fff;color:#071521;font-weight:bold;text-align:center;padding:12px 0;border-radius:6px;font-size:18px;}
+.cardGridHeader{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:4px;}
+.cardGridHeader div{color:#fff;font-weight:900;text-align:center;padding:8px 0;border-radius:6px;font-size:18px;}
+.cardViewGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;}
+.cvCell{background:#fff;color:#071521;font-weight:bold;text-align:center;padding:11px 0;border-radius:6px;font-size:17px;}
 .cvCell.cvHit{background:var(--accent);color:#071521;box-shadow:inset 0 0 0 3px #d97706;}
-.cvCell.cvWin{background:var(--primary);color:#041b13;animation:pulse 1s infinite alternate;}
-@keyframes pulse{from{transform:scale(1);}to{transform:scale(1.05);}}
+.cvCell.cvWin{background:var(--primary);color:#041b13;font-weight:900;}
 </style>
 </head>
 <body data-theme="navy">
@@ -115,16 +101,16 @@ input[type="text"],input[type="email"],input[type="password"],input[type="number
 
 <!-- 1. LOGIN SCREEN -->
 <section id="loginScreen" class="screen active">
-  <div class="panel" style="text-align:center;margin-top:30px;">
-    <div style="font-size:55px;margin-bottom:10px;">🎱</div>
+  <div class="panel" style="text-align:center;margin-top:20px;">
+    <div style="font-size:50px;margin-bottom:8px;">🎱</div>
     <h2 style="color:var(--accent);margin-bottom:4px;">BEKA BINGO</h2>
-    <p style="color:var(--muted);font-size:14px;margin-bottom:20px;">በቃ ቢንጎ · Cloud V2.1</p>
+    <p style="color:var(--muted);font-size:13px;margin-bottom:18px;">በቃ ቢንጎ · Cloud V2.1</p>
     <form id="loginForm">
-      <input id="loginEmail" type="email" placeholder="ኢሜይል" required>
-      <input id="loginPassword" type="password" placeholder="የይለፍ ቃል" required>
-      <button type="submit" class="btnPrimary" style="margin-top:6px;">🔐 ግባ</button>
+      <input id="loginEmail" type="email" placeholder="ኢሜይል (Email)" required>
+      <input id="loginPassword" type="password" placeholder="የይለፍ ቃል (Password)" required>
+      <button type="submit" class="btnPrimary">🔐 ግባ</button>
     </form>
-    <p style="margin-top:16px;font-size:13px;"><a href="./reset.html" style="color:var(--accent);text-decoration:none;">የይለፍ ቃል ረሱ? (Reset)</a></p>
+    <p style="margin-top:14px;font-size:13px;"><a href="./reset.html" style="color:var(--accent);text-decoration:none;">የይለፍ ቃል ረሱ? (Reset Password)</a></p>
   </div>
 </section>
 
@@ -133,16 +119,26 @@ input[type="text"],input[type="email"],input[type="password"],input[type="number
   <div class="panel">
     <div style="display:flex;justify-content:space-between;align-items:center;">
       <div>
-        <span style="background:#10d58a22;color:var(--primary);padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold;">🟢 ክላውድ ገብቷል</span>
-        <h2 id="userRoleTitle" style="margin-top:8px;">👑 የባለቤት ዳሽቦርድ</h2>
-        <p id="userCodeLabel" style="color:var(--muted);font-size:13px;">USR-914503 · Owner</p>
+        <span style="background:#10d58a22;color:var(--primary);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:bold;">🟢 ክላውድ ገብቷል</span>
+        <h2 id="userRoleTitle" style="margin-top:6px;font-size:20px;">👑 የባለቤት ዳሽቦርድ</h2>
+        <p id="userCodeLabel" style="color:var(--muted);font-size:12px;">USR-914503 · Owner</p>
       </div>
       <button id="logoutBtn" style="background:var(--panel2);color:var(--muted);padding:8px 12px;font-size:12px;">🚪 ውጣ</button>
     </div>
   </div>
 
+  <!-- ACTIVE GAME NOTIFICATION BANNER -->
+  <div id="activeGameBox" class="activeGameAlert" style="display:none;">
+    <strong style="color:var(--accent);">⚠️ በሂደት ላይ ያለ ክፍት ጨዋታ አለ!</strong>
+    <p style="font-size:12px;color:var(--muted);margin:4px 0 10px 0;">የቀደመውን ጨዋታ ሳያጠናቅቁ አዲስ መክፈት አይቻልም።</p>
+    <div class="grid2">
+      <button id="btnResumeActiveGame" class="btnGreen" style="padding:10px;">▶ ጨዋታውን ቀጥል</button>
+      <button id="btnCancelActiveGame" class="btnRed" style="padding:10px;">🗑 ጨዋታውን ሰርዝ</button>
+    </div>
+  </div>
+
   <!-- STATS -->
-  <div class="grid4" style="margin-bottom:14px;">
+  <div class="grid4" style="margin-bottom:12px;">
     <div class="stat"><div class="lbl">👥 ወኪሎች</div><div id="stAgents" class="val">0</div></div>
     <div class="stat"><div class="lbl">🟢 ንቁ</div><div id="stActive" class="val">0</div></div>
     <div class="stat"><div class="lbl">🔴 የታገዱ</div><div id="stBlocked" class="val">0</div></div>
@@ -150,16 +146,16 @@ input[type="text"],input[type="email"],input[type="password"],input[type="number
   </div>
 
   <!-- ACTION BUTTONS -->
-  <div style="display:flex;flex-direction:column;gap:10px;">
-    <button id="btnOpenTvSetup" class="btnPrimary" style="padding:18px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px;">
+  <div style="display:flex;flex-direction:column;gap:8px;">
+    <button id="btnOpenTvSetup" class="btnPrimary" style="padding:16px;font-size:16px;">
       📺 የቲቪ ቢንጎ ጀምር (Start TV Bingo)
     </button>
-    <button id="btnOpenCards" class="btnAction">🎫 500 ካርቴላዎች ማሳያ</button>
-    <button id="btnOpenAgents" class="btnAction">👥 የወኪሎች ዝርዝር</button>
-    <button id="btnOpenHistory" class="btnAction">📋 የጨዋታዎች ታሪክ</button>
-    <button id="btnOpenRules" class="btnAction">⚙ የጨዋታ ህጎች</button>
+    <button id="btnOpenCards" class="btnAction">🎫 500 ካርቴላዎች ማሳያ (Cartelas)</button>
+    <button id="btnOpenAgents" class="btnAction">👥 የወኪሎች ዝርዝር (Agents)</button>
+    <button id="btnOpenHistory" class="btnAction">📋 የጨዋታዎች ታሪክ (History)</button>
+    <button id="btnOpenRules" class="btnAction">⚙ የጨዋታ ህጎች (Rules)</button>
     <button id="btnOpenThemes" class="btnAction">🎨 ገጽታ ቀይር (Themes)</button>
-    <button id="btnRefresh" class="btnAction" style="justify-content:center;color:var(--accent);">🔄 ዳታውን አድስ</button>
+    <button id="btnRefresh" class="btnAction" style="justify-content:center;color:var(--accent);">🔄 መረጃ አድስ (Refresh)</button>
   </div>
 </section>
 
@@ -167,48 +163,53 @@ input[type="text"],input[type="email"],input[type="password"],input[type="number
 <section id="tvSetupScreen" class="screen">
   <button class="btnBack" onclick="showScreen('homeScreen')">← ወደ ዳሽቦርድ ተመለስ</button>
   <div class="panel">
-    <h2 style="color:var(--accent);margin-bottom:14px;">📺 አዲስ የቲቪ ቢንጎ ጨዋታ ማዘጋጀት</h2>
+    <h2 style="color:var(--accent);margin-bottom:12px;font-size:20px;">📺 አዲስ የቲቪ ቢንጎ ጨዋታ ማዘጋጀት</h2>
     
-    <label style="font-size:13px;color:var(--muted);display:block;margin-bottom:6px;">1. የጨዋታ ሁነታ ምረጥ (Mode)</label>
-    <select id="tvGameMode" style="width:100%;margin-bottom:14px;padding:12px;">
+    <label style="font-size:13px;color:var(--muted);display:block;margin-bottom:4px;">1. የጨዋታ ሁነታ (Game Mode)</label>
+    <select id="tvGameMode" style="width:100%;margin-bottom:12px;padding:11px;">
       <option value="normal">🎱 መደበኛ ቢንጎ (መስመሮችና ማዕዘናት)</option>
       <option value="full_house">🏠 ሙሉ ካርቴላ ብቻ (Full House)</option>
       <option value="multi_stage">🏆 ሁለት ደረጃ (ደረጃ 1 መደበኛ ➔ ደረጃ 2 ሙሉ)</option>
     </select>
 
-    <label style="font-size:13px;color:var(--muted);display:block;margin-bottom:6px;">2. የካርቴላ ዋጋ (ብር)</label>
-    <div class="grid4" style="margin-bottom:14px;">
+    <label style="font-size:13px;color:var(--muted);display:block;margin-bottom:4px;">2. የካርቴላ ዋጋ (ETB)</label>
+    <div class="grid4" style="margin-bottom:12px;">
       <button type="button" class="btnAction priceBtn" data-price="10" style="justify-content:center;">10 ብር</button>
       <button type="button" class="btnAction priceBtn" data-price="20" style="justify-content:center;border-color:var(--accent);">20 ብር</button>
       <button type="button" class="btnAction priceBtn" data-price="50" style="justify-content:center;">50 ብር</button>
       <button type="button" class="btnAction priceBtn" data-price="100" style="justify-content:center;">100 ብር</button>
     </div>
 
-    <label style="font-size:13px;color:var(--muted);display:block;margin-bottom:6px;">3. የሚጫወቱ ካርቴላዎች ብዛት (ከ 001 ጀምሮ)</label>
+    <!-- CUSTOM NUMBER OF PLAYERS / CARDS -->
+    <label style="font-size:13px;color:var(--muted);display:block;margin-bottom:4px;">3. የሚጫወቱ ካርቴላዎች ብዛት (ወይም የተጫዋቾች ብዛት)</label>
+    <div style="display:flex;gap:8px;margin-bottom:8px;">
+      <input id="customCardCount" type="number" min="2" max="500" value="23" style="margin-bottom:0;font-size:18px;font-weight:bold;text-align:center;">
+      <div style="display:flex;align-items:center;color:var(--muted);font-size:13px;white-space:nowrap;">ካርቴላዎች (Cards)</div>
+    </div>
     <div class="grid4" style="margin-bottom:14px;">
-      <button type="button" class="btnAction countBtn" data-count="20" style="justify-content:center;">20 ካርድ</button>
-      <button type="button" class="btnAction countBtn" data-count="30" style="justify-content:center;">30 ካርድ</button>
-      <button type="button" class="btnAction countBtn" data-count="50" style="justify-content:center;border-color:var(--accent);">50 ካርድ</button>
-      <button type="button" class="btnAction countBtn" data-count="100" style="justify-content:center;">100 ካርድ</button>
+      <button type="button" class="btnAction countPreset" data-c="15" style="justify-content:center;padding:8px;">15</button>
+      <button type="button" class="btnAction countPreset" data-c="23" style="justify-content:center;padding:8px;border-color:var(--accent);">23</button>
+      <button type="button" class="btnAction countPreset" data-c="35" style="justify-content:center;padding:8px;">35</button>
+      <button type="button" class="btnAction countPreset" data-c="50" style="justify-content:center;padding:8px;">50</button>
     </div>
 
-    <!-- PREVIEW BOX -->
-    <div style="background:var(--panel2);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:16px;">
-      <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+    <!-- LIVE PRIZE PREVIEW -->
+    <div style="background:var(--panel2);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:13px;">
         <span style="color:var(--muted);">ጠቅላላ ገቢ (Gross):</span>
-        <strong id="prevGross">1,000 ETB</strong>
+        <strong id="prevGross">460 ETB</strong>
       </div>
-      <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:13px;">
         <span style="color:var(--muted);">የቤት ቅናሽ (20% Cut):</span>
-        <strong id="prevCut">200 ETB</strong>
+        <strong id="prevCut">92 ETB</strong>
       </div>
-      <div style="display:flex;justify-content:space-between;font-size:18px;border-top:1px solid var(--border);padding-top:8px;">
+      <div style="display:flex;justify-content:space-between;font-size:17px;border-top:1px solid var(--border);padding-top:6px;">
         <span style="color:var(--accent);">የአሸናፊ ደራሽ (Prize):</span>
-        <strong id="prevPrize" style="color:var(--primary);">800 ETB</strong>
+        <strong id="prevPrize" style="color:var(--primary);">368 ETB</strong>
       </div>
     </div>
 
-    <button id="btnLockAndStart" class="btnPrimary" style="padding:16px;font-size:16px;">
+    <button id="btnLockAndStart" class="btnPrimary" style="padding:15px;font-size:16px;">
       🔒 በክላውድ ቆልፍና ቲቪውን ክፈት (Lock & Play)
     </button>
   </div>
@@ -216,20 +217,21 @@ input[type="text"],input[type="email"],input[type="password"],input[type="number
 
 <!-- 4. LIVE TV MASTER BOARD SCREEN -->
 <section id="tvLiveScreen" class="screen">
-  <!-- PUBLIC TV BANNER -->
   <div class="tvHeader">
     <div>
-      <div style="font-size:12px;color:var(--muted);">የቲቪ ጨዋታ ሁነታ</div>
-      <strong id="tvLiveModeText" style="font-size:16px;color:var(--accent);">መደበኛ ቢንጎ</strong>
-      <div id="tvStageBadge" style="font-size:11px;background:var(--panel);padding:2px 8px;border-radius:10px;display:inline-block;margin-top:4px;">ደረጃ 1</div>
+      <div style="font-size:11px;color:var(--muted);">የቲቪ ጨዋታ ሁነታ</div>
+      <strong id="tvLiveModeText" style="font-size:15px;color:var(--accent);">መደበኛ ቢንጎ</strong>
+      <div style="font-size:11px;color:var(--muted);margin-top:2px;">
+        ካርቴላ: <strong id="tvLiveCardCount" style="color:#fff;">23</strong> | ዋጋ: <strong id="tvLivePrice" style="color:#fff;">20 ብር</strong>
+      </div>
     </div>
     <div class="derashBox">
       <div class="label">ደራሽ ፕራይዝ</div>
-      <div class="amount" id="tvLivePrize">800 ETB</div>
+      <div class="amount" id="tvLivePrize">368 ETB</div>
     </div>
   </div>
 
-  <!-- CALL STAGE: BIG BALL + RECENT BALLS -->
+  <!-- CALL STAGE -->
   <div class="callStage">
     <div class="bigBall" id="tvBigBall">
       <div class="ballLetter" id="tvBigLetter">-</div>
@@ -237,7 +239,7 @@ input[type="text"],input[type="email"],input[type="password"],input[type="number
     </div>
     <div style="flex-grow:1;overflow:hidden;">
       <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px;">
-        <span>የቅርብ ጥሪዎች</span>
+        <span>የቅርብ ጥሪዎች (Recent Calls)</span>
         <span id="tvBallCount">0 / 75</span>
       </div>
       <div class="recentCalls" id="tvRecentTray">
@@ -248,19 +250,14 @@ input[type="text"],input[type="email"],input[type="password"],input[type="number
 
   <!-- MASTER BOARD 1-75 -->
   <div class="masterBoard" id="tvMasterBoard">
-    <!-- Row B -->
     <div class="mHeader mB">B</div>
     <div class="mCell" id="mb-1">1</div><div class="mCell" id="mb-2">2</div><div class="mCell" id="mb-3">3</div><div class="mCell" id="mb-4">4</div><div class="mCell" id="mb-5">5</div><div class="mCell" id="mb-6">6</div><div class="mCell" id="mb-7">7</div><div class="mCell" id="mb-8">8</div><div class="mCell" id="mb-9">9</div><div class="mCell" id="mb-10">10</div><div class="mCell" id="mb-11">11</div><div class="mCell" id="mb-12">12</div><div class="mCell" id="mb-13">13</div><div class="mCell" id="mb-14">14</div><div class="mCell" id="mb-15">15</div>
-    <!-- Row I -->
     <div class="mHeader mI">I</div>
     <div class="mCell" id="mb-16">16</div><div class="mCell" id="mb-17">17</div><div class="mCell" id="mb-18">18</div><div class="mCell" id="mb-19">19</div><div class="mCell" id="mb-20">20</div><div class="mCell" id="mb-21">21</div><div class="mCell" id="mb-22">22</div><div class="mCell" id="mb-23">23</div><div class="mCell" id="mb-24">24</div><div class="mCell" id="mb-25">25</div><div class="mCell" id="mb-26">26</div><div class="mCell" id="mb-27">27</div><div class="mCell" id="mb-28">28</div><div class="mCell" id="mb-29">29</div><div class="mCell" id="mb-30">30</div>
-    <!-- Row N -->
     <div class="mHeader mN">N</div>
     <div class="mCell" id="mb-31">31</div><div class="mCell" id="mb-32">32</div><div class="mCell" id="mb-33">33</div><div class="mCell" id="mb-34">34</div><div class="mCell" id="mb-35">35</div><div class="mCell" id="mb-36">36</div><div class="mCell" id="mb-37">37</div><div class="mCell" id="mb-38">38</div><div class="mCell" id="mb-39">39</div><div class="mCell" id="mb-40">40</div><div class="mCell" id="mb-41">41</div><div class="mCell" id="mb-42">42</div><div class="mCell" id="mb-43">43</div><div class="mCell" id="mb-44">44</div><div class="mCell" id="mb-45">45</div>
-    <!-- Row G -->
     <div class="mHeader mG">G</div>
     <div class="mCell" id="mb-46">46</div><div class="mCell" id="mb-47">47</div><div class="mCell" id="mb-48">48</div><div class="mCell" id="mb-49">49</div><div class="mCell" id="mb-50">50</div><div class="mCell" id="mb-51">51</div><div class="mCell" id="mb-52">52</div><div class="mCell" id="mb-53">53</div><div class="mCell" id="mb-54">54</div><div class="mCell" id="mb-55">55</div><div class="mCell" id="mb-56">56</div><div class="mCell" id="mb-57">57</div><div class="mCell" id="mb-58">58</div><div class="mCell" id="mb-59">59</div><div class="mCell" id="mb-60">60</div>
-    <!-- Row O -->
     <div class="mHeader mO">O</div>
     <div class="mCell" id="mb-61">61</div><div class="mCell" id="mb-62">62</div><div class="mCell" id="mb-63">63</div><div class="mCell" id="mb-64">64</div><div class="mCell" id="mb-65">65</div><div class="mCell" id="mb-66">66</div><div class="mCell" id="mb-67">67</div><div class="mCell" id="mb-68">68</div><div class="mCell" id="mb-69">69</div><div class="mCell" id="mb-70">70</div><div class="mCell" id="mb-71">71</div><div class="mCell" id="mb-72">72</div><div class="mCell" id="mb-73">73</div><div class="mCell" id="mb-74">74</div><div class="mCell" id="mb-75">75</div>
   </div>
@@ -269,24 +266,33 @@ input[type="text"],input[type="email"],input[type="password"],input[type="number
   <div class="controls">
     <button id="tvPlayPauseBtn" class="btnGreen">▶ ጀምር (Start)</button>
     <button id="tvNextBtn" class="btnAction" style="justify-content:center;">⏭ ቀጣይ</button>
-    <button id="tvVerifyOpenBtn" class="btnPrimary" style="background:#ffd343;color:#071521;">🚨 ቢንጎ!</button>
+    <button id="tvVerifyOpenBtn" class="btnPrimary">🚨 ቢንጎ!</button>
   </div>
   <div style="display:flex;gap:8px;margin-top:8px;">
-    <button id="tvVoiceToggle" class="btnAction" style="flex:1;justify-content:center;font-size:13px;">🔊 ድምጽ: በርቷል</button>
-    <button id="tvEndGameBtn" class="btnAction" style="flex:1;justify-content:center;font-size:13px;color:var(--danger);">🛑 ጨዋታ ጨርስ</button>
+    <button id="tvVoiceToggle" class="btnAction" style="flex:1;justify-content:center;font-size:12px;">🔊 ድምጽ: በርቷል</button>
+    <button id="tvEndGameBtn" class="btnAction" style="flex:1;justify-content:center;font-size:12px;color:var(--danger);">🛑 ጨዋታ ጨርስ</button>
   </div>
 </section>
 
 <!-- 5. VERIFICATION MODAL -->
 <div id="verifyModal" class="modalOverlay">
   <div class="modalContent">
-    <h3 style="color:var(--accent);margin-bottom:8px;">🔍 ቢንጎ ማረጋገጫ (Verify Claim)</h3>
-    <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">የተጫዋቹን የካርቴላ ቁጥር (1-500) ያስገቡ:</p>
-    <div style="display:flex;gap:8px;margin-bottom:12px;">
-      <input id="claimCardNum" type="number" min="1" max="500" placeholder="ለምሳሌ: 45" style="margin-bottom:0;">
-      <button id="btnDoVerify" class="btnPrimary" style="width:auto;padding:0 20px;">አረጋግጥ</button>
+    <h3 style="color:var(--accent);margin-bottom:6px;">🔍 ቢንጎ ማረጋገጫ (Verify Claim)</h3>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">የካርቴላ ቁጥር ያስገቡ (1-500):</p>
+    <div style="display:flex;gap:8px;margin-bottom:10px;">
+      <input id="claimCardNum" type="number" min="1" max="500" placeholder="ለምሳሌ: 23" style="margin-bottom:0;">
+      <button id="btnDoVerify" class="btnPrimary" style="width:auto;padding:0 18px;">አረጋግጥ</button>
     </div>
-    <div id="claimResultBox" style="display:none;padding:12px;border-radius:12px;margin-bottom:12px;font-size:14px;text-align:center;"></div>
+    <div id="claimResultBox" style="display:none;padding:10px;border-radius:10px;margin-bottom:10px;font-size:13px;text-align:center;"></div>
+    
+    <!-- CARD BINGO HEADER & GRID -->
+    <div class="cardGridHeader">
+      <div style="background:var(--bColor);">B</div>
+      <div style="background:var(--iColor);">I</div>
+      <div style="background:var(--nColor);">N</div>
+      <div style="background:var(--gColor);">G</div>
+      <div style="background:var(--oColor);">O</div>
+    </div>
     <div id="claimCardDisplay" class="cardViewGrid"></div>
     <button class="btnAction" style="justify-content:center;margin-top:10px;" onclick="closeModal()">ዝጋ (Close)</button>
   </div>
@@ -296,488 +302,11 @@ input[type="text"],input[type="email"],input[type="password"],input[type="number
 <section id="cardScreen" class="screen">
   <button class="btnBack" onclick="showScreen('homeScreen')">← ተመለስ</button>
   <div class="panel">
-    <h3 id="cvTitle" style="color:var(--accent);margin-bottom:10px;">🎫 CARTELA 001</h3>
-    <div style="display:flex;gap:8px;margin-bottom:12px;">
-      <input id="cartelaNumInput" type="number" min="1" max="500" value="1" style="margin-bottom:0;">
-      <button id="btnLoadSingleCard" class="btnPrimary" style="width:auto;padding:0 18px;">እይ</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <h3 id="cvTitle" style="color:var(--accent);">🎫 CARTELA 001</h3>
+      <span id="cardPageIndicator" style="font-size:12px;color:var(--muted);">1 - 100</span>
     </div>
-    <div id="singleCardGrid" class="cardViewGrid"></div>
-  </div>
-</section>
 
-<!-- 7. THEMES SCREEN -->
-<section id="themeScreen" class="screen">
-  <button class="btnBack" onclick="showScreen('homeScreen')">← ተመለስ</button>
-  <div class="panel">
-    <h3 style="color:var(--accent);margin-bottom:14px;">🎨 ገጽታ ይምረጡ (Select Theme)</h3>
-    <div class="grid2">
-      <button class="btnAction" onclick="setTheme('navy')">🔵 Royal Navy</button>
-      <button class="btnAction" onclick="setTheme('green')">🟢 Royal Green</button>
-      <button class="btnAction" onclick="setTheme('purple')">🟣 Neon Purple</button>
-      <button class="btnAction" onclick="setTheme('ethiopia')">🇪🇹 Ethiopian Pride</button>
-    </div>
-  </div>
-</section>
-
-<!-- 8. PLACEHOLDER LIST SCREENS (AGENTS, HISTORY, RULES) -->
-<section id="listScreen" class="screen">
-  <button class="btnBack" onclick="showScreen('homeScreen')">← ተመለስ</button>
-  <div class="panel">
-    <h3 id="listScreenTitle" style="color:var(--accent);margin-bottom:12px;">ዝርዝር</h3>
-    <div id="listScreenContent" style="color:var(--muted);font-size:14px;">መረጃው በመጫን ላይ...</div>
-  </div>
-</section>
-
-</main>
-
-<script>
-/* SUPABASE CONFIG */
-const SUPABASE_URL = "https://ekgfyeffushthcsmgkzo.supabase.co";
-const SUPABASE_KEY = "sb_publishable_Cw0l3RsityCjI3fUj_N2Fg_MCrkx32T";
-
-const $ = id => document.getElementById(id);
-let cloud = null;
-let currentProfile = null;
-let currentLanguage = "am";
-
-/* LIVE TV GAME STATE */
-let tvState = {
-  gameId: null,
-  mode: "normal",
-  price: 20,
-  soldCards: [],
-  prize: 800,
-  drawn: [],
-  stage: 1,
-  isRunning: false,
-  timer: null,
-  voice: true,
-  rules: null
-};
-
-/* AUDIO & SPEECH */
-const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-function beep(freq = 600, duration = 0.15) {
-  try {
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.frequency.value = freq;
-    osc.start();
-    gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
-    osc.stop(audioCtx.currentTime + duration);
-  } catch(e) {}
-}
-
-function speakBall(letter, num) {
-  if (!tvState.voice) return;
-  beep(880, 0.1);
-  if ('speechSynthesis' in window) {
-    const ut = new SpeechSynthesisUtterance(letter + " " + num);
-    ut.rate = 0.9;
-    window.speechSynthesis.speak(ut);
-  }
-}
-
-/* INIT */
-function init() {
-  cloud = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-    auth: { persistSession: false, autoRefreshToken: true }
-  });
-
-  try {
-    const savedTheme = localStorage.getItem("beka_theme") || "navy";
-    setTheme(savedTheme);
-  } catch(e){}
-
-  setupEvents();
-}
-
-function showMsg(txt) {
-  const m = $("message");
-  m.textContent = txt;
-  m.style.display = "block";
-  setTimeout(() => { m.style.display = "none"; }, 5000);
-}
-
-function showScreen(id) {
-  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-  $(id).classList.add("active");
-  window.scrollTo(0,0);
-}
-
-function setTheme(t) {
-  document.body.dataset.theme = t;
-  try { localStorage.setItem("beka_theme", t); } catch(e){}
-}
-
-/* LOGIN / LOGOUT */
-$("loginForm").onsubmit = async e => {
-  e.preventDefault();
-  const email = $("loginEmail").value.trim();
-  const password = $("loginPassword").value;
-  
-  try {
-    const { data, error } = await cloud.auth.signInWithPassword({ email, password });
-    if (error) throw error;
-
-    const { data: prof, error: pErr } = await cloud
-      .from("profiles")
-      .select("id, user_code, role, full_name, is_active")
-      .eq("id", data.user.id)
-      .single();
-
-    if (pErr || !prof) throw new Error("Profile load failed");
-    if (!prof.is_active) throw new Error("User account is inactive");
-
-    currentProfile = prof;
-    $("userCodeLabel").textContent = `${prof.user_code} · ${prof.role.toUpperCase()}`;
-    showScreen("homeScreen");
-    loadStats();
-  } catch(err) {
-    showMsg("⚠ " + err.message);
-  }
-};
-
-$("logoutBtn").onclick = async () => {
-  if (tvState.timer) clearInterval(tvState.timer);
-  currentProfile = null;
-  await cloud.auth.signOut({ scope: "local" });
-  showScreen("loginScreen");
-};
-
-/* DASHBOARD STATS */
-async function loadStats() {
-  try {
-    const [a, act, blk, lve] = await Promise.all([
-      cloud.from("agents").select("*", { count: "exact", head: true }),
-      cloud.from("agents").select("*", { count: "exact", head: true }).eq("status", "active"),
-      cloud.from("agents").select("*", { count: "exact", head: true }).eq("status", "suspended"),
-      cloud.from("tv_test_games").select("*", { count: "exact", head: true }).in("status", ["live", "locked", "paused"])
-    ]);
-    $("stAgents").textContent = a.count || 0;
-    $("stActive").textContent = act.count || 0;
-    $("stBlocked").textContent = blk.count || 0;
-    $("stLive").textContent = lve.count || 0;
-  } catch(e){}
-}
-$("btnRefresh").onclick = loadStats;
-
-/* EVENT HANDLERS */
-function setupEvents() {
-  $("btnOpenTvSetup").onclick = () => { updateTvSetupCalc(); showScreen("tvSetupScreen"); };
-  $("btnOpenCards").onclick = () => { loadSingleCartela(1); showScreen("cardScreen"); };
-  $("btnOpenThemes").onclick = () => showScreen("themeScreen");
-
-  $("btnOpenAgents").onclick = async () => {
-    $("listScreenTitle").textContent = "👥 የወኪሎች ዝርዝር";
-    showScreen("listScreen");
-    const { data } = await cloud.from("agents").select("agent_code, shop_name, status, billing_mode").limit(50);
-    $("listScreenContent").innerHTML = data?.length ? data.map(a => `
-      <div style="background:var(--panel2);padding:10px;border-radius:10px;margin-bottom:8px;">
-        <strong>${a.shop_name}</strong> (${a.agent_code})<br>
-        <small>ሁኔታ: ${a.status} | ክፍያ: ${a.billing_mode}</small>
-      </div>
-    `).join('') : "እስካሁን ምንም ወኪል አልተመዘገበም።";
-  };
-
-  $("btnOpenHistory").onclick = async () => {
-    $("listScreenTitle").textContent = "📋 የጨዋታዎች ታሪክ";
-    showScreen("listScreen");
-    const { data } = await cloud.from("tv_test_games").select("id, game_mode, status, cartelas, drawn_numbers, created_at").order("created_at",{ascending:false}).limit(20);
-    $("listScreenContent").innerHTML = data?.length ? data.map(g => `
-      <div style="background:var(--panel2);padding:10px;border-radius:10px;margin-bottom:8px;">
-        <strong>${g.game_mode.toUpperCase()}</strong> - ${g.status}<br>
-        <small>ካርቴላ: ${g.cartelas?.length} | የተጠሩ ኳሶች: ${g.drawn_numbers?.length}</small>
-      </div>
-    `).join('') : "ምንም የጨዋታ ታሪክ የለም።";
-  };
-
-  $("btnOpenRules").onclick = async () => {
-    $("listScreenTitle").textContent = "⚙ የጨዋታ ህጎች";
-    showScreen("listScreen");
-    const { data } = await cloud.from("tv_test_rules").select("*").eq("id",1).single();
-    if (!data) return;
-    tvState.rules = data;
-    $("listScreenContent").innerHTML = `
-      <p>• የመሸጫ ዋጋዎች: 10, 20, 50, 100 ብር</p>
-      <p>• የአሸናፊ ድርሻ: Equal Sharing (${data.winner_mode})</p>
-      <p>• የማረጋገጫ ጊዜ: ${data.claim_seconds} ሰከንድ</p>
-      <p>• አግድም (Horizontal): ${data.horizontal_enabled ? "✅" : "❌"}</p>
-      <p>• ቀጥ (Vertical): ${data.vertical_enabled ? "✅" : "❌"}</p>
-      <p>• ሰያፍ (Diagonal): ${data.diagonal_enabled ? "✅" : "❌"}</p>
-      <p>• ማዕዘናት (Corners): ${data.corners_enabled ? "✅" : "❌"}</p>
-      <p>• ሙሉ ካርቴላ (Full House): ${data.full_house_enabled ? "✅" : "❌"}</p>
-    `;
-  };
-
-  document.querySelectorAll(".priceBtn").forEach(b => {
-    b.onclick = () => {
-      document.querySelectorAll(".priceBtn").forEach(x => x.style.borderColor = "var(--border)");
-      b.style.borderColor = "var(--accent)";
-      tvState.price = Number(b.dataset.price);
-      updateTvSetupCalc();
-    };
-  });
-
-  document.querySelectorAll(".countBtn").forEach(b => {
-    b.onclick = () => {
-      document.querySelectorAll(".countBtn").forEach(x => x.style.borderColor = "var(--border)");
-      b.style.borderColor = "var(--accent)";
-      const count = Number(b.dataset.count);
-      tvState.soldCards = Array.from({length: count}, (_, i) => i + 1);
-      updateTvSetupCalc();
-    };
-  });
-
-  $("btnLockAndStart").onclick = lockAndLaunchTvGame;
-  $("tvPlayPauseBtn").onclick = togglePlayPause;
-  $("tvNextBtn").onclick = () => drawNextTvBall();
-  $("tvVoiceToggle").onclick = () => {
-    tvState.voice = !tvState.voice;
-    $("tvVoiceToggle").textContent = tvState.voice ? "🔊 ድምጽ: በርቷል" : "🔇 ድምጽ: ጠፍቷል";
-  };
-  $("tvEndGameBtn").onclick = endTvGame;
-
-  $("tvVerifyOpenBtn").onclick = () => {
-    if (tvState.isRunning) togglePlayPause();
-    $("verifyModal").style.display = "flex";
-  };
-  $("btnDoVerify").onclick = verifyCartelaClaim;
-
-  $("btnLoadSingleCard").onclick = () => loadSingleCartela($("cartelaNumInput").value);
-}
-
-/* TV SETUP CALCULATIONS */
-function updateTvSetupCalc() {
-  if (!tvState.soldCards.length) tvState.soldCards = Array.from({length: 50}, (_, i) => i + 1);
-  const gross = tvState.soldCards.length * tvState.price;
-  const cut = Math.floor(gross * 0.20);
-  const prize = gross - cut;
-  tvState.prize = prize;
-
-  $("prevGross").textContent = gross.toLocaleString() + " ETB";
-  $("prevCut").textContent = cut.toLocaleString() + " ETB";
-  $("prevPrize").textContent = prize.toLocaleString() + " ETB";
-}
-
-/* CLOUD LOCK & START */
-async function lockAndLaunchTvGame() {
-  const mode = $("tvGameMode").value;
-  tvState.mode = mode;
-  $("btnLockAndStart").disabled = true;
-  $("btnLockAndStart").textContent = "⏳ በክላውድ በመቆለፍ ላይ...";
-
-  try {
-    const { data: gameId, error } = await cloud.rpc("tv_test_lock_mode", {
-      p_cartelas: tvState.soldCards,
-      p_mode: mode,
-      p_language: currentLanguage
-    });
-
-    if (error) throw error;
-    tvState.gameId = gameId;
-    tvState.drawn = [];
-    tvState.stage = 1;
-
-    for (let i = 1; i <= 75; i++) {
-      const cell = $("mb-" + i);
-      if (cell) cell.classList.remove("called");
-    }
-    $("tvBigLetter").textContent = "-";
-    $("tvBigNum").textContent = "00";
-    $("tvRecentTray").innerHTML = '<div class="miniBall">-</div>';
-    $("tvBallCount").textContent = "0 / 75";
-
-    $("tvLivePrize").textContent = tvState.prize.toLocaleString() + " ETB";
-    $("tvLiveModeText").textContent = mode === "normal" ? "መደበኛ ቢንጎ" : (mode === "full_house" ? "ሙሉ ካርቴላ" : "ሁለት ደረጃ");
-    $("tvStageBadge").textContent = "ደረጃ 1";
-
-    showScreen("tvLiveScreen");
-  } catch(err) {
-    showMsg("⚠ መቆለፍ አልተሳካም: " + err.message);
-  } finally {
-    $("btnLockAndStart").disabled = false;
-    $("btnLockAndStart").textContent = "🔒 በክላውድ ቆልፍና ቲቪውን ክፈት (Lock & Play)";
-  }
-}
-
-/* DRAWING BALLS */
-async function drawNextTvBall() {
-  if (!tvState.gameId) return;
-
-  try {
-    const { data: ball, error } = await cloud.rpc("tv_test_draw", {
-      p_game_id: tvState.gameId
-    });
-
-    if (error) throw error;
-    if (!ball) {
-      clearInterval(tvState.timer);
-      tvState.isRunning = false;
-      $("tvPlayPauseBtn").textContent = "▶ ጀምር (Start)";
-      return;
-    }
-
-    tvState.drawn.push(ball);
-    updateBoardWithBall(ball);
-  } catch(err) {
-    showMsg("⚠ " + err.message);
-    if (tvState.timer) clearInterval(tvState.timer);
-  }
-}
-
-function getBingoLetter(num) {
-  if (num <= 15) return "B";
-  if (num <= 30) return "I";
-  if (num <= 45) return "N";
-  if (num <= 60) return "G";
-  return "O";
-}
-
-function updateBoardWithBall(num) {
-  const letter = getBingoLetter(num);
-  $("tvBigLetter").textContent = letter;
-  $("tvBigNum").textContent = num;
-
-  const cell = $("mb-" + num);
-  if (cell) cell.classList.add("called");
-
-  const tray = $("tvRecentTray");
-  const mini = document.createElement("div");
-  mini.className = "miniBall";
-  mini.textContent = num;
-  mini.style.borderColor = "var(--accent)";
-  tray.prepend(mini);
-
-  $("tvBallCount").textContent = `${tvState.drawn.length} / 75`;
-  speakBall(letter, num);
-}
-
-function togglePlayPause() {
-  if (tvState.isRunning) {
-    clearInterval(tvState.timer);
-    tvState.isRunning = false;
-    $("tvPlayPauseBtn").textContent = "▶ ቀጥል (Resume)";
-    $("tvPlayPauseBtn").className = "btnGreen";
-    cloud.rpc("tv_test_control", { p_game_id: tvState.gameId, p_action: "pause" });
-  } else {
-    tvState.isRunning = true;
-    $("tvPlayPauseBtn").textContent = "⏸ አቁም (Pause)";
-    $("tvPlayPauseBtn").className = "btnRed";
-    cloud.rpc("tv_test_control", { p_game_id: tvState.gameId, p_action: "resume" });
-    tvState.timer = setInterval(drawNextTvBall, 3000);
-  }
-}
-
-async function endTvGame() {
-  if (!confirm("እርግጠኛ ነዎት ይህንን ጨዋታ ማጠናቀቅ ይፈልጋሉ?")) return;
-  if (tvState.timer) clearInterval(tvState.timer);
-  tvState.isRunning = false;
-
-  await cloud.rpc("tv_test_control", { p_game_id: tvState.gameId, p_action: "finish" });
-  showScreen("homeScreen");
-  loadStats();
-}
-
-/* VERIFICATION SYSTEM */
-async function verifyCartelaClaim() {
-  const cardNum = parseInt($("claimCardNum").value);
-  if (!cardNum || cardNum < 1 || cardNum > 500) {
-    alert("እባክዎ ትክክለኛ የካርቴላ ቁጥር (1-500) ያስገቡ");
-    return;
-  }
-
-  const resBox = $("claimResultBox");
-  resBox.style.display = "block";
-  resBox.textContent = "⏳ በክላውድ እየተረጋገጠ ነው...";
-  resBox.style.background = "var(--panel2)";
-  resBox.style.color = "var(--text)";
-
-  try {
-    if (!tvState.rules) {
-      const { data: r } = await cloud.from("tv_test_rules").select("*").eq("id",1).single();
-      tvState.rules = r;
-    }
-
-    const { data: verifyRes, error: vErr } = await cloud.rpc("beka_test_verify_card", {
-      p_cartela: cardNum,
-      p_registered: tvState.soldCards,
-      p_drawn: tvState.drawn,
-      p_mode: tvState.mode,
-      p_stage: tvState.stage,
-      p_rules: tvState.rules
-    });
-
-    if (vErr) throw vErr;
-
-    const { data: cardCells } = await cloud.rpc("beka_cartela", { p_number: cardNum });
-    renderClaimCard(cardCells, verifyRes);
-
-    if (verifyRes.valid) {
-      beep(1000, 0.4);
-      resBox.style.background = "#10d58a22";
-      resBox.style.color = "var(--primary)";
-      resBox.innerHTML = `🎉 <strong>ትክክለኛ ቢንጎ! (VALID BINGO)</strong><br>ካርቴላ: ${cardNum} | ደራሽ: ${tvState.prize} ETB<br>ንድፍ: ${verifyRes.winning_patterns.join(', ')}`;
-    } else {
-      resBox.style.background = "#ff4d4d22";
-      resBox.style.color = "var(--danger)";
-      resBox.innerHTML = `❌ <strong>ውድቅ ቢንጎ! (${verifyRes.status})</strong><br>ካርቴላው አልዘጋም ወይም አልተመዘገበም።`;
-    }
-  } catch(err) {
-    resBox.textContent = "⚠ ስህተት: " + err.message;
-  }
-}
-
-function renderClaimCard(cells, verifyRes) {
-  const container = $("claimCardDisplay");
-  container.innerHTML = "";
-  if (!cells || cells.length !== 25) return;
-
-  cells.forEach((val) => {
-    const div = document.createElement("div");
-    div.className = "cvCell";
-    div.textContent = val === 0 ? "★" : val;
-
-    if (val === 0 || tvState.drawn.includes(val)) {
-      div.classList.add("cvHit");
-    }
-    if (verifyRes?.valid) {
-      div.classList.add("cvWin");
-    }
-    container.appendChild(div);
-  });
-}
-
-function closeModal() {
-  $("verifyModal").style.display = "none";
-  $("claimResultBox").style.display = "none";
-  $("claimCardDisplay").innerHTML = "";
-  $("claimCardNum").value = "";
-}
-
-/* SINGLE CARTELA VIEWER */
-async function loadSingleCartela(n) {
-  n = parseInt(n) || 1;
-  $("cvTitle").textContent = `🎫 CARTELA ${String(n).padStart(3,'0')}`;
-  const grid = $("singleCardGrid");
-  grid.innerHTML = "⏳...";
-
-  const { data: cells } = await cloud.rpc("beka_cartela", { p_number: n });
-  if (!cells || cells.length !== 25) return;
-  grid.innerHTML = "";
-
-  cells.forEach(val => {
-    const d = document.createElement("div");
-    d.className = "cvCell";
-    d.textContent = val === 0 ? "★" : val;
-    if (val === 0) d.style.background = "var(--accent)";
-    grid.appendChild(d);
-  });
-}
-
-window.addEventListener("DOMContentLoaded", init);
-</script>
-</body>
-</html>
+    <!-- DIRECT NUMBER INPUT -->
+    <div style="display:flex;gap:8px;margin-bottom:10px;">
+   
