@@ -20,7 +20,7 @@ body[data-theme="ethiopia"]{--bg:#0c140c;--panel:#142414;--panel2:#1e361e;--acce
 body{background:var(--bg);color:var(--text);min-height:100vh;padding:12px;display:flex;justify-content:center;}
 main{width:100%;max-width:850px;}
 
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding:4px 0;}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
 .brand{font-size:22px;font-weight:900;color:var(--accent);display:flex;align-items:center;gap:8px;}
 select,button,input{border-radius:12px;font-size:15px;}
 select{background:var(--panel);color:var(--text);border:1px solid var(--border);padding:8px 12px;}
@@ -52,7 +52,6 @@ input[type="text"],input[type="email"],input[type="password"],input[type="number
 #message{background:#ff4d4d22;border:1px solid var(--danger);color:#ff9292;padding:12px;border-radius:12px;margin-bottom:12px;display:none;font-size:14px;}
 .activeGameAlert{background:#ffd3431a;border:1px solid var(--accent);padding:14px;border-radius:14px;margin-bottom:14px;}
 
-/* TV GAME SPECIFIC */
 .tvHeader{display:flex;justify-content:space-between;align-items:center;background:var(--panel2);padding:12px 16px;border-radius:16px;margin-bottom:10px;}
 .derashBox{background:linear-gradient(135deg,#d97706,#ffd343);color:#071521;padding:8px 16px;border-radius:14px;text-align:center;}
 .derashBox .amount{font-size:26px;font-weight:900;}
@@ -74,7 +73,6 @@ input[type="text"],input[type="email"],input[type="password"],input[type="number
 
 .controls{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin-top:10px;}
 
-/* MODAL & CARTELA */
 .modalOverlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);display:none;align-items:center;justify-content:center;padding:14px;z-index:99;}
 .modalContent{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:18px;width:100%;max-width:440px;}
 
@@ -127,7 +125,7 @@ input[type="text"],input[type="email"],input[type="password"],input[type="number
     </div>
   </div>
 
-  <!-- ACTIVE GAME NOTIFICATION BANNER -->
+  <!-- ACTIVE GAME RECOVERY BANNER -->
   <div id="activeGameBox" class="activeGameAlert" style="display:none;">
     <strong style="color:var(--accent);">⚠️ በሂደት ላይ ያለ ክፍት ጨዋታ አለ!</strong>
     <p style="font-size:12px;color:var(--muted);margin:4px 0 10px 0;">የቀደመውን ጨዋታ ሳያጠናቅቁ አዲስ መክፈት አይቻልም።</p>
@@ -180,7 +178,7 @@ input[type="text"],input[type="email"],input[type="password"],input[type="number
       <button type="button" class="btnAction priceBtn" data-price="100" style="justify-content:center;">100 ብር</button>
     </div>
 
-    <!-- CUSTOM NUMBER OF PLAYERS / CARDS -->
+    <!-- ANY CUSTOM NUMBER OF PLAYERS -->
     <label style="font-size:13px;color:var(--muted);display:block;margin-bottom:4px;">3. የሚጫወቱ ካርቴላዎች ብዛት (ወይም የተጫዋቾች ብዛት)</label>
     <div style="display:flex;gap:8px;margin-bottom:8px;">
       <input id="customCardCount" type="number" min="2" max="500" value="23" style="margin-bottom:0;font-size:18px;font-weight:bold;text-align:center;">
@@ -285,7 +283,6 @@ input[type="text"],input[type="email"],input[type="password"],input[type="number
     </div>
     <div id="claimResultBox" style="display:none;padding:10px;border-radius:10px;margin-bottom:10px;font-size:13px;text-align:center;"></div>
     
-    <!-- CARD BINGO HEADER & GRID -->
     <div class="cardGridHeader">
       <div style="background:var(--bColor);">B</div>
       <div style="background:var(--iColor);">I</div>
@@ -307,6 +304,6 @@ input[type="text"],input[type="email"],input[type="password"],input[type="number
       <span id="cardPageIndicator" style="font-size:12px;color:var(--muted);">1 - 100</span>
     </div>
 
-    <!-- DIRECT NUMBER INPUT -->
     <div style="display:flex;gap:8px;margin-bottom:10px;">
-   
+      <input id="cartelaNumInput" type="number" min="1" max="500" value="1" style="margin-bottom:0;">
+      <button id="btnLoadSingleCard" cl
