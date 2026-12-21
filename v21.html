@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="UTF-8">
+
+<meta name="viewport"
+ content="width=device-width,initial-scale=1,
+ viewport-fit=cover">
+
+<title>Beka Bingo V2.1</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+
+<style>
+
+:root{
+  --bg:#071521;
+  --panel:#11273b;
+  --panel2:#19364e;
+  --accent:#ffd343;
+  --primary:#10d58a;
+  --text:#f5f7ff;
+  --muted:#b2c4d7;
+  --border:#29465e;
+  --buttonText:#061721;
+}
+
+body[data-theme="green"]{
+  --bg:#041b13;
+  --panel:#0c3021;
+  --panel2:#174631;
+  --accent:#ffd447;
+  --primary:#38e096;
+  --border:#286044;
+  --muted:#bad7c9;
+}
+
+body[data-theme="purple"]{
+  --bg:#100824;
+  --panel:#24133f;
+  --panel2:#392059;
+  --accent:#f5a5ff;
+  --primary:#63eaff;
+  --border:#593782;
+  --muted:#d3c4ee;
+}
+
+body[data-theme="ethiopia"]{
+  --bg:#101610;
+  --panel:#163321;
+  --panel2:#214b30;
+  --accent:#ffda31;
+  --primary:#63df89;
+  --border:#436447;
+  --muted:#c8d9c8;
+}
+
+*{
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+  min-height:100vh;
+  transition:background .25s;
+}
+
+button,input,select{
+  font:inherit;
+}
+
+button{
+  cursor:pointer;
+  border:0;
+}
+
+button:disabled{
+  opacity:.5;
+  cursor:wait;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible{
+  outline:3px solid var(--accent);
+  outline-offset:3px;
+}
+
+.app{
+  max-width:720px;
+  margin:auto;
+  padding:16px;
+  padding-bottom:55px;
+}
+
+.flag{
+  display:none;
+  height:5px;
+  background:linear-gradient(
+    to right,
+    #18a348 33.33%,
+    #fddd25 33.33% 66.66%,
+    #e23939 66.66%
+  );
+}
+
+body[data-theme="ethiopia"] .flag{
+  display:block;
+}
+
+.top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  margin-bottom:18px;
+}
+
+.brand{
+  font-weight:900;
+  color:var(--accent);
+  font-size:18px;
+}
+
+select{
+  background:var(--panel);
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:10px;
+  max-width:100%;
+}
+
+.hero{
+  text-align:center;
+  padding:25px 0 18px;
+}
+
+.logo{
+  width:96px;
+  height:96px;
+  margin:auto;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  background:var(--panel2);
+  border:3px solid var(--accent);
+  font-size:53px;
+}
+
+h1{
+  font-size:31px;
+  color:var(--accent);
+  margin:14px 0 4px;
+  letter-spacing:1px;
+}
+
+h2{
+  font-size:21px;
+  margin:8px 0 14px;
+}
+
+h3{
+  margin:10px 0;
+}
+
+p{
+  line-height:1.6;
+}
+
+.muted{
+  color:var(--muted);
+  font-size:13px;
+}
+
+.panel{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:18px;
+  margin-bottom:15px;
+}
+
+input{
+  width:100%;
+  background:var(--bg);
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:15px;
+  margin:7px 0 14px;
+  font-size:16px;
+}
+
+label{
+  color:var(--muted);
+  display:block;
+  font-size:14px;
+}
+
+.btn{
+  width:100%;
+  min-height:50px;
+  padding:14px;
+  border-radius:14px;
+  font-weight:800;
+  background:var(--primary);
+  color:var(--buttonText);
+  margin:5px 0;
+}
+
+.gold{
+  background:var(--accent);
+}
+
+.secondary{
+  background:var(--panel2);
+  color:var(--text);
+  border:1px solid var(--border);
+}
+
+.danger{
+  background:#532431;
+  color:#ffd6df;
+}
+
+.row{
+  display:flex;
+  gap:10px;
+  align-items:center;
+}
+
+.row>*{
+  min-width:0;
+}
+
+.row .btn{
+  flex:1;
+}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;
+  margin-bottom:15px;
+}
+
+.stat{
+  background:var(--panel);
+  padding:17px;
+  border:1px solid var(--border);
+  border-radius:18px;
+}
+
+.stat strong{
+  display:block;
+  font-size:30px;
+  color:var(--accent);
+  margin-top:8px;
+}
+
+.stat span{
+  color:var(--muted);
+  font-size:14px;
+}
+
+.menu{
+  background:var(--panel);
+  border:1px solid var(--border);
+  color:var(--text);
+  width:100%;
+  text-align:left;
+  padding:18px;
+  border-radius:15px;
+  margin-bottom:10px;
+  font-weight:700;
+  font-size:16px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.menu:active,.btn:active{
+  transform:scale(.98);
+}
+
+.badge{
+  display:inline-block;
+  padding:7px 12px;
+  border-radius:30px;
+  background:#154c38;
+  color:#aaffcf;
+  font-size:12px;
+  font-weight:bold;
+}
+
+.testing{
+  color:var(--accent);
+  background:var(--panel2);
+  padding:11px;
+  text-align:center;
+  border-radius:12px;
+  font-size:12px;
+  margin:12px 0;
+}
+
+.screen{
+  display:none;
+}
+
+.screen.active{
+  display:block;
+}
+
+.hidden{
+  display:none!important;
+}
+
+.themegrid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+
+.themebox{
+  padding:20px 10px;
+  border:2px solid transparent;
+  color:white;
+  font-weight:bold;
+  min-height:115px;
+  border-radius:16px;
+}
+
+.themebox.selected{
+  border-color:white;
+}
+
+.themebox span{
+  display:block;
+  font-size:28px;
+  margin-bottom:8px;
+}
+
+.navy{
+  background:linear-gradient(135deg,#071521,#205079);
+}
+
+.green{
+  background:linear-gradient(135deg,#041b13,#167345);
+}
+
+.purple{
+  background:linear-gradient(135deg,#1c0b39,#8036c7);
+}
+
+.ethiopia{
+  background:linear-gradient(
+    135deg,#126b35,#765e14,#8c2929
+  );
+}
+
+.cardgrid{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:5px;
+  margin-top:15px;
+}
+
+.cell{
+  aspect-ratio:1;
+  display:grid;
+  place-items:center;
+  background:#f5f7ff;
+  color:#101c2c;
+  font-weight:900;
+  font-size:clamp(20px,6vw,35px);
+  border-radius:9px;
+}
+
+.cell.head{
+  color:white;
+  aspect-ratio:auto;
+  padding:12px 0;
+}
+
+.cell.free{
+  background:var(--accent);
+  color:#162233;
+}
+
+.numbergrid{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:6px;
+  margin-top:14px;
+}
+
+.num{
+  background:var(--panel2);
+  color:var(--text);
+  border:1px solid var(--border);
+  padding:11px 2px;
+  border-radius:9px;
+  font-weight:700;
+}
+
+.num.chosen{
+  background:var(--accent);
+  color:#061721;
+}
+
+.entry{
+  background:var(--panel2);
+  padding:14px;
+  border:1px solid var(--border);
+  border-radius:14px;
+  margin-bottom:10px;
+  overflow-wrap:anywhere;
+}
+
+.entry strong{
+  display:block;
+  color:var(--accent);
+  margin-bottom:8px;
+}
+
+.entry small{
+  display:block;
+  margin-top:5px;
+  color:var(--muted);
+  line-height:1.5;
+}
+
+#message{
+  display:none;
+  padding:14px;
+  background:#562637;
+  color:#ffe4ed;
+  border:1px solid #aa526b;
+  border-radius:14px;
+  margin:12px 0;
+  overflow-wrap:anywhere;
+}
+
+#message.ok{
+  background:#154c38;
+  border-color:#358859;
+  color:#c5ffda;
+}
+
+#message.visible{
+  display:block;
+}
+
+.footer{
+  color:var(--muted);
+  text-align:center;
+  font-size:12px;
+  margin-top:25px;
+}
+
+@media(min-width:600px){
+  .stats{
+    grid-template-columns:repeat(4,1fr);
+  }
+
+  .numbergrid{
+    grid-template-columns:repeat(10,1fr);
+  }
+}
+
+</style>
+</head>
+
+<body data-theme="navy">
+
+<div class="flag"></div>
+
+<div class="app">
+
+<header class="top">
+
+<div class="brand">🎱 BEKA BINGO</div>
+
+<select id="language" aria-label="Language">
+  <option value="am">አማርኛ</option>
+  <option value="om">Afaan Oromoo</option>
+</select>
+
+</header>
+
+<div id="message" role="status"></div>
+
+<!-- LOGIN -->
+
+<section id="loginScreen" class="screen active">
+
+<div class="hero">
+
+<div class="logo">🎱</div>
+
+<h1>BEKA BINGO</h1>
+
+<h2>በቃ ቢንጎ</h2>
+
+<div class="muted">CLOUD VERSION 2.1</div>
+
+</div>
+
+<div class="panel">
+
+<h2 data-am="🔐 ወደ መለያዎ ይግቡ"
+ data-om="🔐 Gara herrega keessanii seenaa">
+</h2>
+
+<form id="loginForm">
+
+<label for="email"
+ data-am="ኢሜይል"
+ data-om="Imeelii"></label>
+
+<input id="email" type="email"
+ autocomplete="username"
+ required>
+
+<label for="password"
+ data-am="የይለፍ ቃል"
+ data-om="Jecha darbii"></label>
+
+<input id="password"
+ type="password"
+ autocomplete="current-password"
+ required>
+
+<button type="button"
+ id="showPass"
+ class="btn secondary"
+ data-am="👁 የይለፍ ቃል አሳይ"
+ data-om="👁 Jecha darbii agarsiisi">
+</button>
+
+<button type="submit"
+ id="loginBtn"
+ class="btn gold"
+ data-am="🔐 ግባ"
+ data-om="🔐 Seeni">
+</button>
+
+</form>
+
+</div>
+
+<div class="testing"
+ data-am="የሙከራ ስሪት · የገንዘብ ግብይት የለም"
+ data-om="Vershinii yaalii · Daddabarsi maallaqaa hin jiru">
+</div>
+
+</section>
+
+<!-- DASHBOARD -->
+
+<section id="homeScreen" class="screen">
+
+<div class="panel">
+
+<span class="badge" id="connection"></span>
+
+<h2 id="roleTitle"></h2>
+
+<div id="userCode" class="muted"></div>
+
+<div class="testing"
+ data-am="የክላውድ ሙከራ · የገንዘብ ግብይት የለም"
+ data-om="Yaalii cloud · Daddabarsi maallaqaa hin jiru">
+</div>
+
+</div>
+
+<div class="stats" id="ownerStats">
+
+<div class="stat">
+<span data-am="👥 ወኪሎች"
+ data-om="👥 Bakka bu'oota"></span>
+<strong id="agentCount">—</strong>
+</div>
+
+<div class="stat">
+<span data-am="🟢 ንቁ"
+ data-om="🟢 Hojii irra"></span>
+<strong id="activeCount">—</strong>
+</div>
+
+<div class="stat">
+<span data-am="🔴 የታገዱ"
+ data-om="🔴 Ugguraman"></span>
+<strong id="blockedCount">—</strong>
+</div>
+
+<div class="stat">
+<span data-am="🎱 ቀጥታ ጨዋታ"
+ data-om="🎱 Tapha kallattii"></span>
+<strong id="liveCount">—</strong>
+</div>
+
+</div>
+
+<button class="menu" id="openCards">
+<span data-am="🎟️ 500 ካርቴላዎች"
+ data-om="🎟️ Kaartellaawwan 500"></span>
+<span>›</span>
+</button>
+
+<button class="menu ownerOnly" id="openAgents">
+<span data-am="👥 ወኪሎችን አሳይ"
+ data-om="👥 Bakka bu'oota ilaali"></span>
+<span>›</span>
+</button>
+
+<button class="menu" id="openHistory">
+<span data-am="📋 የሙከራ ጨዋታ ታሪክ"
+ data-om="📋 Seenaa tapha yaalii"></span>
+<span>›</span>
+</button>
+
+<button class="menu ownerOnly" id="openRules">
+<span data-am="🏆 የጨዋታ ደንቦች"
+ data-om="🏆 Seerota taphaa"></span>
+<span>›</span>
+</button>
+
+<button class="menu ownerOnly" id="openThemes">
+<span data-am="🎨 የመተግበሪያ ገጽታ"
+ data-om="🎨 Bifa appii"></span>
+<span>›</span>
+</button>
+
+<button class="menu" id="refreshBtn">
+<span data-am="🔄 አድስ"
+ data-om="🔄 Haaromsi"></span>
+<span>›</span>
+</button>
+
+<button class="menu" id="fullScreenBtn">
+<span data-am="⛶ ሙሉ ማያ"
+ data-om="⛶ Iskiriinii guutuu"></span>
+<span>›</span>
+</button>
+
+<button class="btn danger" id="logoutBtn"
+ data-am="🚪 ውጣ"
+ data-om="🚪 Ba'i">
+</button>
+
+</section>
+
+<!-- THEMES -->
+
+<section id="themeScreen" class="screen">
+
+<button class="btn secondary back"
+ data-am="← ተመለስ"
+ data-om="← Deebi'i"></button>
+
+<div class="panel">
+
+<h2 data-am="🎨 ገጽታ ይምረጡ"
+ data-om="🎨 Bifa filadhu"></h2>
+
+<div class="themegrid">
+
+<button class="themebox navy"
+ data-choice="navy">
+<span>🔵</span>
+Royal Navy
+</button>
+
+<button class="themebox green"
+ data-choice="green">
+<span>🟢</span>
+Royal Green
+</button>
+
+<button class="themebox purple"
+ data-choice="purple">
+<span>🟣</span>
+Neon Premium
+</button>
+
+<button class="themebox ethiopia"
+ data-choice="ethiopia">
+<span>🇪🇹</span>
+Ethiopian Pride
+</button>
+
+</div>
+
+<p class="muted"
+ data-am="የገጽታ ምርጫዎ በዚህ መሣሪያ ይቀመጣል።"
+ data-om="Filannoon bifa keessanii meeshaa kana irratti kuufama.">
+</p>
+
+</div>
+
+</section>
+
+<!-- CARTELAS -->
+
+<section id="cardScreen" class="screen">
+
+<button class="btn secondary back"
+ data-am="← ተመለስ"
+ data-om="← Deebi'i"></button>
+
+<div class="panel">
+
+<h2 id="cardTitle">CARTELA 001</h2>
+
+<form id="cardForm">
+
+<label for="cardNumber"
+ data-am="የካርቴላ ቁጥር (1–500)"
+ data-om="Lakkoofsa kaartellaa (1–500)">
+</label>
+
+<div class="row">
+
+<input id="cardNumber"
+ type="number"
+ min="1"
+ max="500"
+ step="1"
+ value="1"
+ required>
+
+<button class="btn gold" type="submit">
+🔍
+</button>
+
+</div>
+
+</form>
+
+<div id="cardGrid" class="cardgrid"></div>
+
+<div class="row">
+
+<button class="btn secondary" id="previousCard">
+◀
+</button>
+
+<button class="btn secondary" id="nextCard">
+▶
+</button>
+
+</div>
+
+<div class="row">
+
+<button class="btn secondary" id="previousPage">
+◀
+</button>
+
+<strong id="pageTitle">001–100</strong>
+
+<button class="btn secondary" id="nextPage">
+▶
+</button>
+
+</div>
+
+<div id="numberGrid" class="numbergrid"></div>
+
+</div>
+
+</section>
+
+<!-- AGENTS -->
+
+<section id="agentScreen" class="screen">
+
+<button class="btn secondary back"
+ data-am="← ተመለስ"
+ data-om="← Deebi'i"></button>
+
+<div class="panel">
+
+<h2 data-am="👥 ወኪሎች"
+ data-om="👥 Bakka bu'oota"></h2>
+
+<div id="agentList"></div>
+
+</div>
+
+</section>
+
+<!-- HISTORY -->
+
+<section id="historyScreen" class="screen">
+
+<button class="btn secondary back"
+ data-am="← ተመለስ"
+ data-om="← Deebi'i"></button>
+
+<div class="panel">
+
+<h2 data-am="📋 የሙከራ ጨዋታዎች"
+ data-om="📋 Taphoota yaalii"></h2>
+
+<div id="gameList"></div>
+
+</div>
+
+</section>
+
+<!-- RULES -->
+
+<section id="ruleScreen" class="screen">
+
+<button class="btn secondary back"
+ data-am="← ተመለስ"
+ data-om="← Deebi'i"></button>
+
+<div class="panel">
+
+<h2 data-am="🏆 የጨዋታ ደንቦች"
+ data-om="🏆 Seerota taphaa"></h2>
+
+<div id="ruleList"></div>
+
+</div>
+
+</section>
+
+<div class="footer">
+BEKA BINGO · V2.1<br>
+Cloud Development Edition
+</div>
+
+</div>
+
+<script>
+
+"use strict";
+
+// ====================================
+// SUPABASE PUBLIC CONNECTION
+// ====================================
+
+const SUPABASE_URL =
+"https://ekgfyeffushthcsmgkzo.supabase.co";
+
+const SUPABASE_KEY =
+"PASTE_YOUR_PUBLIC_KEY_HERE";
+
+// ====================================
+
+const $ = id => document.getElementById(id);
+
+let cloud = null;
+let profile = null;
+let language = "am";
+let theme = "navy";
+let cardNumber = 1;
+let cardPage = 0;
+let requestNumber = 0;
+let sessionVersion = 0;
+
+const telegram = window.Telegram?.WebApp;
+
+try{
+  telegram?.ready();
+  telegram?.expand();
+}catch(e){}
+
+function tr(am,om){
+  return language === "om" ? om : am;
+}
+
+function readPreference(key,fallback){
+  try{
+    return localStorage.getItem(key) || fallback;
+  }catch(e){
+    return fallback;
+  }
+}
+
+function savePreference(key,value){
+  try{
+    localStorage.setItem(key,value);
+  }catch(e){}
+}
+
+function showMessage(text,ok=false){
+  $("message").textContent = text;
+  $("message").className =
+    "visible" + (ok ? " ok" : "");
+
+  $("message").scrollIntoView({
+    behavior:"smooth",
+    block:"nearest"
+  });
+}
+
+function clearMessage(){
+  $("message").className = "";
+  $("message").textContent = "";
+}
+
+function screen(id){
+
+  if(id !== "loginScreen" && !profile){
+    return;
+  }
+
+  clearMessage();
+
+  document.querySelectorAll(".screen")
+    .forEach(el=>{
+      el.classList.toggle("active",el.id===id);
+    });
+
+  window.scrollTo(0,0);
+}
+
+function applyLanguage(){
+
+  document.documentElement.lang = language;
+
+  $("language").value = language;
+
+  document.querySelectorAll("[data-am]")
+    .forEach(el=>{
+      el.textContent = el.dataset[language];
+    });
+
+  updatePasswordLabel();
+
+  if(profile){
+    paintIdentity();
+  }
+}
+
+function updatePasswordLabel(){
+
+  const hidden = $("password").type === "password";
+
+  $("showPass").textContent = hidden
+    ? tr(
+        "👁 የይለፍ ቃል አሳይ",
+        "👁 Jecha darbii agarsiisi"
+      )
+    : tr(
+        "🙈 የይለፍ ቃል ደብቅ",
+        "🙈 Jecha darbii dhoksi"
+      );
+}
+
+function applyTheme(value){
+
+  const supported = [
+    "navy","green","purple","ethiopia"
+  ];
+
+  theme = supported.includes(value)
+    ? value : "navy";
+
+  document.body.dataset.theme = theme;
+
+  document.querySelectorAll(".themebox")
+    .forEach(el=>{
+      el.classList.toggle(
+        "selected",
+        el.dataset.choice === theme
+      );
+    });
+}
+
+function createCloud(){
+
+  if(!window.supabase){
+    throw new Error(
+      "Supabase library unavailable. Check internet."
+    );
+  }
+
+  if(
+    !SUPABASE_KEY ||
+    SUPABASE_KEY.includes("PASTE_")
+  ){
+    throw new Error(
+      "Add your Supabase public key before login."
+    );
+  }
+
+  if(SUPABASE_KEY.startsWith("sb_secret_")){
+    throw new Error(
+      "Secret keys must never be used here."
+    );
+  }
+
+  if(SUPABASE_KEY.startsWith("eyJ")){
+    try{
+
+      let part = SUPABASE_KEY.split(".")[1]
+        .replace(/-/g,"+")
+        .replace(/_/g,"/");
+
+      const info = JSON.parse(
+        atob(part.padEnd(
+          Math.ceil(part.length/4)*4,"="
+        ))
+      );
+
+      if(info.role !== "anon"){
+        throw new Error();
+      }
+
+    }catch(e){
+      throw new Error(
+        "Use only your public anon key."
+      );
+    }
+  }else if(
+    !SUPABASE_KEY.startsWith("sb_publishable_")
+  ){
+    throw new Error(
+      "Use a Supabase publishable or anon key."
+    );
+  }
+
+  return window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY,
+    {
+      auth:{
+        persistSession:false,
+        autoRefreshToken:true,
+        detectSessionInUrl:false
+      }
+    }
+  );
+}
+
+async function login(event){
+
+  event.preventDefault();
+  clearMessage();
+
+  $("loginBtn").disabled = true;
+
+  try{
+
+    cloud = createCloud();
+
+    const email = $("email").value.trim();
+    const password = $("password").value;
+
+    const {data,error} =
+      await cloud.auth.signInWithPassword({
+        email,password
+      });
+
+    $("password").value = "";
+
+    if(error){
+      throw error;
+    }
+
+    const result = await cloud
+      .from("profiles")
+      .select(
+        "id,user_code,role,full_name,is_active"
+      )
+      .eq("id",data.user.id)
+      .single();
+
+    if(result.error){
+      throw result.error;
+    }
+
+    if(!result.data.is_active){
+      throw new Error(
+        tr(
+          "ይህ መለያ ታግዷል።",
+          "Herregni kun uggurameera."
+        )
+      );
+    }
+
+    profile = result.data;
+    sessionVersion++;
+
+    paintIdentity();
+
+    screen("homeScreen");
+
+    await refreshStats();
+
+  }catch(error){
+
+    if(!profile && cloud){
+      try{
+        await cloud.auth.signOut({
+          scope:"local"
+        });
+      }catch(e){}
+
+      cloud = null;
+    }
+
+    showMessage(
+      error.message || "Login failed"
+    );
+
+  }finally{
+
+    $("password").value = "";
+    $("loginBtn").disabled = false;
+
+  }
+}
+
+function paintIdentity(){
+
+  if(!profile) return;
+
+  const titles = {
+
+    owner:tr(
+      "👑 የባለቤት ዳሽቦርድ",
+      "👑 Gabatee abbaa qabeenyaa"
+    ),
+
+    agent:tr(
+      "🏪 የወኪል ዳሽቦርድ",
+      "🏪 Gabatee bakka bu'aa"
+    ),
+
+    player:tr(
+      "🎱 የተጫዋች መለያ",
+      "🎱 Herrega taphataa"
+    )
+  };
+
+  $("roleTitle").textContent =
+    titles[profile.role] || profile.role;
+
+  $("userCode").textContent =
+    profile.user_code +
+    (profile.full_name
+      ? " · " + profile.full_name
+      : "");
+
+  $("connection").textContent =
+    tr(
+      "🟢 ክላውድ ገብቷል",
+      "🟢 Cloud keessa seename"
+    );
+
+  const owner = profile.role === "owner";
+
+  $("ownerStats").classList.toggle(
+    "hidden",!owner
+  );
+
+  document.querySelectorAll(".ownerOnly")
+    .forEach(el=>{
+      el.classList.toggle("hidden",!owner);
+    });
+}
+
+async function refreshStats(){
+
+  if(!profile || !cloud) return;
+
+  const version = sessionVersion;
+
+  try{
+
+    const current = await cloud
+      .from("profiles")
+      .select(
+        "id,user_code,role,full_name,is_active"
+      )
+      .eq("id",profile.id)
+      .single();
+
+    if(version !== sessionVersion) return;
+
+    if(current.error){
+      throw current.error;
+    }
+
+    if(!current.data.is_active){
+      await logout();
+      return;
+    }
+
+    profile = current.data;
+    paintIdentity();
+
+    if(profile.role !== "owner") return;
+
+    const results = await Promise.all([
+
+      cloud.from("agents")
+        .select("id",{
+          count:"exact",head:true
+        }),
+
+      cloud.from("agents")
+        .select("id",{
+          count:"exact",head:true
+        })
+        .eq("status","active"),
+
+      cloud.from("agents")
+        .select("id",{
+          count:"exact",head:true
+        })
+        .eq("status","suspended"),
+
+      cloud.from("tv_test_games")
+        .select("id",{
+          count:"exact",head:true
+        })
+        .eq("status","live")
+
+    ]);
+
+    if(version !== sessionVersion) return;
+
+    for(const result of results){
+      if(result.error) throw result.error;
+    }
+
+    $("agentCount").textContent =
+      results[0].count;
+
+    $("activeCount").textContent =
+      results[1].count;
+
+    $("blockedCount").textContent =
+      results[2].count;
+
+    $("liveCount").textContent =
+      results[3].count;
+
+  }catch(error){
+
+    if(version !== sessionVersion) return;
+
+    $("connection").textContent =
+      "⚠ " + tr(
+        "ማደስ አልተሳካም",
+        "Haaromsuun hin milkoofne"
+      )
