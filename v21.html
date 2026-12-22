@@ -1934,220 +1934,103 @@ window.finishCurrentGame = function() {
 setInterval(injectClaimVerifyButton, 1000);
 </script>
 <!-- ========================================================
-     BEKA BINGO: OWNER FINANCIAL DASHBOARD & COMMISSION TRACKER
+     BEKA BINGO: COMPACT OWNER FINANCIAL DASHBOARD
      ======================================================== -->
-<style>
-  #finModal { position:fixed; inset:0; z-index:10005; background:rgba(2,6,23,0.95); backdrop-filter:blur(10px); display:none; flex-direction:column; padding:12px; }
-  .fin-container { max-width:600px; width:100%; margin:0 auto; display:flex; flex-direction:column; height:100%; }
-  .fin-card { background:#0f172a; border:1px solid #1e293b; border-radius:12px; padding:10px 12px; }
-  .fin-chip { padding:5px 10px; font-size:11px; font-weight:800; border-radius:8px; border:1px solid #334155; background:#1e293b; color:#94a3b8; cursor:pointer; }
-  .fin-chip.active { background:#0284c7; color:#fff; border-color:#38bdf8; }
-</style>
-
-<div id="finModal">
-  <div class="fin-container">
-    <!-- Header -->
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <div>
-        <h2 style="color:#f59e0b; font-size:16px; font-weight:900; margin:0;">📊 የገንዘብ ሪፖርትና ኮሚሽን (Financial Audit)</h2>
-        <span style="font-size:10px; color:#94a3b8;">ባለቤት ኮድ: USR-914503</span>
-      </div>
-      <button onclick="closeFinModal()" style="background:#ef4444; color:#fff; border:none; width:30px; height:30px; border-radius:50%; font-weight:900; cursor:pointer;">✕</button>
+<div id="finModal" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(2,6,23,0.96);padding:14px;overflow-y:auto;font-family:sans-serif;">
+  <div style="max-width:480px;margin:0 auto;color:#fff;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;border-bottom:1px solid #1e293b;padding-bottom:8px;">
+      <h2 style="color:#f59e0b;font-size:16px;font-weight:900;margin:0;">📊 የገንዘብ ሪፖርት (Financial Audit)</h2>
+      <button onclick="document.getElementById('finModal').style.display='none'" style="background:#ef4444;color:#fff;border:none;padding:5px 12px;border-radius:8px;font-weight:900;cursor:pointer;">✕ ዝጋ</button>
     </div>
 
-    <!-- Time Filter Pills -->
-    <div style="display:flex; gap:6px; margin-bottom:10px;">
-      <button class="fin-chip active" id="finFilterToday" onclick="setFinFilter('today')">ዛሬ (Today)</button>
-      <button class="fin-chip" id="finFilterYest" onclick="setFinFilter('yesterday')">ትናንት (Yesterday)</button>
-      <button class="fin-chip" id="finFilterAll" onclick="setFinFilter('all')">በሙሉ (All Time)</button>
-    </div>
-
-    <!-- 4 Key Financial Metric Cards -->
-    <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; margin-bottom:10px;">
-      <div class="fin-card" style="border-left:4px solid #38bdf8;">
-        <div style="font-size:10px; color:#94a3b8; font-weight:700;">ጠቅላላ ሽያጭ (Turnover)</div>
-        <div id="kpiGross" style="font-size:16px; font-weight:900; color:#ffffff;">0 ETB</div>
-        <div id="kpiGamesCount" style="font-size:10px; color:#38bdf8;">0 ጨዋታዎች</div>
+    <!-- 4 KPI Cards -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+      <div style="background:#0f172a;border-left:4px solid #38bdf8;padding:8px 10px;border-radius:8px;">
+        <div style="font-size:10px;color:#94a3b8;">ጠቅላላ ሽያጭ (Turnover)</div>
+        <div id="kpiGross" style="font-size:15px;font-weight:900;color:#fff;">0 ETB</div>
+        <div id="kpiGames" style="font-size:10px;color:#38bdf8;">0 ጨዋታዎች</div>
       </div>
-      <div class="fin-card" style="border-left:4px solid #f59e0b;">
-        <div style="font-size:10px; color:#94a3b8; font-weight:700;">የቤት ገቢ (20% Cut)</div>
-        <div id="kpiHouseCut" style="font-size:16px; font-weight:900; color:#f59e0b;">0 ETB</div>
-        <div style="font-size:10px; color:#fbbf24;">ጠቅላላ ትርፍ</div>
+      <div style="background:#0f172a;border-left:4px solid #f59e0b;padding:8px 10px;border-radius:8px;">
+        <div style="font-size:10px;color:#94a3b8;">የቤት 20% ትርፍ (House Cut)</div>
+        <div id="kpiCut" style="font-size:15px;font-weight:900;color:#f59e0b;">0 ETB</div>
+        <div style="font-size:10px;color:#fbbf24;">ጠቅላላ ትርፍ</div>
       </div>
-      <div class="fin-card" style="border-left:4px solid #10b981; background:#06231a;">
-        <div style="font-size:10px; color:#6ee7b7; font-weight:700;">👑 የባለቤት ትርፍ (Owner Net)</div>
-        <div id="kpiOwnerNet" style="font-size:17px; font-weight:900; color:#34d399;">0 ETB</div>
-        <div id="kpiOwnerPct" style="font-size:10px; color:#a7f3d0;">60% የቤት ድርሻ</div>
+      <div style="background:#06231a;border-left:4px solid #10b981;padding:8px 10px;border-radius:8px;">
+        <div style="font-size:10px;color:#6ee7b7;">👑 የባለቤት ትርፍ (Owner)</div>
+        <div id="kpiOwner" style="font-size:15px;font-weight:900;color:#34d399;">0 ETB</div>
+        <div id="lblOwnerPct" style="font-size:10px;color:#a7f3d0;">60% ድርሻ</div>
       </div>
-      <div class="fin-card" style="border-left:4px solid #a855f7; background:#1e1035;">
-        <div style="font-size:10px; color:#d8b4fe; font-weight:700;">🤝 የኤጀንት ኮሚሽን (Agent Share)</div>
-        <div id="kpiAgentComm" style="font-size:17px; font-weight:900; color:#c084fc;">0 ETB</div>
-        <div id="kpiAgentPct" style="font-size:10px; color:#e9d5ff;">40% ኮሚሽን</div>
+      <div style="background:#1e1035;border-left:4px solid #c084fc;padding:8px 10px;border-radius:8px;">
+        <div style="font-size:10px;color:#d8b4fe;">🤝 የኤጀንት ኮሚሽን (Agent)</div>
+        <div id="kpiAgent" style="font-size:15px;font-weight:900;color:#c084fc;">0 ETB</div>
+        <div id="lblAgentPct" style="font-size:10px;color:#e9d5ff;">40% ኮሚሽን</div>
       </div>
     </div>
 
     <!-- Commission Split Selector -->
-    <div class="fin-card" style="margin-bottom:10px; display:flex; align-items:center; justify-content:space-between;">
-      <span style="font-size:11px; font-weight:800; color:#cbd5e1;">የኮሚሽን ክፍፍል (ባለቤት / ኤጀንት):</span>
-      <select id="selSplit" onchange="changeCommissionSplit(this.value)"
-        style="background:#090d16; color:#f59e0b; border:1px solid #f59e0b; border-radius:6px; padding:4px 8px; font-size:11px; font-weight:800; outline:none;">
+    <div style="background:#0f172a;border:1px solid #1e293b;border-radius:8px;padding:8px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;">
+      <span style="font-size:11px;font-weight:bold;color:#cbd5e1;">የኮሚሽን ክፍፍል:</span>
+      <select id="selCommSplit" onchange="window.ownerPct=parseInt(this.value,10);renderFin();" style="background:#090d16;color:#f59e0b;border:1px solid #f59e0b;border-radius:6px;padding:4px;font-size:11px;font-weight:bold;">
         <option value="70">70% ባለቤት / 30% ኤጀንት</option>
         <option value="60" selected>60% ባለቤት / 40% ኤጀንት</option>
         <option value="50">50% ባለቤት / 50% ኤጀንት</option>
       </select>
     </div>
 
-    <!-- Detailed Game Logs List -->
-    <div style="flex:1; overflow-y:auto; background:#090d16; border:1px solid #1e293b; border-radius:12px; padding:8px;">
-      <div style="font-size:11px; font-weight:800; color:#94a3b8; margin-bottom:6px; border-bottom:1px solid #1e293b; padding-bottom:4px;">
-        የጨዋታዎች ዝርዝር (Game History Log)
-      </div>
-      <div id="finLogsList" style="display:flex; flex-direction:column; gap:6px;"></div>
-    </div>
+    <!-- Logs -->
+    <div style="font-size:11px;font-weight:bold;color:#94a3b8;margin-bottom:4px;">የጨዋታዎች ዝርዝር (Game History)</div>
+    <div id="finLogContainer" style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;"></div>
   </div>
 </div>
 
 <script>
-// --- Financial Storage & Calculation Engine ---
-window.finFilter = 'today';
-window.ownerSharePct = 60; // Default 60% owner, 40% agent
-
-function getFinRecords() {
-  try {
-    return JSON.parse(localStorage.getItem('beka_fin_records') || '[]');
-  } catch (e) { return []; }
+window.ownerPct = 60;
+function getFinData() {
+  try { return JSON.parse(localStorage.getItem('beka_fin') || '[]'); } catch(e) { return []; }
 }
-
-function saveFinRecords(recs) {
-  localStorage.setItem('beka_fin_records', JSON.stringify(recs));
+function addFinRecord(cards, price) {
+  const g = cards * price, c = Math.floor(g * 0.20), p = g - c;
+  const list = getFinData();
+  list.unshift({ id: 'GM-' + Date.now().toString().slice(-4), t: new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}), c: cards, pr: price, g: g, cut: c, prize: p });
+  localStorage.setItem('beka_fin', JSON.stringify(list));
 }
-
-// Log a finished game automatically
-window.logGameFinancials = function(cardCount, price) {
-  const c = parseInt(cardCount, 10) || 12;
-  const p = parseFloat(price) || 20;
-  const gross = c * p;
-  const houseCut = Math.floor(gross * 0.20);
-  const prize = gross - houseCut;
-
-  const rec = {
-    id: 'GM-' + Date.now().toString().slice(-6),
-    time: new Date().toISOString(),
-    cards: c,
-    price: p,
-    gross: gross,
-    prize: prize,
-    cut: houseCut,
-    agent: window.currentUser?.email?.split('@')[0] || 'Agent-1'
-  };
-
-  const recs = getFinRecords();
-  recs.unshift(rec);
-  saveFinRecords(recs);
-};
-
-// Open & Render Modal
-window.openFinModal = function() {
-  const modal = document.getElementById('finModal');
-  if (modal) {
-    modal.style.display = 'flex';
-    renderFinancials();
-  }
-};
-
-window.closeFinModal = function() {
-  const modal = document.getElementById('finModal');
-  if (modal) modal.style.display = 'none';
-};
-
-window.setFinFilter = function(f) {
-  window.finFilter = f;
-  ['Today', 'Yest', 'All'].forEach(k => {
-    const btn = document.getElementById('finFilter' + k);
-    if (!btn) return;
-    if (k.toLowerCase() === f.slice(0, k.length).toLowerCase()) btn.classList.add('active');
-    else btn.classList.remove('active');
-  });
-  renderFinancials();
-};
-
-window.changeCommissionSplit = function(ownerPct) {
-  window.ownerSharePct = parseInt(ownerPct, 10) || 60;
-  renderFinancials();
-};
-
-function renderFinancials() {
-  const recs = getFinRecords();
-  const now = new Date();
-  const todayStr = now.toISOString().slice(0, 10);
-  const yest = new Date(Date.now() - 86400000);
-  const yestStr = yest.toISOString().slice(0, 10);
-
-  const filtered = recs.filter(r => {
-    const d = r.time.slice(0, 10);
-    if (window.finFilter === 'today') return d === todayStr;
-    if (window.finFilter === 'yesterday') return d === yestStr;
-    return true; // 'all'
-  });
-
-  let totGross = 0, totCut = 0;
-  filtered.forEach(r => { totGross += r.gross; totCut += r.cut; });
-
-  const ownerNet = Math.floor(totCut * (window.ownerSharePct / 100));
-  const agentComm = totCut - ownerNet;
-
-  document.getElementById('kpiGross').innerText = totGross.toLocaleString() + ' ETB';
-  document.getElementById('kpiGamesCount').innerText = filtered.length + ' ጨዋታዎች';
-  document.getElementById('kpiHouseCut').innerText = totCut.toLocaleString() + ' ETB';
-  document.getElementById('kpiOwnerNet').innerText = ownerNet.toLocaleString() + ' ETB';
-  document.getElementById('kpiAgentComm').innerText = agentComm.toLocaleString() + ' ETB';
-  document.getElementById('kpiOwnerPct').innerText = `${window.ownerSharePct}% የቤት ድርሻ`;
-  document.getElementById('kpiAgentPct').innerText = `${100 - window.ownerSharePct}% ኮሚሽን`;
-
-  const logsEl = document.getElementById('finLogsList');
-  if (!logsEl) return;
-  logsEl.innerHTML = '';
-
-  if (filtered.length === 0) {
-    logsEl.innerHTML = '<div style="text-align:center; color:#64748b; font-size:11px; padding:20px;">በዚህ ጊዜ ውስጥ የተደረገ ጨዋታ የለም</div>';
-    return;
-  }
-
-  filtered.forEach(r => {
-    const t = new Date(r.time).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
-    const row = document.createElement('div');
-    row.style.cssText = 'background:#131d33; border:1px solid #1e293b; border-radius:8px; padding:8px; display:flex; justify-content:space-between; align-items:center;';
-    row.innerHTML = `
-      <div>
-        <div style="font-size:11px; font-weight:800; color:#fff;">${r.id} <span style="color:#94a3b8; font-weight:normal;">(${t})</span></div>
-        <div style="font-size:10px; color:#38bdf8;">${r.cards} ካርቴላ × ${r.price} ብር | ደራሽ: ${r.prize.toLocaleString()} ETB</div>
-      </div>
-      <div style="text-align:right;">
-        <div style="font-size:12px; font-weight:900; color:#f59e0b;">+${r.cut.toLocaleString()} ETB</div>
-        <div style="font-size:9px; color:#a7f3d0;">ባለቤት: ${Math.floor(r.cut * (window.ownerSharePct/100))} | ኤጀንት: ${r.cut - Math.floor(r.cut * (window.ownerSharePct/100))}</div>
-      </div>
-    `;
-    logsEl.appendChild(row);
-  });
+function renderFin() {
+  const list = getFinData();
+  let totG = 0, totC = 0;
+  list.forEach(r => { totG += r.g; totC += r.cut; });
+  const own = Math.floor(totC * (window.ownerPct / 100)), ag = totC - own;
+  document.getElementById('kpiGross').innerText = totG.toLocaleString() + ' ETB';
+  document.getElementById('kpiGames').innerText = list.length + ' ጨዋታዎች';
+  document.getElementById('kpiCut').innerText = totC.toLocaleString() + ' ETB';
+  document.getElementById('kpiOwner').innerText = own.toLocaleString() + ' ETB';
+  document.getElementById('kpiAgent').innerText = ag.toLocaleString() + ' ETB';
+  document.getElementById('lblOwnerPct').innerText = window.ownerPct + '% ድርሻ';
+  document.getElementById('lblAgentPct').innerText = (100 - window.ownerPct) + '% ኮሚሽን';
+  const c = document.getElementById('finLogContainer');
+  if (!c) return;
+  if (!list.length) { c.innerHTML = '<div style="color:#64748b;font-size:11px;text-align:center;padding:12px;">እስካሁን የተመዘገበ ጨዋታ የለም</div>'; return; }
+  c.innerHTML = list.map(r => '<div style="background:#0f172a;border:1px solid #1e293b;border-radius:6px;padding:6px 8px;display:flex;justify-content:space-between;align-items:center;font-size:11px;"><div><b style="color:#fff;">#' + r.id + '</b> <span style="color:#64748b;">(' + r.t + ')</span><br><span style="color:#38bdf8;">' + r.c + ' ካርቴላ × ' + r.pr + ' ETB</span></div><div style="text-align:right;"><span style="color:#f59e0b;font-weight:900;">+' + r.cut + ' ETB</span><br><span style="color:#a7f3d0;font-size:9px;">ባለቤት: ' + Math.floor(r.cut*(window.ownerPct/100)) + ' | ኤጀንት: ' + (r.cut - Math.floor(r.cut*(window.ownerPct/100))) + '</span></div></div>').join('');
 }
-
-// Hook finish button so games are automatically logged to finances
-const prevFinish = window.finishCurrentGame;
-window.finishCurrentGame = function() {
-  const cards = (typeof tvState !== 'undefined' && (tvState.cartelaCount || tvState.registeredCartelas?.length)) || 23;
-  const price = (typeof tvState !== 'undefined' && tvState.price) || 20;
-  logGameFinancials(cards, price);
-  if (prevFinish) prevFinish();
+// Show Report Dialog
+window.showFinReport = function() {
+  document.getElementById('finModal').style.display = 'block';
+  renderFin();
 };
-
-// Add Floating Button for Owner to open Financials anytime
+// Attach to existing History button in Dashboard menu
 setTimeout(() => {
-  if (document.getElementById('btnOpenFinReport')) return;
-  const btn = document.createElement('button');
-  btn.id = 'btnOpenFinReport';
-  btn.innerHTML = '📊 ሪፖርት';
-  btn.style.cssText = 'position:fixed; bottom:55px; left:10px; z-index:9999; background:#0284c7; color:#fff; font-weight:800; font-size:12px; padding:8px 12px; border:1px solid #38bdf8; border-radius:20px; cursor:pointer;';
-  btn.onclick = () => { if (window.openFinModal) window.openFinModal(); };
-  document.body.appendChild(btn);
-}, 600);
-</script> 
+  document.querySelectorAll('button, div').forEach(el => {
+    if (el.textContent && el.textContent.includes('የጨዋታዎች ታሪክ')) {
+      el.onclick = () => window.showFinReport();
+    }
+  });
+  // Also create bottom-left button
+  if (!document.getElementById('btnFinFloating')) {
+    const b = document.createElement('button');
+    b.id = 'btnFinFloating';
+    b.innerHTML = '📊 ሪፖርት';
+    b.style.cssText = 'position:fixed;bottom:55px;left:10px;z-index:9999;background:#0284c7;color:#fff;font-weight:900;font-size:12px;padding:8px 12px;border:1px solid #38bdf8;border-radius:20px;box-shadow:0 4px 12px rgba(2,132,199,0.5);cursor:pointer;';
+    b.onclick = window.showFinReport;
+    document.body.appendChild(b);
+  }
+}, 500);
+</script>
