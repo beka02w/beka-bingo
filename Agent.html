@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="am"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Beka Agent</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<style>body{font-family:sans-serif;background:#0b1e3a;color:#fff;padding:15px}input,button{padding:10px;margin:5px 0;width:100%;border-radius:8px;border:0;box-sizing:border-box}button{background:#2ecc71;font-weight:bold}.card{background:#132f57;padding:12px;border-radius:12px;margin:12px 0}</style>
+</head><body>
+<h2>🎱 BEKA BINGO - Agent</h2>
+<div class="card"><h3>➕ አዲስ ኤጀንት ፍጠር</h3>
+<input id="shop" placeholder="የሱቅ ስም">
+<input id="name" placeholder="የኤጀንት ስም">
+<input id="phone" placeholder="ስልክ">
+<button onclick="save()">✅ ፍጠር</button>
+<div id="res"></div></div>
+<div class="card"><h3>👥 ኤጀንቶች</h3><div id="list">Loading...</div></div>
+<div class="card"><h3>🔑 ኤጀንት ግባ</h3>
+<input id="code" placeholder="BK-1234"><input id="pin" placeholder="PIN">
+<button onclick="login()">ግባ</button><div id="who"></div>
+<button onclick="location.href='v21.html'">🎮 ወደ ጨዋታ / Open Game</button></div>
+<script>
+var sb=supabase.createClient("https://ekgfyeffushthcsmgkzo.supabase.co","sb_publishable_Cw0l3RsityCjI3fUj_N2Fg_MCrkx32T");
+function gc(){return "BK-"+Math.floor(1000+Math.random()*9000)}
+function gp(){return ""+Math.floor(1000+Math.random()*9000)}
+async function save(){
+ var s=document.getElementById("shop").value.trim(),n=document.getElementById("name").value.trim(),p=document.getElementById("phone").value.trim();
+ if(!s||!n){alert("Fill shop + name");return}
+ var c=gc(),pn=gp();
+ var r=await sb.from("shops").insert({shop_code:c,shop_name:s,agent_name:n,phone:p,pin:pn,is_active:true,owner_code:"USR-914503"});
+ if(r.error){alert(r.error.message);return}
+ var link="https://beka02w.github.io/beka-bingo/agent.html?agent="+c+"&pin="+pn;
+ document.getElementById("res").innerHTML="<p>✅ <b>"+c+"</b> PIN <b>"+pn+"</b></p><a style='color:#7CFC00' href='"+link+"'>"+link+"</a><br><button onclick=\"navigator.clipboard.writeText('"+link+"');alert('Copied')\">📋 Copy Link</button>";
+ list();
+}
+async function list(){
+ var r=await sb.from("shops").select("*").order("created_at",{ascending:false}).limit(20);
+ if(!r.data){document.getElementById("list").innerText="No agents yet";return}
+ document.getElementById("list").innerHTML=r.data.map(function(a){return "<div>"+a.shop_name+" ("+a.shop_code+") "+(a.is_active?"✅":"❌")+" <button style='width:auto;padding:4px 8px' onclick=\"tog('"+a.shop_code+"',"+!a.is_active+")\">"+(a.is_active?"Suspend":"Activate")+"</button></div>"}).join("");
+}
+async function tog(c,on){await sb.from("shops").update({is_active:on}).eq("shop_code",c);list()}
+async function login(c,p){
+ c=c||document.getElementById("code").value.trim().toUpperCase(); p=p||document.getElementById("pin").value.trim();
+ var r=await sb.from("shops").select("*").eq("shop_code",c).eq("pin",p).eq("is_active",true).single();
+ if(r.error){alert("❌ Wrong Code/PIN");return}
+ localStorage.setItem("beka_agent",JSON.stringify({code:c,shop:r.data.shop_name}));
+ document.getElementById("who").innerHTML="✅ "+r.data.shop_name; alert("✅ "+r.data.shop_name);
+}
+(function(){var q=new URLSearchParams(location.search); if(q.get("agent")) login(q.get("agent"),q.get("pin")); var s=localStorage.getItem("beka_agent"); if(s) document.getElementById("who").innerText="✅ "+JSON.parse(s).shop;})();
+list();
+</script></body></html>
