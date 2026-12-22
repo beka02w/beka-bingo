@@ -2120,3 +2120,32 @@ window.finishCurrentGame = async function() {
   if (cloudPrevFinish) cloudPrevFinish();
 };
 </script>
+<!-- ===== AGENT JOIN PLAN B ===== -->
+<div id="joinBox" style="display:none;position:fixed;inset:0;z-index:99999;background:#071521;padding:16px;overflow-y:auto;">
+  <div style="max-width:420px;margin:20px auto;background:#11273b;padding:18px;border-radius:16px;border:1px solid #29465e;">
+    <h2 style="color:#ffd343;text-align:center;">🎱 BEKA BINGO</h2>
+    <p style="text-align:center;color:#b2c4d7;font-size:13px;">የኤጀንት መመዝገቢያ / Agent Join</p>
+    <form id="joinForm">
+      <input id="jShop" placeholder="የሱቅ ስም (Shop Name)" required style="width:100%;padding:12px;margin-bottom:10px;border-radius:10px;border:1px solid #29465e;background:#071521;color:#fff;box-sizing:border-box;">
+      <input id="jName" placeholder="ስምዎ (Your Name)" required style="width:100%;padding:12px;margin-bottom:10px;border-radius:10px;border:1px solid #29465e;background:#071521;color:#fff;box-sizing:border-box;">
+      <input id="jPhone" placeholder="ስልክ (Phone)" required style="width:100%;padding:12px;margin-bottom:10px;border-radius:10px;border:1px solid #29465e;background:#071521;color:#fff;box-sizing:border-box;">
+      <input id="jEmail" type="email" placeholder="ኢሜይል (Email)" required style="width:100%;padding:12px;margin-bottom:10px;border-radius:10px;border:1px solid #29465e;background:#071521;color:#fff;box-sizing:border-box;">
+      <button type="submit" style="width:100%;padding:14px;background:#ffd343;color:#071521;font-weight:900;border:none;border-radius:12px;font-size:16px;">📩 ጥያቄ ላክ</button>
+    </form>
+    <div id="jMsg" style="text-align:center;margin-top:10px;font-size:14px;"></div>
+    <p style="text-align:center;font-size:12px;color:#b2c4d7;margin-top:12px;">ባለቤቱ ካረጋገጠ በኋላ ይገባሉ</p>
+  </div>
+</div>
+<script>
+if(location.search.indexOf('join')>-1){
+  document.getElementById('joinBox').style.display='block';
+  var jc = supabase.createClient("https://ekgfyeffushthcsmgkzo.supabase.co","sb_publishable_Cw0l3RsityCjI3fUj_N2Fg_MCrkx32T");
+  document.getElementById('joinForm').onsubmit = async function(e){
+    e.preventDefault();
+    var m=document.getElementById('jMsg'); m.innerText='በመላክ ላይ...';
+    var r=await jc.from('agent_requests').insert({shop_name:document.getElementById('jShop').value,agent_name:document.getElementById('jName').value,phone:document.getElementById('jPhone').value,email:document.getElementById('jEmail').value});
+    if(r.error){m.style.color='#ff9292';m.innerText='Error: '+r.error.message;}
+    else{m.style.color='#10d58a';m.innerText='✅ ተልኳል! ባለቤቱ ሲያረጋግጥ ይጠብቁ';e.target.reset();}
+  };
+}
+</script>
