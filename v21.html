@@ -2034,3 +2034,94 @@ setTimeout(() => {
   }
 }, 500);
 </script>
+<!-- ========================================================
+     BEKA BINGO: CLOUD ANTI-FRAUD FINANCIAL AUDIT SYNC
+     ======================================================== -->
+<script>
+// 1. Fetch live financial records from Supabase Cloud
+async function getCloudFinancialRecords() {
+  if (window.cloud) {
+    try {
+      const { data, error } = await cloud
+        .from('beka_game_financials')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(100);
+
+      if (!error && data && data.length > 0) {
+        return data.map(r => ({
+          id: 'GM-' + r.id.slice(0, 4),
+          t: new Date(r.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          d: r.created_at.slice(0, 10),
+          c: r.cards_count,
+          pr: r.ticket_price,
+          g: r.gross_amount,
+          cut: r.house_cut,
+          prize: r.prize_amount,
+          own: r.owner_cut,
+          ag: r.agent_cut
+        }));
+      }
+    } catch (e) { console.error('Cloud fin fetch error:', e); }
+  }
+  return typeof getFinData === 'function' ? getFinData() : [];
+}
+
+// 2. Overwrite renderFin to display Cloud data
+window.renderFin = async function() {
+  const list = await getCloudFinancialRecords();
+  let totG = 0, totC = 0;
+  list.forEach(r => { totG += Number(r.g || 0); totC += Number(r.cut || 0); });
+
+  const own = Math.floor(totC * (window.ownerPct / 100));
+  const ag = totC - own;
+
+  const kg = document.getElementById('kpiGross'); if (kg) kg.innerText = totG.toLocaleString() + ' ETB';
+  const km = document.getElementById('kpiGames'); if (km) km.innerText = list.length + ' ጨዋታዎች (Cloud)';
+  const kc = document.getElementById('kpiCut'); if (kc) kc.innerText = totC.toLocaleString() + ' ETB';
+  const ko = document.getElementById('kpiOwner'); if (ko) ko.innerText = own.toLocaleString() + ' ETB';
+  const ka = document.getElementById('kpiAgent'); if (ka) ka.innerText = ag.toLocaleString() + ' ETB';
+
+  const c = document.getElementById('finLogContainer');
+  if (!c) return;
+  if (!list.length) {
+    c.innerHTML = '<div style="color:#64748b;font-size:11px;text-align:center;padding:12px;">እስካሁን በክላውድ የተመዘገበ ጨዋታ የለም</div>';
+    return;
+  }
+  c.innerHTML = list.map(r => `
+    <div style="background:#0f172a;border:1px solid #1e293b;border-radius:6px;padding:6px 8px;display:flex;justify-content:space-between;align-items:center;font-size:11px;">
+      <div>
+        <b style="color:#fff;">#${r.id}</b> <span style="color:#64748b;">(${r.t})</span>
+        <span style="color:#10b981;font-size:9px;border:1px solid #059669;padding:1px 3px;border-radius:3px;margin-left:4px;">☁ Cloud</span><br>
+        <span style="color:#38bdf8;">${r.c} ካርቴላ × ${r.pr} ETB | ደራሽ: ${Number(r.prize).toLocaleString()} ETB</span>
+      </div>
+      <div style="text-align:right;">
+        <span style="color:#f59e0b;font-weight:900;">+${Number(r.cut).toLocaleString()} ETB</span><br>
+        <span style="color:#a7f3d0;font-size:9px;">ባለቤት: ${Math.floor(r.cut * (window.ownerPct/100))} | ኤጀንት: ${r.cut - Math.floor(r.cut * (window.ownerPct/100))}</span>
+      </div>
+    </div>
+  `).join('');
+};
+
+// 3. Log game directly to Supabase cloud when game finishes
+const cloudPrevFinish = window.finishCurrentGame;
+window.finishCurrentGame = async function() {
+  const cards = (typeof tvState !== 'undefined' && (tvState.cartelaCount || tvState.registeredCartelas?.length)) || 23;
+  const price = (typeof tvState !== 'undefined' && tvState.price) || 20;
+  const gid = (typeof tvState !== 'undefined' && tvState.gameId) || null;
+
+  if (window.cloud) {
+    try {
+      await cloud.rpc('log_game_finance', {
+        p_game_id: gid,
+        p_cards: parseInt(cards, 10),
+        p_price: parseFloat(price),
+        p_owner_pct: window.ownerPct || 60
+      });
+    } catch (e) { console.error('Cloud log error:', e); }
+  }
+
+  if (typeof addFinRecord === 'function') addFinRecord(cards, price);
+  if (cloudPrevFinish) cloudPrevFinish();
+};
+</script>
