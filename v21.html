@@ -1180,3 +1180,215 @@ document.addEventListener('click', (e) => {
   }
 });
 </script>
+<!-- ========================================================
+     BEKA BINGO: MULTI-CARTELA SIDE-BY-SIDE MOBILE VIEW
+     ======================================================== -->
+<style>
+  /* Side-by-Side Multi-Card Grid */
+  .multi-cartela-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 4px 0 !important;
+  }
+  .mini-cartela-card {
+    background: #090d16;
+    border: 1.5px solid #334155;
+    border-radius: 10px;
+    padding: 6px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  }
+  .mini-cartela-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 800;
+    color: #f59e0b;
+    margin-bottom: 4px;
+    border-bottom: 1px solid #1e293b;
+    padding-bottom: 3px;
+  }
+  .mini-bingo-letters {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 2px;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 900;
+    color: #38bdf8;
+    margin-bottom: 2px;
+  }
+  .mini-bingo-board {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 2px;
+  }
+  .mini-cell {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 800;
+    background: #1e293b;
+    color: #f8fafc;
+    border-radius: 4px;
+    border: 1px solid #334155;
+    user-select: none;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .mini-cell.marked {
+    background: #059669 !important;
+    color: #ffffff !important;
+    border-color: #10b981 !important;
+    transform: scale(0.96);
+  }
+  .mini-cell.star {
+    background: #d97706 !important;
+    color: #0f172a !important;
+    font-size: 12px !important;
+  }
+</style>
+
+<script>
+// --- Deterministic Cartela Generator for 1-500 ---
+function getDeterministicCartela(cardNum) {
+  let seed = (cardNum * 7919 + 13) % 2147483647;
+  function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+  
+  const ranges = [[1,15], [16,30], [31,45], [46,60], [61,75]];
+  const cols = [];
+  for (let c = 0; c < 5; c++) {
+    const pool = [];
+    for (let i = ranges[c][0]; i <= ranges[c][1]; i++) pool.push(i);
+    const colVals = [];
+    for (let r = 0; r < 5; r++) {
+      const idx = Math.floor(rnd() * pool.length);
+      colVals.push(pool.splice(idx, 1)[0]);
+    }
+    cols.push(colVals);
+  }
+  cols[2][2] = 0; // Free center star
+  // Transpose column-major into 25 row-major array
+  const cells = [];
+  for (let r = 0; r < 5; r++) {
+    for (let c = 0; c < 5; c++) cells.push(cols[c][r]);
+  }
+  return cells;
+}
+
+// --- Render Multiple Cartelas Side-by-Side ---
+window.renderSideBySideCartelas = function(cardNumbers) {
+  const container = document.getElementById('cartelaDisplay') || document.getElementById('multiCartelaViewArea');
+  if (!container) return;
+
+  container.innerHTML = '';
+  const grid = document.createElement('div');
+  grid.className = cardNumbers.length > 1 ? 'multi-cartela-grid' : 'w-full max-w-sm mx-auto';
+
+  cardNumbers.forEach(cardNum => {
+    const num = parseInt(cardNum, 10);
+    if (!num || num < 1 || num > 500) return;
+    const cells = getDeterministicCartela(num);
+
+    const cardEl = document.createElement('div');
+    cardEl.className = 'mini-cartela-card';
+    cardEl.id = `cardBox_${num}`;
+
+    let html = `
+      <div class="mini-cartela-header">
+        <span>ካርቴላ #${String(num).padStart(3, '0')}</span>
+        <button onclick="removeMultiCard(${num})" style="color:#ef4444;background:none;border:none;font-size:12px;cursor:pointer;">✕</button>
+      </div>
+      <div class="mini-bingo-letters">
+        <span>B</span><span>I</span><span>N</span><span>G</span><span>O</span>
+      </div>
+      <div class="mini-bingo-board">
+    `;
+
+    cells.forEach((val, idx) => {
+      const isStar = (idx === 12 || val === 0);
+      const isDrawn = (typeof tvState !== 'undefined' && tvState.drawnBalls && tvState.drawnBalls.includes(val));
+      const markedClass = (isStar || isDrawn) ? 'marked' : '';
+      const starClass = isStar ? 'star' : '';
+
+      html += `
+        <div class="mini-cell ${markedClass} ${starClass}" data-num="${val}" onclick="this.classList.toggle('marked')">
+          ${isStar ? '★' : val}
+        </div>
+      `;
+    });
+
+    html += `</div>`;
+    cardEl.innerHTML = html;
+    grid.appendChild(cardEl);
+  });
+
+  container.appendChild(grid);
+};
+
+// State for player selected cards
+window.playerSelectedCards = [1, 2]; // default 2 cards to test side-by-side
+
+window.addMultiCard = function(num) {
+  if (!num) return;
+  if (!window.playerSelectedCards.includes(num)) {
+    window.playerSelectedCards.push(num);
+  }
+  window.renderSideBySideCartelas(window.playerSelectedCards);
+};
+
+window.removeMultiCard = function(num) {
+  window.playerSelectedCards = window.playerSelectedCards.filter(c => c !== num);
+  window.renderSideBySideCartelas(window.playerSelectedCards);
+};
+
+// Inject multi-card selection input at Cartela browser view
+function injectMultiCardBar() {
+  const viewer = document.getElementById('viewCartela');
+  if (!viewer || document.getElementById('multiCardSelectBar')) return;
+
+  const bar = document.createElement('div');
+  bar.id = 'multiCardSelectBar';
+  bar.className = 'mb-3 p-3 bg-slate-900 border border-slate-700 rounded-xl';
+  bar.innerHTML = `
+    <div style="font-size:12px;font-weight:800;color:#f59e0b;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;">
+      <span>📱 ካርቴላዎችን ጎን ለጎን ይመልከቱ (Side-by-Side)</span>
+      <span style="font-size:10px;color:#94a3b8;">Max 500</span>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <input type="number" id="inpMultiCardNum" placeholder="ቁጥር (1-500)" min="1" max="500"
+             style="width:110px;background:#090d16;border:1px solid #3b82f6;border-radius:8px;padding:6px;color:#fff;font-size:14px;font-weight:bold;text-align:center;outline:none;">
+      <button type="button" onclick="const v=parseInt(document.getElementById('inpMultiCardNum').value,10); if(v){ addMultiCard(v); document.getElementById('inpMultiCardNum').value=''; }"
+              style="background:#0284c7;color:#fff;font-weight:700;font-size:12px;padding:7px 12px;border:none;border-radius:8px;cursor:pointer;">
+        + ጨምር (Add)
+      </button>
+      <button type="button" onclick="playerSelectedCards=[Math.floor(Math.random()*500)+1, Math.floor(Math.random()*500)+1]; renderSideBySideCartelas(playerSelectedCards);"
+              style="background:#1e293b;color:#cbd5e1;font-size:11px;font-weight:700;padding:7px 8px;border:1px solid #334155;border-radius:8px;cursor:pointer;">
+        🎲 Random 2
+      </button>
+    </div>
+  `;
+
+  viewer.prepend(bar);
+  window.renderSideBySideCartelas(window.playerSelectedCards);
+}
+
+// Keep live drawn balls synced with cards
+setInterval(() => {
+  if (typeof tvState !== 'undefined' && tvState.drawnBalls && tvState.drawnBalls.length > 0) {
+    document.querySelectorAll('.mini-cell').forEach(cell => {
+      const val = parseInt(cell.dataset.num, 10);
+      if (val && tvState.drawnBalls.includes(val)) {
+        cell.classList.add('marked');
+      }
+    });
+  }
+}, 1000);
+
+setTimeout(injectMultiCardBar, 400);
+</script>
