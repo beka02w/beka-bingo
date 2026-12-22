@@ -1392,3 +1392,153 @@ setInterval(() => {
 
 setTimeout(injectMultiCardBar, 400);
 </script>
+<!-- ========================================================
+     BEKA BINGO: ARBITRARY CARTELA SELECTION & LIVE VERIFIER
+     ======================================================== -->
+<script>
+window.customRegisteredCards = [];
+
+// 1. Inject Cartela Selection Mode into TV Setup Screen
+function injectCartelaPicker() {
+  const setupView = document.getElementById('viewTvSetup');
+  if (!setupView || document.getElementById('cartelaPickerSection')) return;
+
+  const section = document.createElement('div');
+  section.id = 'cartelaPickerSection';
+  section.className = 'mb-4 p-4 bg-slate-900 border border-blue-500/40 rounded-xl space-y-3';
+  section.innerHTML = `
+    <div class="flex items-center justify-between">
+      <label class="text-xs font-bold text-blue-400 uppercase">3. የካርቴላ መረጣ (Cartela Selection)</label>
+      <span id="regCardBadge" class="text-xs px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 font-bold">23 ካርቴላ</span>
+    </div>
+
+    <!-- Toggle between Sequential and Custom -->
+    <div class="grid grid-cols-2 gap-2">
+      <button type="button" id="btnModeSeq" onclick="setCartelaSelectionMode('seq')"
+        class="py-2 text-xs font-bold rounded-lg bg-blue-600 text-white border border-blue-400">
+        ተከታታይ (1 - N)
+      </button>
+      <button type="button" id="btnModeCustom" onclick="setCartelaSelectionMode('custom')"
+        class="py-2 text-xs font-bold rounded-lg bg-slate-800 text-slate-300 border border-slate-700">
+        በእጅ መምረጫ (Custom)
+      </button>
+    </div>
+
+    <!-- Custom Card Input Panel (Hidden by default) -->
+    <div id="customPickerPanel" style="display:none;" class="space-y-2 pt-1">
+      <div class="text-[11px] text-slate-400">የተሸጡትን የካርቴላ ቁጥሮች በኮማ ( , ) ለይተው ያስገቡ:</div>
+      <input type="text" id="customCardInput" placeholder="ለምሳሌ: 5, 14, 45, 88, 112, 340"
+        class="w-full bg-slate-950 border border-blue-400 rounded-lg px-3 py-2 text-white font-bold text-sm outline-none focus:ring-1 focus:ring-blue-400">
+      <div class="flex gap-2">
+        <button type="button" onclick="applyCustomCardsFromInput()"
+          class="flex-1 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-lg">
+          ✓ ካርቴላዎችን መዝግብ
+        </button>
+        <button type="button" onclick="clearCustomCards()"
+          class="px-3 py-1.5 bg-slate-800 hover:bg-rose-900 text-slate-300 text-xs font-bold rounded-lg border border-slate-700">
+          አጽዳ
+        </button>
+      </div>
+      <div id="customCardTags" class="flex flex-wrap gap-1 max-h-24 overflow-y-auto pt-1"></div>
+    </div>
+  `;
+
+  // Place right before the prize summary / start button
+  const summary = document.getElementById('tvSetupPrize')?.closest('div') || setupView.querySelector('button[type="submit"]');
+  if (summary && summary.parentElement) {
+    summary.parentElement.insertBefore(section, summary);
+  } else {
+    setupView.prepend(section);
+  }
+}
+
+// 2. Switch between Sequential and Custom Mode
+window.setCartelaSelectionMode = function(mode) {
+  const isSeq = (mode === 'seq');
+  document.getElementById('btnModeSeq').className = isSeq 
+    ? 'py-2 text-xs font-bold rounded-lg bg-blue-600 text-white border border-blue-400'
+    : 'py-2 text-xs font-bold rounded-lg bg-slate-800 text-slate-300 border border-slate-700';
+  document.getElementById('btnModeCustom').className = !isSeq 
+    ? 'py-2 text-xs font-bold rounded-lg bg-blue-600 text-white border border-blue-400'
+    : 'py-2 text-xs font-bold rounded-lg bg-slate-800 text-slate-300 border border-slate-700';
+
+  const panel = document.getElementById('customPickerPanel');
+  if (panel) panel.style.display = isSeq ? 'none' : 'block';
+
+  if (isSeq) {
+    syncSequentialCards();
+  } else {
+    updateCustomCardTags();
+  }
+};
+
+function syncSequentialCards() {
+  const count = (typeof tvState !== 'undefined' && tvState.cartelaCount) || 23;
+  const cards = [];
+  for (let i = 1; i <= count; i++) cards.push(i);
+  if (typeof tvState !== 'undefined') tvState.registeredCartelas = cards;
+  const badge = document.getElementById('regCardBadge');
+  if (badge) badge.innerText = `${cards.length} ካርቴላ (1-${count})`;
+  if (typeof recalcTv === 'function') recalcTv(tvState?.price || 20);
+}
+
+window.applyCustomCardsFromInput = function() {
+  const input = document.getElementById('customCardInput');
+  if (!input || !input.value.trim()) return;
+
+  const raw = input.value.split(/[, ]+/);
+  const valid = [];
+  raw.forEach(v => {
+    const num = parseInt(v.trim(), 10);
+    if (num >= 1 && num <= 500 && !valid.includes(num)) valid.push(num);
+  });
+
+  valid.sort((a, b) => a - b);
+  window.customRegisteredCards = valid;
+
+  if (typeof tvState !== 'undefined') {
+    tvState.registeredCartelas = valid;
+    tvState.cartelaCount = valid.length;
+  }
+
+  updateCustomCardTags();
+  if (typeof recalcTv === 'function') recalcTv(tvState?.price || 20);
+};
+
+function updateCustomCardTags() {
+  const cont = document.getElementById('customCardTags');
+  const badge = document.getElementById('regCardBadge');
+  if (!cont) return;
+
+  cont.innerHTML = '';
+  const cards = window.customRegisteredCards || [];
+
+  if (badge) badge.innerText = `${cards.length} የተመረጡ ካርቴላዎች`;
+
+  cards.forEach(num => {
+    const tag = document.createElement('span');
+    tag.className = 'px-2 py-0.5 bg-blue-950 border border-blue-500/50 text-blue-200 text-xs rounded-md font-bold flex items-center gap-1';
+    tag.innerHTML = `#${num} <button onclick="removeSingleCustomCard(${num})" style="color:#f87171;font-weight:900;">×</button>`;
+    cont.appendChild(tag);
+  });
+}
+
+window.removeSingleCustomCard = function(num) {
+  window.customRegisteredCards = window.customRegisteredCards.filter(n => n !== num);
+  if (typeof tvState !== 'undefined') {
+    tvState.registeredCartelas = window.customRegisteredCards;
+    tvState.cartelaCount = window.customRegisteredCards.length;
+  }
+  updateCustomCardTags();
+  if (typeof recalcTv === 'function') recalcTv(tvState?.price || 20);
+};
+
+window.clearCustomCards = function() {
+  window.customRegisteredCards = [];
+  const inp = document.getElementById('customCardInput');
+  if (inp) inp.value = '';
+  updateCustomCardTags();
+};
+
+setTimeout(injectCartelaPicker, 500);
+</script>
