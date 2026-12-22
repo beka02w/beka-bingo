@@ -868,3 +868,148 @@ new MutationObserver(() => {
   if (document.getElementById('viewTvSetup') && !document.getElementById('moneyBetPanel')) initMoneyBet();
 }).observe(document.body, { childList: true, subtree: true });
 </script>
+<!-- ===== VOICE RECORDING SYSTEM ===== -->
+<script>
+window.VR = {
+  rec: null, chunks: [], cur: null, data: {},
+  load() {
+    const u = window.currentUser?.id || 'owner';
+    for (let i = 1; i <= 75; i++) {
+      let d = localStorage.getItem(`bv_${u}_${i}`) || localStorage.getItem(`bv_owner_${i}`);
+      if (d) this.data[i] = d;
+    }
+  },
+  save(n, d) {
+    const u = window.currentUser?.id || 'owner';
+    localStorage.setItem(`bv_${u}_${n}`, d);
+    this.data[n] = d;
+  },
+  play(n) {
+    const d = this.data[n];
+    if (!d) return false;
+    new Audio(d).play().catch(() => {});
+    return true;
+  },
+  async start(n) {
+    this.cur = n;
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+      this.rec = new MediaRecorder(s);
+      this.chunks = [];
+      this.rec.ondataavailable = e => this.chunks.push(e.data);
+      this.rec.onstop = () => {
+        const b = new Blob(this.chunks, { type: 'audio/webm' });
+        const r = new FileReader();
+        r.onload = () => { this.save(n, r.result); s.getTracks().forEach(t => t.stop()); this.refresh(); };
+        r.readAsDataURL(b);
+      };
+      this.rec.start();
+      return true;
+    } catch (e) { console.error(e); return false; }
+  },
+  stop() { if (this.rec && this.rec.state !== 'inactive') this.rec.stop(); },
+  clear() {
+    const u = window.currentUser?.id || 'owner';
+    for (let i = 1; i <= 75; i++) localStorage.removeItem(`bv_${u}_${i}`);
+    this.data = {}; this.refresh();
+  },
+  refresh() {
+    const g = document.getElementById('vGrid');
+    if (!g) return;
+    g.querySelectorAll('.vc').forEach(c => {
+      const n = +c.dataset.n, b = c.querySelector('button'), has = !!this.data[n];
+      b.style.background = has ? '#059669' : '#1e293b';
+      b.style.color = has ? '#fff' : '#94a3b8';
+      b.innerHTML = (has ? '✓' : '🎤') + ' ' + n;
+    });
+    const p = document.getElementById('vProg');
+    if (p) p.innerText = Object.keys(this.data).length + '/75 recorded';
+  }
+};
+
+window.showVR = function() {
+  const old = document.getElementById('vScreen');
+  if (old) old.remove();
+  VR.load();
+
+  let cells = '';
+  for (let i = 1; i <= 75; i++) {
+    const has = !!VR.data[i];
+    cells += `<div class="vc" data-n="${i}" style="text-align:center;"><button onclick="recNum(${i})" style="width:100%;padding:7px 2px;font-size:11px;font-weight:700;background:${has?'#059669':'#1e293b'};color:${has?'#fff':'#94a3b8'};border:1px solid ${has?'#10b981':'#334155'};border-radius:6px;cursor:pointer;">${has?'✓':'🎤'} ${i}</button></div>`;
+  }
+
+  const scr = document.createElement('div');
+  scr.id = 'vScreen';
+  scr.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:10001;background:#0f172a;overflow-y:auto;padding:16px;';
+  scr.innerHTML = `<div style="max-width:600px;margin:0 auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h2 style="color:#f59e0b;font-size:16px;">🎤 የድምጽ ቀረጻ / Record Voice</h2>
+      <button onclick="document.getElementById('vScreen').remove()" style="background:#ef4444;color:#fff;border:none;padding:8px 14px;border-radius:8px;cursor:pointer;">✕</button>
+    </div>
+    <div id="vProg" style="color:#10b981;font-size:14px;font-weight:800;text-align:center;margin-bottom:6px;">${Object.keys(VR.data).length}/75 recorded</div>
+    <div id="vStat" style="color:#f59e0b;font-size:13px;text-align:center;margin-bottom:10px;min-height:20px;"></div>
+    <div id="vGrid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:14px;">${cells}</div>
+    <div style="display:flex;gap:8px;">
+      <button onclick="testVoice()" style="flex:1;background:#1e293b;color:#e2e8f0;border:1px solid #334155;padding:10px;border-radius:8px;font-weight:700;cursor:pointer;">▶ Test</button>
+      <button onclick="VR.clear();showVR()" style="flex:1;background:#7f1d1d;color:#fca5a5;border:1px solid #991b1b;padding:10px;border-radius:8px;font-weight:700;cursor:pointer;">🗑 Clear</button>
+    </div>
+  </div>`;
+  document.body.appendChild(scr);
+  VR.refresh();
+};
+
+window.recNum = async function(n) {
+  const st = document.getElementById('vStat');
+  if (VR.cur === n && VR.rec?.state === 'recording') {
+    VR.stop();
+    if (st) st.innerText = '💾 Saved!';
+    setTimeout(() => { if (st) st.innerText = ''; }, 1200);
+    return;
+  }
+  if (VR.data[n]) {
+    if (!confirm('Playing ' + n + '. OK = re-record, Cancel = listen')) { VR.play(n); return; }
+  }
+  if (st) st.innerText = '🎤 Recording ' + n + '... Speak now!';
+  const ok = await VR.start(n);
+  if (!ok && st) st.innerText = '❌ Mic access denied';
+};
+
+window.testVoice = function() {
+  const ns = Object.keys(VR.data).map(Number).sort((a, b) => a - b);
+  if (!ns.length) return;
+  const st = document.getElementById('vStat');
+  if (st) st.innerText = '▶ Playing ' + ns.length + ' recordings...';
+  let i = 0;
+  (function next() {
+    if (i >= ns.length) { if (st) st.innerText = '✅ Done'; return; }
+    VR.play(ns[i]); i++;
+    setTimeout(next, 1100);
+  })();
+};
+
+// Override TTS to use recordings
+const _origSpeak = window.speakBall;
+window.speakBall = function(n) {
+  if (VR.data[n]) { VR.play(n); return; }
+  if (_origSpeak) { _origSpeak(n); return; }
+  if (window.speechSynthesis) {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(n));
+    u.rate = 0.85;
+    window.speechSynthesis.speak(u);
+  }
+};
+
+// Floating voice button
+setTimeout(() => {
+  const btn = document.createElement('button');
+  btn.id = 'voiceBtn';
+  btn.innerHTML = '🎤';
+  btn.title = 'Record Voice';
+  btn.style.cssText = 'position:fixed;bottom:55px;right:10px;z-index:9999;width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#d97706);border:none;font-size:20px;box-shadow:0 4px 12px rgba(245,158,11,.5);cursor:pointer;';
+  btn.onclick = showVR;
+  document.body.appendChild(btn);
+}, 600);
+
+setTimeout(() => VR.load(), 400);
+                                    </script>
