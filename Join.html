@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beka Bingo - Agent Join</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<style>
+body{background:#071521;color:#fff;font-family:sans-serif;padding:16px;display:flex;justify-content:center}
+.box{width:100%;max-width:420px;background:#11273b;padding:18px;border-radius:16px;border:1px solid #29465e}
+h2{color:#ffd343;text-align:center}
+input{width:100%;padding:12px;margin-bottom:10px;border-radius:10px;border:1px solid #29465e;background:#071521;color:#fff;box-sizing:border-box}
+button{width:100%;padding:14px;background:#ffd343;color:#071521;font-weight:900;border:none;border-radius:12px;font-size:16px}
+#msg{text-align:center;margin-top:10px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="box">
+<h2>🎱 BEKA BINGO</h2>
+<p style="text-align:center;color:#b2c4d7;font-size:13px">የኤጀንት መመዝገቢያ / Agent Registration</p>
+<form id="f">
+<input id="shop" placeholder="የሱቅ ስም (Shop Name)" required>
+<input id="name" placeholder="ስምዎ (Your Name)" required>
+<input id="phone" placeholder="ስልክ (Phone)" required>
+<input id="email" type="email" placeholder="ኢሜይል (Email)" required>
+<button type="submit">📩 ጥያቄ ላክ (Request to Join)</button>
+</form>
+<div id="msg"></div>
+<p style="text-align:center;font-size:12px;color:#b2c4d7;margin-top:12px">ባለቤቱ ካረጋገጠ በኋላ ይገባሉ</p>
+</div>
+<script>
+const cloud = supabase.createClient("https://ekgfyeffushthcsmgkzo.supabase.co","sb_publishable_Cw0l3RsityCjI3fUj_N2Fg_MCrkx32T");
+document.getElementById('f').onsubmit = async (e) => {
+  e.preventDefault();
+  const msg = document.getElementById('msg');
+  msg.innerText = "በመላክ ላይ...";
+  const { error } = await cloud.from('agent_requests').insert({
+    shop_name: document.getElementById('shop').value,
+    agent_name: document.getElementById('name').value,
+    phone: document.getElementById('phone').value,
+    email: document.getElementById('email').value
+  });
+  if (error) { msg.style.color="#ff9292"; msg.innerText = "Error: " + error.message; }
+  else { msg.style.color="#10d58a"; msg.innerText = "✅ ተልኳል! ባለቤቱ ሲያረጋግጥ ይጠብቁ"; e.target.reset(); }
+};
+</script>
+</body>
+</html>
