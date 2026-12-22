@@ -2148,4 +2148,72 @@ if(location.search.indexOf('join')>-1){
     else{m.style.color='#10d58a';m.innerText='✅ ተልኳል! ባለቤቱ ሲያረጋግጥ ይጠብቁ';e.target.reset();}
   };
 }
+<script>
+/* DIRECT AGENT - Owner creates, no Supabase Auth */
+const SB_URL="https://ekgfyeffushthcsmgkzo.supabase.co";
+const SB_KEY="sb_publishable_Cw0l3RsityCjI3fUj_N2Fg_MCrkx32T";
+const sbA=supabase.createClient(SB_URL,SB_KEY);
+function genCode(){return "BK-"+Math.floor(1000+Math.random()*9000)}
+function genPin(){return String(Math.floor(1000+Math.random()*9000))}
+function agentSession(){try{return JSON.parse(localStorage.getItem("beka_agent")||"null")}catch(e){return null}}
+function paintAgentBar(){
+ let b=document.getElementById("agentBar"); if(b)b.remove();
+ document.body.style.paddingTop="38px";
+ b=document.createElement("div");b.id="agentBar";
+ b.style.cssText="position:fixed;top:0;left:0;right:0;z-index:9999;background:#0b2a5b;color:#fff;padding:6px;font-size:13px;text-align:center;font-family:sans-serif";
+ const s=agentSession();
+ if(s){b.innerHTML=`✅ ኤጀንት: <b>${s.shop}</b> (${s.code}) <button onclick="localStorage.removeItem('beka_agent');location.href=location.pathname" style="background:#c00;color:#fff;border:0;padding:3px 8px;border-radius:6px">Logout</button>`}
+ else{b.innerHTML=`ኤጀንት ግባ: <input id="agCode" placeholder="BK-1234" style="width:80px;padding:3px;border-radius:6px;border:0"> <input id="agPin" placeholder="PIN" style="width:60px;padding:3px;border-radius:6px;border:0"> <button onclick="agentLogin()" style="background:#2ecc71;border:0;padding:4px 10px;border-radius:6px;font-weight:bold">ግባ</button>`}
+ document.body.prepend(b);
+}
+async function agentLogin(code,pin){
+ code=code||document.getElementById("agCode").value.trim().toUpperCase();
+ pin=pin||document.getElementById("agPin").value.trim();
+ const{data,error}=await sbA.from("shops").select("*").eq("shop_code",code).eq("pin",pin).eq("is_active",true).single();
+ if(error||!data){alert("❌ Code/PIN ስህተት ነው");return}
+ localStorage.setItem("beka_agent",JSON.stringify({code:data.shop_code,pin:data.pin,shop:data.shop_name}));
+ alert("✅ እንኳን ደህና መጡ "+data.shop_name);paintAgentBar();
+}
+async function autoAgentLogin(){
+ const q=new URLSearchParams(location.search); const c=q.get("agent"),p=q.get("pin");
+ if(c&&p){await agentLogin(c,p);history.replaceState({},'',location.pathname)}
+}
+async function openCreateAgent(){
+ let m=document.getElementById("createAgentModal"); if(m){m.remove();return}
+ m=document.createElement("div");m.id="createAgentModal";
+ m.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:10000;display:flex;align-items:center;justify-content:center;padding:10px";
+ m.innerHTML=`<div style="background:#fff;width:100%;max-width:420px;border-radius:14px;padding:16px;font-family:sans-serif;max-height:90vh;overflow:auto">
+ <h3 style="margin:0 0 10px">➕ አዲስ ኤጀንት ፍጠር (Direct)</h3>
+ <input id="caShop" placeholder="የሱቅ ስም / Shop Name" style="width:100%;padding:9px;margin:4px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box">
+ <input id="caName" placeholder="የኤጀንት ስም / Agent Name" style="width:100%;padding:9px;margin:4px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box">
+ <input id="caPhone" placeholder="ስልክ / Phone (Telegram)" style="width:100%;padding:9px;margin:4px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box">
+ <button onclick="saveAgent()" style="width:100%;background:#0b2a5b;color:#fff;padding:11px;border:0;border-radius:9px;font-weight:bold;margin-top:8px">✅ ፍጠር + ሊንክ አውጣ</button>
+ <div id="caResult" style="margin-top:10px"></div><div id="caList" style="margin-top:10px;font-size:13px"></div>
+ <button onclick="document.getElementById('createAgentModal').remove()" style="width:100%;background:#eee;padding:9px;border:0;border-radius:9px;margin-top:10px">ዝጋ (Close)</button></div>`;
+ document.body.appendChild(m);listAgents();
+}
+async function saveAgent(){
+ const shop=document.getElementById("caShop").value.trim(), name=document.getElementById("caName").value.trim(), phone=document.getElementById("caPhone").value.trim();
+ if(!shop||!name){alert("ሱቅ ስም + ኤጀንት ስም ያስፈልጋል");return}
+ const code=genCode(),pin=genPin();
+ const{error}=await sbA.from("shops").insert({shop_code:code,shop_name:shop,agent_name:name,phone:phone,pin:pin,is_active:true,owner_code:"USR-914503"});
+ if(error){alert("Error: "+error.message);return}
+ const link=`https://beka02w.github.io/beka-bingo/v21.html?agent=${code}&pin=${pin}`;
+ const txt=`🎉 Beka Bingo - Your Agent Account is Ready!\nShop: ${shop}\nAgent: ${name}\nOpen this link (auto login):\n${link}\nCode: ${code}  PIN: ${pin}`;
+ document.getElementById("caResult").innerHTML=`<div style="background:#e8f8ee;padding:10px;border-radius:9px"><b>✅ ተፈጥሯል!</b><br>Code: <b>${code}</b> PIN: <b>${pin}</b><br><a href="${link}" target="_blank">${link}</a><br><button onclick="navigator.clipboard.writeText(document.getElementById('caTxt').innerText);alert('Copied! Send on Telegram')" style="background:#2ecc71;color:#fff;border:0;padding:8px 12px;border-radius:8px;margin-top:6px">📋 Copy for Telegram</button><pre id="caTxt" style="white-space:pre-wrap;font-size:12px">${txt}</pre></div>`;
+ listAgents();
+}
+async function listAgents(){
+ const{data}=await sbA.from("shops").select("*").order("created_at",{ascending:false}).limit(20); if(!data)return;
+ document.getElementById("caList").innerHTML="<b>ኤጀንቶች:</b>"+data.map(a=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee"><span>${a.shop_name} (${a.shop_code}) ${a.is_active?"✅":"❌"}</span><button onclick="toggleAgent('${a.shop_code}',${!a.is_active})">${a.is_active?"Suspend":"Activate"}</button></div>`).join("");
+}
+async function toggleAgent(code,active){await sbA.from("shops").update({is_active:active}).eq("shop_code",code);listAgents()}
+function injectCreateBtn(){
+ if(document.getElementById("btnCreateAgent"))return;
+ const ref=document.getElementById("btnRefresh")||document.querySelector("button"); if(!ref)return;
+ const b=document.createElement("button");b.id="btnCreateAgent";b.textContent="➕ አዲስ ኤጀንት";b.style.cssText="background:#2ecc71;color:#fff;padding:9px 12px;border:0;border-radius:9px;margin:6px;font-weight:bold";
+ b.onclick=openCreateAgent;ref.parentNode.insertBefore(b,ref.nextSibling);
+}
+paintAgentBar();autoAgentLogin();setInterval(injectCreateBtn,1500);
+</script>
 </script>
