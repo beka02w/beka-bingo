@@ -1013,3 +1013,170 @@ setTimeout(() => {
 
 setTimeout(() => VR.load(), 400);
                                     </script>
+<!-- ========================================================
+     BEKA BINGO: CUSTOM CARTELA BET PRICE FOR OWNER & AGENTS
+     ======================================================== -->
+<script>
+// 1. Remove the old overlapping bottom bar
+(function removeOldBar() {
+  const old = document.getElementById('moneyBetPanel');
+  if (old) old.remove();
+})();
+
+// 2. Transform Section 2 into a fully customizable price input
+function setupCustomPriceInput() {
+  // Clean up any remaining floating bars
+  const oldBar = document.getElementById('moneyBetPanel');
+  if (oldBar) oldBar.remove();
+
+  // Find Section 2 label ("የካርቴላ ዋጋ")
+  const allElements = document.querySelectorAll('*');
+  let priceLabel = null;
+  for (let el of allElements) {
+    if (el.children.length === 0 && el.textContent && el.textContent.includes('የካርቴላ ዋጋ')) {
+      priceLabel = el;
+      break;
+    }
+  }
+  if (!priceLabel) return;
+
+  const container = priceLabel.parentElement;
+  if (!container || container.dataset.customPriceActive === 'true') return;
+  container.dataset.customPriceActive = 'true';
+
+  // Target the old 4 fixed buttons container right after the label
+  const oldButtons = priceLabel.nextElementSibling;
+
+  // Build the custom price input box with quick shortcut pills
+  const box = document.createElement('div');
+  box.id = 'agentCustomPriceBox';
+  box.style.cssText = 'margin-top: 8px; margin-bottom: 10px;';
+  box.innerHTML = `
+    <div style="position:relative; display:flex; align-items:center; margin-bottom:8px;">
+      <input type="number" id="agentInputPrice" min="1" step="any" value="${(typeof tvState !== 'undefined' && tvState.price) ? tvState.price : 20}"
+        style="width:100%; background:#090d16; border:2px solid #10b981; border-radius:12px; padding:12px 64px 12px 16px; color:#ffffff; font-size:20px; font-weight:800; text-align:center; outline:none; box-shadow:0 0 12px rgba(16,185,129,0.25);"
+        placeholder="ዋጋ በብር ያስገቡ (e.g. 15, 25...)">
+      <span style="position:absolute; right:14px; font-size:14px; font-weight:800; color:#10b981; pointer-events:none;">ETB</span>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:5px; justify-content:center;">
+      <button type="button" onclick="setAgentPrice(5)" style="flex:1; min-width:44px; padding:6px 2px; background:#1e293b; color:#cbd5e1; border:1px solid #334155; border-radius:8px; font-size:11px; font-weight:700; cursor:pointer;">5</button>
+      <button type="button" onclick="setAgentPrice(10)" style="flex:1; min-width:44px; padding:6px 2px; background:#1e293b; color:#cbd5e1; border:1px solid #334155; border-radius:8px; font-size:11px; font-weight:700; cursor:pointer;">10</button>
+      <button type="button" onclick="setAgentPrice(15)" style="flex:1; min-width:44px; padding:6px 2px; background:#1e293b; color:#cbd5e1; border:1px solid #334155; border-radius:8px; font-size:11px; font-weight:700; cursor:pointer;">15</button>
+      <button type="button" onclick="setAgentPrice(20)" style="flex:1; min-width:44px; padding:6px 2px; background:#059669; color:#fff; border:1px solid #10b981; border-radius:8px; font-size:11px; font-weight:700; cursor:pointer;">20</button>
+      <button type="button" onclick="setAgentPrice(25)" style="flex:1; min-width:44px; padding:6px 2px; background:#1e293b; color:#cbd5e1; border:1px solid #334155; border-radius:8px; font-size:11px; font-weight:700; cursor:pointer;">25</button>
+      <button type="button" onclick="setAgentPrice(30)" style="flex:1; min-width:44px; padding:6px 2px; background:#1e293b; color:#cbd5e1; border:1px solid #334155; border-radius:8px; font-size:11px; font-weight:700; cursor:pointer;">30</button>
+      <button type="button" onclick="setAgentPrice(50)" style="flex:1; min-width:44px; padding:6px 2px; background:#1e293b; color:#cbd5e1; border:1px solid #334155; border-radius:8px; font-size:11px; font-weight:700; cursor:pointer;">50</button>
+      <button type="button" onclick="setAgentPrice(100)" style="flex:1; min-width:44px; padding:6px 2px; background:#1e293b; color:#cbd5e1; border:1px solid #334155; border-radius:8px; font-size:11px; font-weight:700; cursor:pointer;">100</button>
+    </div>
+  `;
+
+  if (oldButtons) {
+    oldButtons.replaceWith(box);
+  } else {
+    priceLabel.insertAdjacentElement('afterend', box);
+  }
+
+  // Handle typing custom price directly
+  const inp = document.getElementById('agentInputPrice');
+  if (inp) {
+    inp.addEventListener('input', () => {
+      const val = parseFloat(inp.value) || 0;
+      recalcTv(val);
+    });
+  }
+
+  recalcTv(parseFloat(inp?.value) || 20);
+}
+
+// 3. Quick shortcut button click
+window.setAgentPrice = function(val) {
+  const inp = document.getElementById('agentInputPrice');
+  if (inp) inp.value = val;
+
+  // Highlight selected shortcut
+  const btns = document.querySelectorAll('#agentCustomPriceBox button');
+  btns.forEach(b => {
+    if (b.innerText.trim() === String(val)) {
+      b.style.background = '#059669';
+      b.style.color = '#ffffff';
+      b.style.borderColor = '#10b981';
+    } else {
+      b.style.background = '#1e293b';
+      b.style.color = '#cbd5e1';
+      b.style.borderColor = '#334155';
+    }
+  });
+
+  recalcTv(val);
+};
+
+// 4. Live Calculation for Gross, House cut, and ደራሽ ፕራይዝ
+function recalcTv(price) {
+  if (typeof tvState !== 'undefined') tvState.price = price;
+
+  // Find player count
+  let count = 23;
+  if (typeof tvState !== 'undefined') {
+    if (tvState.cartelaCount) count = tvState.cartelaCount;
+    else if (tvState.registeredCartelas && tvState.registeredCartelas.length) count = tvState.registeredCartelas.length;
+  }
+  // Check on-screen player box
+  const numDisplays = document.querySelectorAll('div, span, p');
+  for (let el of numDisplays) {
+    if (el.children.length === 0 && /^\s*\d{1,3}\s*$/.test(el.textContent)) {
+      const parentTxt = el.closest('div')?.parentElement?.textContent || '';
+      if (parentTxt.includes('ተጫዋቾች') || parentTxt.includes('ካርቴላዎች')) {
+        count = parseInt(el.textContent.trim(), 10) || count;
+        break;
+      }
+    }
+  }
+
+  const gross = count * price;
+  const cut = Math.floor(gross * 0.20);
+  const net = gross - cut;
+
+  // Update summary fields on screen
+  const allNodes = document.querySelectorAll('div, span, p');
+  allNodes.forEach(el => {
+    if (el.children.length === 0) {
+      if (el.textContent && el.textContent.includes('ጠቅላላ ገቢ')) {
+        const valEl = el.nextElementSibling || el.parentElement.querySelector('span:last-child');
+        if (valEl && valEl !== el) valEl.innerText = gross.toLocaleString() + ' ETB';
+      }
+      if (el.textContent && el.textContent.includes('የቤት ቅናሽ')) {
+        const valEl = el.nextElementSibling || el.parentElement.querySelector('span:last-child');
+        if (valEl && valEl !== el) valEl.innerText = cut.toLocaleString() + ' ETB';
+      }
+      if (el.textContent && el.textContent.includes('ደራሽ ፕራይዝ')) {
+        const valEl = el.nextElementSibling || el.parentElement.querySelector('span:last-child');
+        if (valEl && valEl !== el) valEl.innerText = net.toLocaleString() + ' ETB';
+      }
+    }
+  });
+
+  // Update live board IDs
+  ['tvSetupPrize', 'tvLivePrize', 'tvPrizeDisplay'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerText = net.toLocaleString() + ' ETB';
+  });
+  ['tvSetupGross', 'tvGrossDisplay'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerText = gross.toLocaleString() + ' ETB';
+  });
+}
+
+// 5. Watch for TV Setup screen open & player count clicks
+setTimeout(setupCustomPriceInput, 300);
+setInterval(setupCustomPriceInput, 1000);
+
+document.addEventListener('click', (e) => {
+  if (e.target.closest('#viewTvSetup')) {
+    setTimeout(() => {
+      const inp = document.getElementById('agentInputPrice');
+      const p = inp ? (parseFloat(inp.value) || 20) : (tvState?.price || 20);
+      recalcTv(p);
+    }, 60);
+  }
+});
+</script>
