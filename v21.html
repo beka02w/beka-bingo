@@ -2018,11 +2018,6 @@ window.showFinReport = function() {
 };
 // Attach to existing History button in Dashboard menu
 setTimeout(() => {
-  document.querySelectorAll('button, div').forEach(el => {
-    if (el.textContent && el.textContent.includes('የጨዋታዎች ታሪክ')) {
-      el.onclick = () => window.showFinReport();
-    }
-  });
   // Also create bottom-left button
   if (!document.getElementById('btnFinFloating')) {
     const b = document.createElement('button');
