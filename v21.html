@@ -807,3 +807,64 @@ function recalculateCustomPrizes() {
 
 setTimeout(injectControls, 400);
 </script>
+<!-- ===== MONEY BET FIX ===== -->
+<script>
+function initMoneyBet() {
+  const old = document.getElementById('moneyBetPanel');
+  if (old) old.remove();
+
+  const panel = document.createElement('div');
+  panel.id = 'moneyBetPanel';
+  panel.style.cssText = 'position:fixed;bottom:0;left:0;right:0;z-index:9999;background:rgba(15,23,42,.97);border-top:2px solid #10b981;padding:8px 10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;backdrop-filter:blur(8px);';
+  panel.innerHTML = `
+    <span style="color:#10b981;font-size:12px;font-weight:800;white-space:nowrap;">ዋጋ:</span>
+    <input type="number" id="betInput" min="1" step="any" value="20"
+      style="width:70px;background:#0f172a;border:1px solid #10b981;border-radius:6px;padding:6px 6px;color:#fff;font-size:15px;font-weight:800;text-align:center;">
+    <span style="color:#94a3b8;font-size:11px;font-weight:700;">ETB</span>
+    <div style="display:flex;gap:3px;flex-wrap:wrap;flex:1;">
+      <button onclick="qBet(5)" style="padding:5px 7px;font-size:11px;background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:5px;cursor:pointer;">5</button>
+      <button onclick="qBet(10)" style="padding:5px 7px;font-size:11px;background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:5px;cursor:pointer;">10</button>
+      <button onclick="qBet(20)" style="padding:5px 7px;font-size:11px;background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:5px;cursor:pointer;">20</button>
+      <button onclick="qBet(30)" style="padding:5px 7px;font-size:11px;background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:5px;cursor:pointer;">30</button>
+      <button onclick="qBet(50)" style="padding:5px 7px;font-size:11px;background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:5px;cursor:pointer;">50</button>
+      <button onclick="qBet(100)" style="padding:5px 7px;font-size:11px;background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:5px;cursor:pointer;">100</button>
+    </div>
+    <span id="betPrize" style="color:#f59e0b;font-size:13px;font-weight:800;white-space:nowrap;">ደራሽ: 320</span>
+  `;
+  document.body.appendChild(panel);
+
+  const inp = document.getElementById('betInput');
+  inp.oninput = () => applyBet(parseFloat(inp.value) || 0);
+}
+
+window.qBet = function(a) {
+  const i = document.getElementById('betInput');
+  if (i) i.value = a;
+  applyBet(a);
+};
+
+function applyBet(price) {
+  if (typeof tvState !== 'undefined') tvState.price = price;
+  const c = (typeof tvState !== 'undefined' && (tvState.cartelaCount || tvState.registeredCartelas?.length)) || 12;
+  const gross = c * price;
+  const cut = Math.floor(gross * 0.20);
+  const net = gross - cut;
+
+  ['tvSetupPrize','tvLivePrize','tvPrizeDisplay'].forEach(id => {
+    const e = document.getElementById(id);
+    if (e) e.innerText = net.toLocaleString() + ' ETB';
+  });
+  const p = document.getElementById('betPrize');
+  if (p) p.innerText = 'ደራሽ: ' + net.toLocaleString();
+  ['tvSetupGross','tvGrossDisplay'].forEach(id => {
+    const e = document.getElementById(id);
+    if (e) e.innerText = gross.toLocaleString() + ' ETB';
+  });
+}
+
+setTimeout(initMoneyBet, 600);
+
+new MutationObserver(() => {
+  if (document.getElementById('viewTvSetup') && !document.getElementById('moneyBetPanel')) initMoneyBet();
+}).observe(document.body, { childList: true, subtree: true });
+</script>
