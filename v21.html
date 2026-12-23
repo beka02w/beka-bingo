@@ -2217,3 +2217,31 @@ function injectCreateBtn(){
 paintAgentBar();autoAgentLogin();setInterval(injectCreateBtn,1500);
 </script>
 </script>
+<script>
+window.addEventListener('load',function(){setTimeout(initA,800)});
+function initA(){
+ var s=null;try{s=JSON.parse(localStorage.getItem('beka_agent')||'null')}catch(e){}
+ var q=new URLSearchParams(location.search);
+ if(q.get('agent')){s={code:q.get('agent'),pin:q.get('pin')};localStorage.setItem('beka_agent',JSON.stringify(s))}
+ var old=document.getElementById('abar2');if(old)old.remove();
+ var d=document.createElement('div');d.id='abar2';
+ d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#0b2a5b;color:#fff;padding:7px;font-size:13px;text-align:center;font-family:sans-serif';
+ if(s){d.innerHTML='✅ ኤጀንት: <b>'+(s.shop||s.code)+'</b> <button onclick="localStorage.removeItem(\'beka_agent\');location.href=\'https://beka02w.github.io/beka-bingo/reset.html\'" style="background:#c00;color:#fff;border:0;padding:3px 8px;border-radius:6px">Logout</button>';bypass()}
+ else{d.innerHTML='🎱 Beka Bingo <a style="color:#0f0" href="https://beka02w.github.io/beka-bingo/reset.html">Agent Login</a>'}
+ document.body.appendChild(d);document.body.style.paddingTop='36px';
+ var b=document.createElement('button');b.textContent='👥 Agents';
+ b.style.cssText='position:fixed;bottom:90px;left:10px;z-index:99998;background:#f39c12;padding:10px 12px;border:0;border-radius:20px;font-weight:bold';
+ b.onclick=showA;document.body.appendChild(b);
+}
+function bypass(){
+ document.querySelectorAll('input[type=password]').forEach(function(el){var p=el.closest('div');if(p)p.style.display='none'});
+ document.querySelectorAll('div').forEach(function(el){if(el.style.display==='none')el.style.display='block'});
+}
+async function showA(){
+ var sb2;try{sb2=window.cloud||supabase.createClient('https://ekgfyeffushthcsmgkzo.supabase.co','sb_publishable_Cw0l3RsityCjI3fUj_N2Fg_MCrkx32T')}catch(e){alert('Supabase not ready');return}
+ var r=await sb2.from('shops').select('*').order('created_at',{ascending:false}).limit(20);
+ var m=document.createElement('div');m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:100000;display:flex;align-items:center;justify-content:center;padding:10px';
+ m.innerHTML='<div style="background:#fff;width:100%;max-width:400px;border-radius:12px;padding:15px;font-family:sans-serif;max-height:80vh;overflow:auto"><h3>👥 Agents (Owner)</h3>'+(r.data?r.data.map(function(a){return '<div style="padding:6px 0;border-bottom:1px solid #eee">'+a.shop_name+' ('+a.shop_code+') '+(a.is_active?'✅':'❌')+'</div>'}).join(''):'No agents')+'<button onclick="this.parentElement.parentElement.remove()" style="width:100%;padding:10px;margin-top:10px">Close</button></div>';
+ document.body.appendChild(m);
+}
+</script>
