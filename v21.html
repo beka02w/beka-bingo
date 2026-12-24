@@ -1,6 +1,21 @@
 <!DOCTYPE html>
 <html lang="am">
 <head>
+  <script>
+setInterval(function(){
+ var s=null;try{s=JSON.parse(localStorage.getItem('beka_agent')||'null')}catch(e){}
+ if(!s)return;
+ document.querySelectorAll('input[type="password"]').forEach(function(i){
+  i.style.display='none';
+  if(i.parentElement)i.parentElement.style.display='none';
+  if(i.parentElement&&i.parentElement.parentElement)i.parentElement.parentElement.style.display='none';
+ });
+ document.querySelectorAll('button').forEach(function(b){
+  var t=b.textContent||'';
+  if(t.trim()=='ግባ'||t.indexOf('ሪፖርት')>-1)b.style.display='none';
+ });
+},800);
+  </script>
   <style>#joinBox{display:none!important}</style>
 <script>
 window.addEventListener('load',function(){
