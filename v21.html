@@ -6,6 +6,18 @@ setInterval(function(){
  var s=null;try{s=JSON.parse(localStorage.getItem('beka_agent')||'null')}catch(e){}
  if(!s)return;
  document.querySelectorAll('input[type="password"]').forEach(function(i){
+  if(i.parentElement)i.parentElement.style.display='';
+  if(i.parentElement&&i.parentElement.parentElement)i.parentElement.parentElement.style.display='';
+  i.style.display='none';
+ });
+ document.querySelectorAll('button').forEach(function(b){b.style.display='';if((b.textContent||'').trim()=='ግባ')b.style.display='none';});
+},800);
+  </script>
+  <script>
+setInterval(function(){
+ var s=null;try{s=JSON.parse(localStorage.getItem('beka_agent')||'null')}catch(e){}
+ if(!s)return;
+ document.querySelectorAll('input[type="password"]').forEach(function(i){
   i.style.display='none';
   if(i.parentElement)i.parentElement.style.display='none';
   if(i.parentElement&&i.parentElement.parentElement)i.parentElement.parentElement.style.display='none';
